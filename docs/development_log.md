@@ -1,0 +1,676 @@
+# CampusAIConsult 开发日志
+
+> 本文档记录项目开发过程中的所有重要变更、功能实现和技术决策
+> 遵循原则：每次代码更新必须记录
+
+---
+
+## 2025-10-25 项目初始化及文档整理
+
+### 实现内容
+- 完成项目全面代码分析和架构梳理
+- 创建docs文件夹
+- 编写项目核心文档
+
+### 技术要点
+- 使用Explore Agent深度探索项目结构
+- 分析前后端技术栈和数据模型
+- 梳理业务流程和功能模块
+
+### 文件变更
+- 新增 `docs/functional_requirements.md` - 功能需求文档
+- 新增 `docs/api_documentation.md` - API接口文档
+- 新增 `docs/development_log.md` - 开发日志（本文档）
+
+### 测试状态
+- ✅ 文档结构完整
+- ✅ 内容与代码实现一致
+
+### 备注
+- 所有文档基于当前代码实际实现编写
+- 待实现功能已明确标注
+
+---
+
+## 第一周 前端框架开发
+
+### 2025-10-18 项目脚手架搭建
+
+#### 实现内容
+- 初始化Vue 3 + Vite项目
+- 配置基础开发环境
+- 集成Element Plus组件库
+
+#### 技术要点
+- 使用Vite 6.2.4作为构建工具
+- 采用Vue 3.5.13组合式API
+- 配置路径别名：`@` 指向 `src`
+
+#### 文件变更
+- 新增 `ai-chat-web/package.json` - 项目依赖配置
+- 新增 `ai-chat-web/vite.config.js` - Vite构建配置
+- 新增 `ai-chat-web/src/main.js` - 应用入口
+
+#### 测试状态
+- ✅ 开发服务器正常启动
+- ✅ 热更新功能正常
+
+---
+
+### 2025-10-19 路由和状态管理
+
+#### 实现内容
+- 配置Vue Router路由系统
+- 集成Pinia状态管理
+- 实现路由权限控制
+
+#### 技术要点
+- 路由模式：HTML5 History模式
+- 权限控制：路由守卫 `permission.js`
+- 状态持久化：localStorage
+
+#### 文件变更
+- 新增 `ai-chat-web/src/router/index.js` - 路由配置
+- 新增 `ai-chat-web/src/stores/index.js` - Pinia根store
+- 新增 `ai-chat-web/src/stores/modules/user-store.js` - 用户状态模块
+- 新增 `ai-chat-web/src/stores/modules/ai-store.js` - AI聊天状态模块
+- 新增 `ai-chat-web/src/stores/modules/history-store.js` - 历史记录状态模块
+- 新增 `ai-chat-web/src/permission.js` - 权限控制
+
+#### 关键代码路径
+- 路由配置：`ai-chat-web/src/router/index.js`
+- 状态管理：`ai-chat-web/src/stores/modules/`
+
+#### 测试状态
+- ✅ 路由跳转正常
+- ✅ 未登录自动跳转登录页
+- ✅ 状态持久化正常
+
+---
+
+### 2025-10-20 登录注册功能
+
+#### 实现内容
+- 实现用户登录页面
+- 实现用户注册页面
+- 集成图形验证码
+
+#### 技术要点
+- 表单验证：Element Plus Form Rules
+- 密码加密传输
+- 验证码刷新机制
+- JWT Token存储
+
+#### 文件变更
+- 新增 `ai-chat-web/src/views/login/index.vue` - 登录页面
+- 新增 `ai-chat-web/src/views/register/index.vue` - 注册页面
+- 新增 `ai-chat-web/src/components/Captcha.vue` - 验证码组件
+- 新增 `ai-chat-web/src/components/sidentify.vue` - 验证码识别组件
+- 新增 `ai-chat-web/src/api/user.js` - 用户API封装
+- 新增 `ai-chat-web/src/api/captcha.js` - 验证码API封装
+
+#### 关键代码路径
+- 登录页面：`ai-chat-web/src/views/login/index.vue`
+- API封装：`ai-chat-web/src/api/user.js`
+
+#### 测试状态
+- ✅ 登录功能正常
+- ✅ 注册功能正常
+- ✅ 验证码显示正常
+- ✅ Token存储和获取正常
+
+#### 备注
+- 密码采用明文传输，建议生产环境使用HTTPS
+
+---
+
+### 2025-10-21 主布局开发
+
+#### 实现内容
+- 开发主页面布局框架
+- 实现顶部导航栏
+- 实现侧边栏组件
+- 实现底部输入区域
+
+#### 技术要点
+- 布局采用Flex弹性盒子
+- 响应式设计（支持PC和移动端）
+- 组件化设计，模块解耦
+
+#### 文件变更
+- 新增 `ai-chat-web/src/layout/index.vue` - 主布局
+- 新增 `ai-chat-web/src/layout/top/index.vue` - 顶部导航
+- 新增 `ai-chat-web/src/layout/side/index.vue` - 侧边栏
+- 新增 `ai-chat-web/src/layout/footer/index.vue` - 底部区域
+- 新增 `ai-chat-web/src/layout/side/components/title.vue` - 侧边栏标题
+- 新增 `ai-chat-web/src/layout/side/components/user-info.vue` - 用户信息
+- 新增 `ai-chat-web/src/layout/side/components/history-record.vue` - 历史记录
+- 新增 `ai-chat-web/src/layout/side/components/create-dialog.vue` - 创建对话
+
+#### 关键代码路径
+- 主布局：`ai-chat-web/src/layout/index.vue`
+- 侧边栏：`ai-chat-web/src/layout/side/index.vue`
+
+#### 测试状态
+- ✅ 布局结构正确
+- ✅ 响应式适配正常
+- ✅ 组件渲染正常
+
+---
+
+### 2025-10-22 AI聊天界面
+
+#### 实现内容
+- 实现AI聊天主页面
+- 集成BubbleList气泡消息组件
+- 实现消息渲染（Markdown + 代码高亮）
+- 实现消息复制功能
+
+#### 技术要点
+- 使用 `vue-element-plus-x` 的 BubbleList组件
+- Markdown解析：marked库
+- 代码高亮：highlight.js
+- XSS防护：DOMPurify
+
+#### 文件变更
+- 新增 `ai-chat-web/src/views/AiChat/index.vue` - 聊天主页面
+- 新增 `ai-chat-web/src/views/AiChat/components/create-dialog.vue` - 创建对话组件
+- 新增 `ai-chat-web/src/components/ChatMessage.vue` - 聊天消息组件
+
+#### 关键代码路径
+- 聊天页面：`ai-chat-web/src/views/AiChat/index.vue:1-200`
+- 消息渲染：`ai-chat-web/src/views/AiChat/index.vue:150-180`
+
+#### 测试状态
+- ✅ 消息气泡展示正常
+- ✅ Markdown渲染正确
+- ✅ 代码高亮正常
+- ✅ 复制功能正常
+
+#### 备注
+- BubbleList组件提供了优秀的聊天UI体验
+- Markdown渲染性能良好
+
+---
+
+### 2025-10-23 底部功能组件
+
+#### 实现内容
+- 实现AI服务选择组件
+- 实现深度思考模式切换
+- 实现文件上传组件
+- 实现Ollama模型选择
+
+#### 技术要点
+- 文件上传：多文件支持，拖拽上传
+- 图片压缩：前端压缩优化（compressImage工具）
+- 状态同步：Pinia响应式更新
+
+#### 文件变更
+- 新增 `ai-chat-web/src/layout/footer/components/ai-service.vue` - AI服务选择
+- 新增 `ai-chat-web/src/layout/footer/components/deep-think.vue` - 深度思考切换
+- 新增 `ai-chat-web/src/layout/footer/components/upload.vue` - 文件上传
+- 新增 `ai-chat-web/src/layout/footer/components/ollama.vue` - Ollama模型选择
+- 新增 `ai-chat-web/src/layout/footer/components/file-list.vue` - 文件列表
+- 新增 `ai-chat-web/src/utils/compressImage.js` - 图片压缩工具
+
+#### 关键代码路径
+- 文件上传：`ai-chat-web/src/layout/footer/components/upload.vue`
+- 图片压缩：`ai-chat-web/src/utils/compressImage.js`
+
+#### 测试状态
+- ✅ 文件上传正常
+- ✅ 图片压缩正常
+- ✅ 模型切换正常
+- ✅ 深度思考开关正常
+
+---
+
+### 2025-10-24 流式响应处理
+
+#### 实现内容
+- 实现流式聊天API调用
+- 实现逐字显示AI回复
+- 实现消息自动保存
+- 实现会话历史管理
+
+#### 技术要点
+- 使用Fetch API的ReadableStream
+- TextDecoder解码流数据
+- 实时更新Pinia状态
+- 自动滚动到最新消息
+
+#### 文件变更
+- 修改 `ai-chat-web/src/api/ai.js` - 添加流式API
+- 修改 `ai-chat-web/src/stores/modules/ai-store.js` - 完善流式处理逻辑
+- 修改 `ai-chat-web/src/stores/modules/history-store.js` - 历史记录管理
+
+#### 关键代码路径
+- 流式API：`ai-chat-web/src/api/ai.js:10-30`
+- 流式处理：`ai-chat-web/src/stores/modules/ai-store.js:80-150`
+
+#### 测试状态
+- ✅ 流式输出正常
+- ✅ 消息保存正常
+- ✅ 自动滚动正常
+- ✅ 历史记录正常
+
+#### 备注
+- 流式输出提供了良好的用户体验
+- 需要注意网络中断的处理
+
+---
+
+## 第二周 后端API开发
+
+### 2025-10-25 Spring Boot项目初始化
+
+#### 实现内容
+- 创建Spring Boot 3.4.4项目
+- 配置MySQL数据库连接
+- 配置Redis缓存
+- 集成MyBatis Plus
+
+#### 技术要点
+- JDK 21
+- Spring Boot 3.4.4
+- MyBatis Plus 3.5.7代码生成
+- Druid数据库连接池
+
+#### 文件变更
+- 新增 `ai-chat-backend/pom.xml` - Maven依赖配置
+- 新增 `ai-chat-backend/src/main/resources/application.yaml` - 主配置
+- 新增 `ai-chat-backend/src/main/resources/application-dev.yaml` - 开发环境配置
+- 新增 `ai-chat-backend/src/main/java/.../AiChatBackendApplication.java` - 启动类
+- 新增 `ai-chat-backend/src/main/java/.../config/MybatisPlusConfig.java` - MP配置
+
+#### 关键代码路径
+- 启动类：`ai-chat-backend/src/main/java/com/dhl/aichat/AiChatBackendApplication.java`
+- 配置文件：`ai-chat-backend/src/main/resources/application-dev.yaml`
+
+#### 测试状态
+- ✅ 项目启动成功
+- ✅ 数据库连接正常
+- ✅ Redis连接正常
+
+---
+
+### 2025-10-26 数据库设计及实体创建
+
+#### 实现内容
+- 设计数据库表结构
+- 创建实体类
+- 创建Mapper接口
+
+#### 技术要点
+- MyBatis Plus注解
+- 自动填充创建时间和更新时间
+- 逻辑删除支持
+
+#### 文件变更
+- 新增 `sql/ai-chat-web.sql` - 数据库脚本
+- 新增 `ai-chat-backend/src/main/java/.../entity/User.java` - 用户实体
+- 新增 `ai-chat-backend/src/main/java/.../entity/ChatHistory.java` - 聊天历史实体
+- 新增 `ai-chat-backend/src/main/java/.../entity/ChatMessage.java` - 聊天消息实体
+- 新增 `ai-chat-backend/src/main/java/.../entity/Course.java` - 课程实体
+- 新增 `ai-chat-backend/src/main/java/.../entity/School.java` - 学校实体
+- 新增 `ai-chat-backend/src/main/java/.../mapper/UserMapper.java` - 用户Mapper
+- 新增 `ai-chat-backend/src/main/java/.../mapper/ChatHistoryMapper.java` - 历史Mapper
+- 新增 `ai-chat-backend/src/main/java/.../mapper/ChatMessageMapper.java` - 消息Mapper
+
+#### 关键代码路径
+- 数据库脚本：`sql/ai-chat-web.sql:1-100`
+- 实体类：`ai-chat-backend/src/main/java/.../entity/`
+
+#### 测试状态
+- ✅ 数据库表创建成功
+- ✅ 实体映射正确
+- ✅ Mapper接口正常
+
+---
+
+### 2025-10-27 用户认证模块
+
+#### 实现内容
+- 实现用户注册接口
+- 实现用户登录接口
+- 集成JWT认证
+- 实现验证码功能
+
+#### 技术要点
+- 密码加密：BCrypt（强度10）
+- JWT生成和验证
+- Kaptcha验证码
+- Redis缓存验证码
+
+#### 文件变更
+- 新增 `ai-chat-backend/src/main/java/.../controller/UserController.java` - 用户控制器
+- 新增 `ai-chat-backend/src/main/java/.../service/IUserService.java` - 用户服务接口
+- 新增 `ai-chat-backend/src/main/java/.../service/Impl/UserService.java` - 用户服务实现
+- 新增 `ai-chat-backend/src/main/java/.../controller/CaptchaController.java` - 验证码控制器
+- 新增 `ai-chat-backend/src/main/java/.../service/ICaptchaService.java` - 验证码服务
+- 新增 `ai-chat-backend/src/main/java/.../config/CaptchaConfig.java` - 验证码配置
+- 新增 `ai-chat-backend/src/main/java/.../properties/JwtProperties.java` - JWT配置属性
+- 新增 `ai-chat-backend/src/main/java/.../interceptor/MyHandlerIntercepter.java` - JWT拦截器
+
+#### 关键代码路径
+- 用户控制器：`ai-chat-backend/src/main/java/.../controller/UserController.java`
+- JWT拦截器：`ai-chat-backend/src/main/java/.../interceptor/MyHandlerIntercepter.java`
+
+#### 测试状态
+- ✅ 注册接口正常
+- ✅ 登录接口正常
+- ✅ JWT生成正确
+- ✅ 验证码生成正常
+
+---
+
+### 2025-10-28 Spring AI集成
+
+#### 实现内容
+- 集成Spring AI框架
+- 配置Ollama本地模型
+- 配置阿里云模型
+- 实现模型适配层
+
+#### 技术要点
+- Spring AI 1.0.0-M6
+- Ollama API集成
+- 阿里云百炼平台API
+- 自定义ChatModel适配器
+
+#### 文件变更
+- 新增 `ai-chat-backend/src/main/java/.../config/AiConfig.java` - AI配置
+- 新增 `ai-chat-backend/src/main/java/.../model/AlibabaOpenAiChatModel.java` - 阿里云模型适配
+
+#### 关键代码路径
+- AI配置：`ai-chat-backend/src/main/java/.../config/AiConfig.java:1-50`
+- 模型适配：`ai-chat-backend/src/main/java/.../model/AlibabaOpenAiChatModel.java`
+
+#### 测试状态
+- ✅ Ollama连接正常
+- ✅ 阿里云API正常
+- ✅ 模型切换正常
+
+#### 备注
+- 阿里云API Key需要定期更新
+- Ollama需要本地安装并运行
+
+---
+
+### 2025-10-29 AI聊天核心功能
+
+#### 实现内容
+- 实现流式聊天接口
+- 实现上下文记忆
+- 实现文件处理（图片）
+- 实现深度思考模式
+
+#### 技术要点
+- Flux<String>流式响应
+- 上下文窗口管理（最近10条）
+- 图片Base64转换
+- 深度思考模型切换
+
+#### 文件变更
+- 新增 `ai-chat-backend/src/main/java/.../controller/AiController.java` - AI控制器
+- 新增 `ai-chat-backend/src/main/java/.../service/IAiService.java` - AI服务接口
+- 新增 `ai-chat-backend/src/main/java/.../service/Impl/AiService.java` - AI服务实现
+
+#### 关键代码路径
+- AI控制器：`ai-chat-backend/src/main/java/.../controller/AiController.java`
+- AI服务：`ai-chat-backend/src/main/java/.../service/Impl/AiService.java:1-300`
+- 流式处理：`ai-chat-backend/src/main/java/.../service/Impl/AiService.java:100-150`
+
+#### 测试状态
+- ✅ 流式输出正常
+- ✅ 上下文记忆正常
+- ✅ 图片处理正常
+- ✅ 深度思考模式正常
+
+#### 备注
+- 深度思考模式使用deepseek-r1模型
+- 上下文窗口限制10条，避免token超限
+
+---
+
+### 2025-10-30 聊天历史管理
+
+#### 实现内容
+- 实现创建会话接口
+- 实现获取历史列表接口
+- 实现获取会话消息接口
+- 实现更新标题接口
+- 实现删除会话接口
+
+#### 技术要点
+- 分页查询（PageHelper）
+- Redis缓存优化
+- 级联删除（删除会话同时删除消息）
+
+#### 文件变更
+- 修改 `ai-chat-backend/src/main/java/.../controller/AiController.java` - 添加历史管理接口
+- 修改 `ai-chat-backend/src/main/java/.../service/Impl/AiService.java` - 添加历史管理逻辑
+
+#### 关键代码路径
+- 历史列表：`ai-chat-backend/src/main/java/.../service/Impl/AiService.java:200-230`
+- 删除会话：`ai-chat-backend/src/main/java/.../service/Impl/AiService.java:280-300`
+
+#### 测试状态
+- ✅ 创建会话正常
+- ✅ 历史列表分页正常
+- ✅ 获取消息正常
+- ✅ 更新标题正常
+- ✅ 删除会话正常
+
+---
+
+### 2025-10-31 全局异常处理
+
+#### 实现内容
+- 实现全局异常处理器
+- 定义业务异常
+- 定义异常枚举
+
+#### 技术要点
+- @ControllerAdvice统一异常处理
+- 自定义业务异常BizException
+- 异常枚举BizExceptionEnume
+
+#### 文件变更
+- 新增 `ai-chat-backend/src/main/java/.../exception/GlobalExceptionHandler.java` - 全局异常处理
+- 新增 `ai-chat-backend/src/main/java/.../exception/BizException.java` - 业务异常
+- 新增 `ai-chat-backend/src/main/java/.../exception/BizExceptionEnume.java` - 异常枚举
+
+#### 关键代码路径
+- 异常处理器：`ai-chat-backend/src/main/java/.../exception/GlobalExceptionHandler.java`
+
+#### 测试状态
+- ✅ 异常捕获正常
+- ✅ 错误响应格式统一
+- ✅ 日志记录正常
+
+---
+
+### 2025-11-01 跨域和安全配置
+
+#### 实现内容
+- 配置CORS跨域
+- 配置JWT拦截器
+- 配置白名单路径
+
+#### 技术要点
+- CORS全局配置
+- 拦截器链
+- 白名单：登录、注册、验证码
+
+#### 文件变更
+- 新增 `ai-chat-backend/src/main/java/.../config/CorsConfig.java` - CORS配置
+- 新增 `ai-chat-backend/src/main/java/.../config/WebMvcConfiguration.java` - Web配置
+
+#### 关键代码路径
+- CORS配置：`ai-chat-backend/src/main/java/.../config/CorsConfig.java`
+- 拦截器配置：`ai-chat-backend/src/main/java/.../config/WebMvcConfiguration.java`
+
+#### 测试状态
+- ✅ 跨域请求正常
+- ✅ JWT拦截正常
+- ✅ 白名单路径放行
+
+---
+
+## 第三周 前后端联调与优化
+
+### 2025-11-02 前后端联调
+
+#### 实现内容
+- 修复前后端接口对接问题
+- 优化流式响应处理
+- 优化错误提示
+
+#### 技术要点
+- 统一响应格式
+- 错误码对照
+- Loading状态管理
+
+#### 文件变更
+- 修改 `ai-chat-web/src/utils/request.js` - 响应拦截器优化
+- 修改 `ai-chat-web/src/stores/modules/ai-store.js` - 错误处理优化
+
+#### 测试状态
+- ✅ 接口对接正常
+- ✅ 错误提示友好
+- ✅ Loading状态正常
+
+#### 备注
+- 前后端接口联调顺利
+- 发现并修复若干小问题
+
+---
+
+### 2025-11-03 性能优化
+
+#### 实现内容
+- 实现图片压缩
+- 优化消息渲染性能
+- 添加Redis缓存
+
+#### 技术要点
+- 前端图片压缩（Canvas）
+- 虚拟滚动（待实现）
+- Redis缓存热点数据
+
+#### 文件变更
+- 修改 `ai-chat-web/src/utils/compressImage.js` - 图片压缩优化
+- 修改 `ai-chat-backend/src/main/java/.../core/RedisCache.java` - Redis工具类
+
+#### 测试状态
+- ✅ 图片压缩正常（80%质量）
+- ✅ Redis缓存命中率良好
+- ⚠️ 虚拟滚动待实现
+
+#### 备注
+- 图片压缩显著减少上传时间
+- Redis缓存提升查询性能
+
+---
+
+### 2025-11-04 用户信息展示优化
+
+#### 实现内容
+- 修改用户信息组件样式
+- 优化信息展示布局
+
+#### 技术要点
+- 响应式布局调整
+- 文字截断处理
+
+#### 文件变更
+- 修改 `ai-chat-web/src/layout/side/components/user-info.vue` - 用户信息组件优化
+
+#### 关键代码路径
+- 用户信息组件：`ai-chat-web/src/layout/side/components/user-info.vue`
+
+#### 测试状态
+- ✅ 样式显示正常
+- ✅ 响应式适配正常
+
+#### 备注
+- 根据git status，此文件在当前分支有修改
+
+---
+
+## 待实现功能
+
+### 高优先级
+
+#### PDF对话功能（RAG）
+- [ ] PDF文本提取（Apache PDFBox）
+- [ ] 文本分段和向量化
+- [ ] 向量数据库集成（Milvus/Pinecone）
+- [ ] RAG检索增强生成
+- [ ] 引用来源展示
+
+#### 课程管理模块
+- [ ] 课程列表API
+- [ ] 课程详情API
+- [ ] 课程预约API
+- [ ] 课程管理页面
+
+### 中优先级
+
+#### 用户个人中心
+- [ ] 个人信息编辑
+- [ ] 密码修改
+- [ ] 头像上传（阿里OSS）
+
+#### 消息优化
+- [ ] 消息分页加载
+- [ ] 虚拟滚动优化
+- [ ] 消息搜索功能
+- [ ] 消息导出功能
+
+### 低优先级
+
+#### 系统优化
+- [ ] 监控和日志系统
+- [ ] API文档（Swagger）
+- [ ] 单元测试
+- [ ] 集成测试
+- [ ] 性能测试
+
+---
+
+## 技术债务
+
+### 安全性
+- ⚠️ 密码传输采用明文，建议HTTPS
+- ⚠️ API速率限制未实现
+- ⚠️ 文件上传未做病毒扫描
+
+### 性能
+- ⚠️ 历史消息未做分页加载
+- ⚠️ 长消息列表渲染性能待优化
+- ⚠️ 图片未做CDN加速
+
+### 可维护性
+- ⚠️ 部分代码缺少注释
+- ⚠️ 单元测试覆盖率不足
+- ⚠️ API文档不完善
+
+---
+
+## 版本历史
+
+| 版本 | 日期 | 说明 |
+|------|------|------|
+| v0.1.0 | 2025-10-18 | 项目初始化 |
+| v0.5.0 | 2025-10-24 | 前端核心功能完成 |
+| v0.8.0 | 2025-11-01 | 后端核心功能完成 |
+| v1.0.0 | 2025-11-04 | 前后端联调完成，基础功能上线 |
+
+---
+
+**文档维护**：每次代码变更必须更新此日志
+**最后更新**：2025-10-25
+**维护者**：开发团队

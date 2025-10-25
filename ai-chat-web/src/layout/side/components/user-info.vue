@@ -52,7 +52,7 @@ const handleLogout = () => {
           <el-dropdown-item class="dropdown-item">
             <el-icon class="item-icon"><User /></el-icon>
             <span>个人中心</span>
-            <div class="badge">3</div>
+<!--            <div class="badge">3</div>-->
           </el-dropdown-item>
           <el-dropdown-item class="dropdown-item">
             <el-icon class="item-icon"><Setting /></el-icon>
@@ -61,7 +61,7 @@ const handleLogout = () => {
           <el-dropdown-item class="dropdown-item">
             <el-icon class="item-icon"><Message /></el-icon>
             <span>消息通知</span>
-            <div class="badge new">5</div>
+<!--            <div class="badge new">5</div>-->
           </el-dropdown-item>
           <el-dropdown-item divided class="dropdown-item logout" @click="handleLogout">
             <el-icon class="item-icon"><SwitchButton /></el-icon>

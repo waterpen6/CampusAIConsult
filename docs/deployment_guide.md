@@ -33,7 +33,7 @@
 | **Node.js** | 20+ | 前端开发环境 |
 | **pnpm** | 9.15+ | Node包管理器 |
 | **MySQL** | 8.0+ | 关系型数据库 |
-| **Redis** | 6.0+ | 缓存数据库 |
+| **缓存服务（可选）** | 视需求 | 当前版本默认无需部署 |
 | **Maven** | 3.8+ | Java项目构建工具 |
 
 #### 可选软件
@@ -119,7 +119,9 @@ mysql -u root -p
 CREATE DATABASE my_ai_chat CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-#### 2.1.4 安装Redis
+#### 2.1.4 （可选）安装Redis
+
+> 当前版本默认不依赖 Redis，本节仅在后续需要引入缓存时参考，日常部署可直接跳过。
 
 **Windows**：
 ```bash
@@ -194,14 +196,6 @@ spring:
     url: jdbc:mysql://localhost:3306/my_ai_chat?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
     username: root
     password: root  # 修改为实际密码
-
-  data:
-    redis:
-      host: localhost
-      port: 6379
-      password:  # 如果Redis设置了密码，填写密码
-      database: 1
-
   ai:
     ollama:
       base-url: http://localhost:11434
@@ -338,9 +332,6 @@ sudo apt install openjdk-21-jdk -y
 # 安装MySQL
 sudo apt install mysql-server -y
 
-# 安装Redis
-sudo apt install redis-server -y
-
 # 安装Nginx
 sudo apt install nginx -y
 
@@ -476,13 +467,6 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
     }
 
-    # 验证码接口代理
-    location /captcha {
-        proxy_pass http://localhost:8080/captcha;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-
     # Gzip压缩
     gzip on;
     gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
@@ -592,30 +576,9 @@ sudo systemctl restart mysql
 
 ---
 
-### 3.6 Redis配置
+### 3.6 缓存配置（预留）
 
-编辑 `/etc/redis/redis.conf`：
-
-```conf
-# 绑定地址
-bind 127.0.0.1
-
-# 设置密码
-requirepass your_redis_password
-
-# 持久化
-appendonly yes
-appendfsync everysec
-
-# 内存限制
-maxmemory 2gb
-maxmemory-policy allkeys-lru
-```
-
-重启Redis：
-```bash
-sudo systemctl restart redis
-```
+当前部署方案未启用独立缓存服务，本节留作后续扩展参考。若未来接入 Redis 或其他缓存组件，请根据目标服务的官方文档完成安装与安全加固后，再在 `application-*.yaml` 中补充连接配置。
 
 ---
 
@@ -685,10 +648,6 @@ server {
 
     location /user/ {
         proxy_pass http://backend:8080/user/;
-    }
-
-    location /captcha {
-        proxy_pass http://backend:8080/captcha;
     }
 }
 ```
@@ -810,20 +769,17 @@ mysql -u root -p
 ALTER USER 'root'@'localhost' IDENTIFIED BY 'new_password';
 ```
 
-#### 问题2：Redis连接失败
+#### （可选）缓存连接失败
 ```
 Error: Could not connect to Redis at localhost:6379
 ```
 
-**解决**：
+**说明**：默认部署未启用缓存组件，如未自行安装 Redis，可忽略该错误。
+
+**排查建议**（仅当已手动部署缓存服务时）：
 ```bash
-# 启动Redis
 sudo systemctl start redis
-
-# 检查端口
 netstat -an | grep 6379
-
-# 测试连接
 redis-cli ping
 ```
 
@@ -1079,18 +1035,9 @@ OPTIMIZE TABLE chat_message;
 CREATE INDEX idx_sent_time ON chat_message(sent_time);
 ```
 
-#### 6.4.3 Redis优化
+#### 6.4.3 缓存优化（预留）
 
-```bash
-# 查看内存使用
-redis-cli INFO memory
-
-# 查看慢日志
-redis-cli SLOWLOG GET 10
-
-# 清理过期key
-redis-cli --scan --pattern 'temp:*' | xargs redis-cli DEL
-```
+当前版本未启用缓存组件，如后续接入 Redis 等服务，可结合实际业务监控内存使用、慢日志并制定过期策略。
 
 ---
 
@@ -1163,6 +1110,6 @@ sudo cp -r dist/* /var/www/campus-ai/
 ---
 
 **文档版本**：v1.0
-**最后更新**：2025-10-25
+**最后更新**：2025-10-28
 **维护者**：开发团队
 **支持**：tech-support@campus-ai.com

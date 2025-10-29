@@ -1,29 +1,34 @@
 <script setup>
-import { ArrowRight, User, SwitchButton, Setting, Message } from '@element-plus/icons-vue'
-import { useUserStore } from '@/stores/index.js'
-import EventEmitter from '@/utils/EventEmitter.js'
+import { ArrowRight, User, SwitchButton, Setting, Message } from '@element-plus/icons-vue';
+import { useUserStore } from '@/stores/index.js';
+import EventEmitter from '@/utils/EventEmitter.js';
+import { storeToRefs } from 'pinia';
+import { useI18n } from 'vue-i18n';
 
-const userStore = useUserStore()
+const userStore = useUserStore();
+const { userInfo } = storeToRefs(userStore);
+const { t } = useI18n();
 
-const handleLogout = () => {
-  ElMessageBox.confirm('确定要退出登录吗?', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-    customClass: 'custom-message-box',
-  })
-    .then(() => {
-      userStore.clearToken()
-      ElNotification({
-        title: '成功',
-        message: '您已成功退出登录',
-        type: 'success',
-        customClass: 'custom-notification',
-      })
-      EventEmitter.emit('ROUTE_CHANGE', '/login')
-    })
-    .catch(() => {})
-}
+const handleLogout = async () => {
+  try {
+    await ElMessageBox.confirm(t('auth.logoutConfirm'), t('common.info'), {
+      confirmButtonText: t('common.confirm'),
+      cancelButtonText: t('common.cancel'),
+      type: 'warning',
+      customClass: 'custom-message-box',
+    });
+    userStore.clearToken();
+    ElNotification({
+      title: t('common.success'),
+      message: t('auth.logoutSuccess'),
+      type: 'success',
+      customClass: 'custom-notification',
+    });
+    EventEmitter.emit('ROUTE_CHANGE', '/login');
+  } catch (error) {
+    // user cancelled
+  }
+};
 </script>
 
 <template>
@@ -39,8 +44,8 @@ const handleLogout = () => {
           <div class="online-indicator"></div>
         </div>
         <div class="user-info">
-          <span class="username">{{ userStore.userInfo?.username || '用户' }}</span>
-          <span class="user-email">{{ userStore.userInfo?.email || 'example@domain.com' }}</span>
+          <span class="username">{{ userInfo?.username || t('user.displayNamePlaceholder') }}</span>
+          <span class="user-email">{{ userInfo?.email || 'example@domain.com' }}</span>
         </div>
         <el-icon class="dropdown-icon">
           <ArrowRight />
@@ -51,21 +56,19 @@ const handleLogout = () => {
         <el-dropdown-menu>
           <el-dropdown-item class="dropdown-item">
             <el-icon class="item-icon"><User /></el-icon>
-            <span>个人中心</span>
-<!--            <div class="badge">3</div>-->
+            <span>{{ t('user.profile') }}</span>
           </el-dropdown-item>
           <el-dropdown-item class="dropdown-item">
             <el-icon class="item-icon"><Setting /></el-icon>
-            <span>账户设置</span>
+            <span>{{ t('user.accountInfo') }}</span>
           </el-dropdown-item>
           <el-dropdown-item class="dropdown-item">
             <el-icon class="item-icon"><Message /></el-icon>
-            <span>消息通知</span>
-<!--            <div class="badge new">5</div>-->
+            <span>{{ t('user.notifications') }}</span>
           </el-dropdown-item>
           <el-dropdown-item divided class="dropdown-item logout" @click="handleLogout">
             <el-icon class="item-icon"><SwitchButton /></el-icon>
-            <span>退出登录</span>
+            <span>{{ t('auth.logout') }}</span>
           </el-dropdown-item>
         </el-dropdown-menu>
       </template>
@@ -128,30 +131,46 @@ const handleLogout = () => {
 
     .dropdown-icon {
       opacity: 1;
-      transform: translateX(3px);
+      transform: translateY(-50%) rotate(90deg);
     }
   }
-}
 
-.avatar-wrapper {
-  position: relative;
-  width: 40px;
-  height: 40px;
-}
+  .avatar-wrapper {
+    position: relative;
+  }
 
-.user-avatar {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
-  color: white;
-  border: 2px solid white;
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.1),
-    0 2px 4px rgba(0, 0, 0, 0.1);
+  .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(59, 130, 246, 0.2));
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    transition: transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  .el-icon {
-    font-size: 18px;
+    :deep(.el-avatar__content) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    :deep(.el-icon) {
+      font-size: 22px;
+      color: #3b82f6;
+    }
+  }
+
+  .dropdown-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.4;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    color: #3b82f6;
   }
 }
 

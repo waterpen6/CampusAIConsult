@@ -55,8 +55,8 @@ CampusAIConsult是一个基于AI的校园智能咨询助手系统，采用前后
     │  └──────────────┘  │    │  └──────────┘ │
     │                     │    │                │
     │  ┌──────────────┐  │    │  ┌──────────┐ │
-    │  │   Redis 6.0   │  │    │  │阿里云百炼 │ │
-    │  │   缓存数据库   │  │    │  │ 云端模型  │ │
+    │  │  缓存预留位   │  │    │  │阿里云百炼 │ │
+    │  │（默认未启用） │  │    │  │ 云端模型  │ │
     │  └──────────────┘  │    │  └──────────┘ │
     │                     │    │                │
     └─────────────────────┘    └───────────────┘
@@ -104,12 +104,10 @@ ai-chat-web/
 │   ├── api/                    # API接口封装
 │   │   ├── ai.js              # AI聊天API
 │   │   ├── user.js            # 用户API
-│   │   ├── captcha.js         # 验证码API
 │   │   └── ollama.js          # Ollama模型API
 │   ├── assets/                 # 项目资源（图片、字体等）
 │   ├── components/             # 全局组件
 │   │   ├── ChatMessage.vue    # 聊天消息组件
-│   │   ├── Captcha.vue        # 验证码组件
 │   │   └── PDFViewer.vue      # PDF查看器
 │   ├── layout/                 # 布局组件
 │   │   ├── index.vue          # 主布局
@@ -244,7 +242,7 @@ UI更新
 | AI层 | Spring AI 1.0.0-M6 | AI模型集成 |
 | 持久层 | MyBatis Plus 3.5.7 | ORM框架 |
 | 数据库 | MySQL 8.0 | 关系型数据库 |
-| 缓存层 | Redis 6.0 | 缓存和会话 |
+| 缓存层 | （预留） | 默认未启用缓存服务 |
 | 安全层 | Spring Security + JWT | 认证授权 |
 | 工具层 | Lombok, Hutool | 代码生成、工具类 |
 
@@ -259,10 +257,8 @@ ai-chat-backend/
 │   │   │   ├── AiConfig.java              # AI模型配置
 │   │   │   ├── CorsConfig.java            # 跨域配置
 │   │   │   ├── WebMvcConfiguration.java   # Web配置
-│   │   │   ├── MybatisPlusConfig.java     # MP配置
-│   │   │   └── CaptchaConfig.java         # 验证码配置
+│   │   │   └── MybatisPlusConfig.java     # MP配置
 │   │   ├── constant/                       # 常量
-│   │   │   ├── CacheConstants.java        # 缓存常量
 │   │   │   ├── JwtClaimsConstant.java    # JWT常量
 │   │   │   └── SystemConstants.java       # 系统常量
 │   │   ├── context/                        # 上下文
@@ -270,10 +266,7 @@ ai-chat-backend/
 │   │   ├── controller/                     # 控制层
 │   │   │   ├── AiController.java          # AI控制器
 │   │   │   ├── UserController.java        # 用户控制器
-│   │   │   ├── CaptchaController.java     # 验证码控制器
 │   │   │   └── OllmaController.java       # Ollama控制器
-│   │   ├── core/                           # 核心功能
-│   │   │   └── RedisCache.java            # Redis缓存
 │   │   ├── entity/                         # 实体类
 │   │   │   ├── User.java                  # 用户实体
 │   │   │   ├── ChatHistory.java           # 聊天历史
@@ -338,7 +331,7 @@ ai-chat-backend/
 ┌─────────────────────────────────────────────────────┐
 │                   Database层                         │
 │  - MySQL（持久化存储）                               │
-│  - Redis（缓存、会话）                               │
+│  - 缓存预留（当前未启用）                            │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -638,53 +631,7 @@ campus:
 
 ## 7. 缓存架构
 
-### 7.1 Redis缓存策略
-
-```
-┌────────────────────────────────────────┐
-│            应用层                       │
-└────────────┬───────────────────────────┘
-             ↓
-      ┌──────────────┐
-      │ 查询请求      │
-      └──────┬───────┘
-             ↓
-      ┌──────────────┐
-      │ 检查Redis     │
-      └──────┬───────┘
-             ↓
-        ┌────┴────┐
-        │ 命中？   │
-        └────┬────┘
-     Yes │    │ No
-         ↓    ↓
-    ┌────┐  ┌──────────┐
-    │返回│  │查询MySQL │
-    └────┘  └────┬─────┘
-                 ↓
-            ┌─────────┐
-            │写入Redis │
-            └────┬────┘
-                 ↓
-            ┌────────┐
-            │ 返回   │
-            └────────┘
-```
-
-### 7.2 缓存key设计
-
-| 业务 | Key格式 | 过期时间 |
-|------|---------|----------|
-| 用户信息 | `user:info:{userId}` | 30分钟 |
-| 聊天历史 | `chat:history:{userId}` | 10分钟 |
-| 会话消息 | `chat:messages:{conversationId}` | 30分钟 |
-| 验证码 | `captcha:{uuid}` | 5分钟 |
-
-### 7.3 缓存更新策略
-
-- **写穿（Write Through）**：写入数据库后立即写入缓存
-- **失效（Cache Invalidation）**：数据更新时删除缓存
-- **过期（Expiration）**：设置合理的过期时间
+当前版本未启用独立缓存层，业务数据直接由 MySQL 提供。若后续需要提升读性能，可在此处接入 Redis、Memcached 等缓存服务，并按业务场景设计缓存策略与 Key 规范。
 
 ---
 
@@ -705,7 +652,7 @@ campus:
 | 优化项 | 方案 | 效果 |
 |--------|------|------|
 | 数据库查询 | 索引优化 | 查询速度提升10倍 |
-| 缓存 | Redis缓存热点数据 | 减少数据库压力 |
+| 缓存 | （预留）后续可接入缓存层 | - |
 | 连接池 | Druid连接池 | 提高并发性能 |
 | 异步处理 | Spring WebFlux | 提高吞吐量 |
 | 分页查询 | MyBatis Plus分页 | 减少内存占用 |
@@ -731,7 +678,7 @@ campus:
    └───┬───┘
        ↓
 ┌──────────────┐
-│ Redis Cluster│
+│ 缓存层预留   │
 └──────────────┘
        ↓
 ┌──────────────┐
@@ -768,7 +715,6 @@ campus:
 | 应用性能 | Spring Boot Actuator | JVM、线程、内存 |
 | 接口响应时间 | 日志记录 | API性能分析 |
 | 数据库性能 | MySQL慢查询日志 | SQL优化 |
-| Redis性能 | Redis Monitor | 缓存命中率 |
 
 ---
 
@@ -782,7 +728,6 @@ campus:
 前端：npm run dev（http://localhost:5173）
 后端：mvn spring-boot:run（http://localhost:8080）
 MySQL：localhost:3306
-Redis：localhost:6379
 Ollama：localhost:11434
 ```
 
@@ -810,7 +755,7 @@ Ollama：localhost:11434
        └────────┬────────┘
                 ↓
        ┌────────────────┐
-       │ Redis Cluster  │
+       │ 缓存层预留     │
        └────────────────┘
                 ↓
        ┌────────────────┐
@@ -841,15 +786,15 @@ Ollama：localhost:11434
 - 分页插件
 - 与Spring Boot无缝集成
 
-### 12.4 为什么选择Redis？
-- 高性能缓存
-- 丰富的数据结构
-- 持久化支持
-- 分布式会话
+### 12.4 缓存层选型思考
+- 当前版本直接使用 MySQL 提供数据服务
+- 如需引入缓存，可考虑 Redis、Memcached 等主流方案
+- 设计时需关注数据一致性、过期策略与部署复杂度
+- 建议在访问压力上升时再逐步引入缓存层
 
 ---
 
 **文档版本**：v1.0
-**最后更新**：2025-10-25
+**最后更新**：2025-10-28
 **维护者**：开发团队
 **状态**：初始版本

@@ -25,6 +25,7 @@
     "uuid": "^11.1.0",
     "vue": "^3.5.13",
     "vue-element-plus-x": "^1.1.4",
+    "vue-i18n": "^9.14.0",
     "vue-router": "^4.5.0"
   },
   "devDependencies": {

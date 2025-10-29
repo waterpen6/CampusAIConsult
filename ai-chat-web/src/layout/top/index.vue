@@ -1,8 +1,12 @@
 <script setup>
 import { useHistoryStore } from '@/stores'
 import { useRoute } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 
 const route = useRoute()
+const { t } = useI18n()
 
 const { activeTitle } = storeToRefs(useHistoryStore())
 </script>
@@ -10,6 +14,9 @@ const { activeTitle } = storeToRefs(useHistoryStore())
   <div class="top-container">
     <div class="title" v-if="route.params.chatId">
       <h1>{{ activeTitle }}</h1>
+    </div>
+    <div class="top-actions">
+      <LanguageSwitcher />
     </div>
   </div>
 </template>
@@ -91,6 +98,13 @@ const { activeTitle } = storeToRefs(useHistoryStore())
       transform: translateY(0);
       transition-duration: 0.1s;
     }
+  }
+
+  .top-actions {
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
   }
 }
 </style>

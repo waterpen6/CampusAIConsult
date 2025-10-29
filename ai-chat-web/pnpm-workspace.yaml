@@ -2,3 +2,6 @@ ignoredBuiltDependencies:
   - '@parcel/watcher'
   - esbuild
   - vue-demi
+
+patchedDependencies:
+  vue-element-plus-x@1.1.4: patches/vue-element-plus-x@1.1.4.patch

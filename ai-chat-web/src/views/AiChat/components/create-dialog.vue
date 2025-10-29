@@ -1,7 +1,10 @@
 <script setup>
-import { MagicStick, Plus } from '@element-plus/icons-vue'
-import { useHistoryStore } from '@/stores/index.js'
-const historyStore = useHistoryStore()
+import { MagicStick, Plus } from '@element-plus/icons-vue';
+import { useHistoryStore } from '@/stores/index.js';
+import { useI18n } from 'vue-i18n';
+
+const historyStore = useHistoryStore();
+const { t } = useI18n();
 </script>
 
 <template>
@@ -10,14 +13,14 @@ const historyStore = useHistoryStore()
       <div class="icon-box">
         <el-icon class="sparkle-icon"><MagicStick /></el-icon>
       </div>
-      <h2 class="prompt-title">开启新的智能对话</h2>
+      <h2 class="prompt-title">{{ t('chat.emptyPromptTitle') }}</h2>
       <p class="prompt-description">
-        点击下方按钮开始与元宝对话<br />
-        你可以进行问题咨询、文档解析或创意生成
+        {{ t('chat.emptyPromptDescriptionLine1') }}<br />
+        {{ t('chat.emptyPromptDescriptionLine2') }}
       </p>
       <el-button type="primary" class="start-button" @click="historyStore.createNewChat()">
         <el-icon class="icon-left"><Plus /></el-icon>
-        开始新的对话
+        {{ t('chat.startConversation') }}
       </el-button>
     </div>
     <div class="floating-elements">

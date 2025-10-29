@@ -1,7 +1,6 @@
 <script setup>
 import { userRegisterService } from '@/api/user'
 import { Lock, User, Message } from '@element-plus/icons-vue'
-import Captcha from '@/components/Captcha.vue'
 import { useUserStore } from '@/stores'
 import emitter from '@/utils/EventEmitter'
 
@@ -12,15 +11,9 @@ const formModel = ref({
   password: '',
   confirmPassword: '',
   email: '',
-  captcha: '',
-  uuid: '',
 })
 
 const formRef = ref(null)
-// 注册提交检验
-const handleUuid = (uuid) => {
-  formModel.value.uuid = uuid
-}
 
 const validatePassword = (rule, value, callback) => {
   if (value !== formModel.value.password) {
@@ -47,7 +40,6 @@ const rules = {
     { required: true, message: '请输入qq邮箱，用于找回密码', trigger: 'blur' },
     { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' },
   ],
-  captcha: [{ required: true, message: '请输入验证码', trigger: 'blur' }],
 }
 
 const onSubmit = async () => {
@@ -140,12 +132,6 @@ const loading = ref(false)
           </el-form-item>
         </div>
 
-        <div class="form-group captcha-group">
-          <el-form-item prop="captcha">
-            <Captcha v-model="formModel.captcha" @currentCaptchaUuid="handleUuid" />
-          </el-form-item>
-        </div>
-
         <el-button class="login-button" type="primary" :loading="loading" @click="onSubmit">
           立即注册
         </el-button>
@@ -234,43 +220,6 @@ const loading = ref(false)
             left: 12px;
             display: flex;
             align-items: center;
-          }
-        }
-      }
-
-      .captcha-group {
-        display: flex;
-        gap: 12px;
-
-        .captcha-input {
-          flex: 1;
-        }
-
-        .-wrapper {
-          position: relative;
-          cursor: pointer;
-          border-radius: 8px;
-          overflow: hidden;
-          transition: transform 0.3s;
-
-          transform: translateY(-2px);
-
-          .captcha-refresh {
-            opacity: 1;
-          }
-
-          .captcha-refresh {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0, 0, 0, 0.4);
-            color: white;
-            display: flex;
-            justify-content: center;
-            padding: 4px;
-            opacity: 0;
-            transition: opacity 0.3s;
           }
         }
       }

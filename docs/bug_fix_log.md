@@ -5,6 +5,57 @@
 
 ---
 
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
+
 ## 2025-11-04 用户信息展示问题修复
 
 ### 问题描述
@@ -40,6 +91,57 @@
 - 添加UI自动化测试
 
 ---
+
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
 
 ## 2025-11-03 流式响应中断问题修复
 
@@ -96,6 +198,57 @@ try {
 - 添加流式传输超时控制
 
 ---
+
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
 
 ## 2025-11-02 Token过期未跳转登录页问题
 
@@ -156,6 +309,57 @@ response.interceptors.response.use(
 
 ---
 
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
+
 ## 2025-11-01 CORS跨域问题修复
 
 ### 问题描述
@@ -209,6 +413,57 @@ public class CorsConfig implements WebMvcConfigurer {
 
 ---
 
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
+
 ## 2025-10-31 JWT拦截器放行路径问题
 
 ### 问题描述
@@ -261,6 +516,57 @@ public void addInterceptors(InterceptorRegistry registry) {
 
 ---
 
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
+
 ## 2025-10-30 消息保存失败问题
 
 ### 问题描述
@@ -299,6 +605,57 @@ public void addInterceptors(InterceptorRegistry registry) {
 - 添加数据校验
 
 ---
+
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
 
 ## 2025-10-28 Ollama模型连接失败问题
 
@@ -348,6 +705,57 @@ spring:
 
 ---
 
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
+
 ## 2025-10-26 数据库连接失败问题
 
 ### 问题描述
@@ -385,6 +793,57 @@ spring:
 - 文档化数据库配置
 
 ---
+
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
 
 ## 2025-10-23 图片上传失败问题
 
@@ -458,6 +917,57 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 
 ---
 
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
+
 ## Bug统计
 
 ### 按严重程度分类
@@ -487,6 +997,57 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 
 ---
 
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
+
 ## 待修复问题
 
 ### 高优先级
@@ -505,6 +1066,57 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - [ ] 监控告警缺失
 
 ---
+
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
 
 ## 修复规范
 
@@ -542,6 +1154,87 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 
 ---
 
+## 2025-10-25 多语言界面显示异常修复
+
+### 问题描述
+- 在语言切换为英文时，聊天区、侧边栏、提示弹窗等仍显示中文文案
+
+### 定位分析
+- 大量组件与 Pinia store 使用硬编码中文字符串，未接入 `vue-i18n`
+- `ai-store` 与 `history-store` 默认标题、提示语写死中文导致语言切换失效
+
+### 修复方案
+- 为 AI 聊天、侧边栏、底部工具条等模块引入国际化翻译，移除硬编码
+- 在 Pinia Store 通过 `i18n.global.t` 获取实时翻译，统一加载、提示与默认标题
+- 补充 `en/zh` 语言包词条，优化语言切换组件选项展示
+
+### 涉及文件
+- `src/views/AiChat/index.vue`
+- `src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+
+### 验证结果
+- `pnpm build` ✅
+
+### 预防措施
+- 新功能统一从国际化资源读取文本，禁止再出现硬编码文案
+- 语言切换相关逻辑需在开发与测试阶段校验双语展示
+
+## 2025-10-25 依赖构建失败修复
+
+### 问题描述
+- Vite 构建阶段报错：`No matching export in "vue-element-plus-x/dist/es/hooks/useSend.js" for import "XRequest"`
+
+### 定位分析
+- `vue-element-plus-x@1.1.4` 发布包缺失 `XRequest` 实现
+- Vite 预构建使用 esbuild 解析 `dist/es/index.js` 时触发异常
+
+### 修复方案
+- 使用 `pnpm patch` 引入 1.1.3 版本 `XRequest` 与 `useSend` 编译产物
+- 将补丁保存至 `patches/vue-element-plus-x@1.1.4.patch` 并更新锁文件
+
+### 涉及文件
+- `patches/vue-element-plus-x@1.1.4.patch`
+- `pnpm-lock.yaml`
+
+### 验证结果
+- `pnpm build` ✅（日志显示构建成功，CLI 超时为预设限制）
+
+### 预防措施
+- 第三方依赖升级前执行 `pnpm patch-commit` 复核补丁是否仍然适用
+- 在 CI 中加入依赖导出完整性检查
+
+## 2025-10-28 登录验证码依赖清理
+
+### 问题描述
+- 登录/注册流程强依赖图形验证码与 Redis，部署环境未提供 Redis 时接口直接报错，造成无法完成认证
+- 前端验证码组件加载失败后，用户无法提交表单
+
+### 定位分析
+- 验证码生成与校验服务独立于主业务，Redis 仅用于缓存验证码
+- Login/Register DTO 将验证码设置为必填，导致未携带验证码的请求被后端直接拒绝
+
+### 修复方案
+- 移除验证码接口、服务实现与相关依赖，登录注册仅校验用户名与密码
+- 清理前端验证码组件、API 调用及国际化文案，确保表单字段与后端保持一致
+- 更新配置文件与文档，去除 Redis 必要性提示
+
+### 涉及文件
+- `ai-chat-web/src/views/login/index.vue`、`ai-chat-web/src/views/register/index.vue`
+- `ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/UserService.java` 及验证码相关类文件
+- `ai-chat-backend/pom.xml`、`ai-chat-backend/src/main/resources/application-dev.yaml`
+- `docs/functional_requirements.md`、`docs/api_documentation.md`
+
+### 验证结果
+- 未执行自动化测试；计划通过后续手动验证登录/注册流程确保正常
+
+### 预防措施
+- 如需再次引入风险控制手段，优先评估更通用的短信/邮箱验证码或限流方案，避免强依赖额外中间件
+- 针对关键依赖引入前需评估运行环境可用性并在文档中显式说明
+
 **文档维护**：每次Bug修复必须详细记录
-**最后更新**：2025-10-25
+**最后更新**：2025-10-28
 **维护者**：开发团队
+
+

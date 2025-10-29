@@ -1,10 +1,12 @@
 <script setup>
-import settings from '@/setting.js'
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 </script>
 
 <template>
   <div class="title-box">
-    <span>{{ settings.title }}</span>
+    <span>{{ t('layout.title') }}</span>
   </div>
 </template>
 

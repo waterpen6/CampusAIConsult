@@ -1,29 +1,31 @@
 <script setup>
-import { useHistoryStore } from '@/stores'
-import MoreIcon from './MoreIcon.vue'
-const { groupedItems, chatId } = storeToRefs(useHistoryStore())
-const historyStore = useHistoryStore()
+import { useHistoryStore } from '@/stores';
+import MoreIcon from './MoreIcon.vue';
+import { storeToRefs } from 'pinia';
+import { useI18n } from 'vue-i18n';
 
-const { scrollbarRef } = storeToRefs(historyStore)
+const historyStore = useHistoryStore();
+const { groupedItems, chatId, scrollbarRef } = storeToRefs(historyStore);
+const { t } = useI18n();
 </script>
 
 <template>
   <el-scrollbar height="75vh" ref="scrollbarRef">
     <div v-for="(group, index) in groupedItems" :key="index" class="scrollbar-group">
-      <h4>{{ group.lastActiveTime }}</h4>
+      <h4>{{ t(`history.${group.key}`) }}</h4>
       <p
         v-for="item in group.items"
-        :key="item.id"
+        :key="item.conversationId"
         @click="historyStore.switchChat(item.conversationId)"
         :class="['scrollbar-demo-item', { 'active-dialog': item.conversationId === chatId }]"
       >
         {{ item.messageTitle }}
-        <!-- 新增下拉菜单 -->
-        <more-icon :current-title="item.messageTitle" :conversation-id="item.conversationId" />
+        <MoreIcon :current-title="item.messageTitle" :conversation-id="item.conversationId" />
       </p>
     </div>
   </el-scrollbar>
 </template>
+
 <style scoped lang="scss">
 .el-scrollbar {
   padding: 0 8px;
@@ -50,16 +52,10 @@ const { scrollbarRef } = storeToRefs(historyStore)
       letter-spacing: 0.03em;
       display: flex;
       align-items: center;
+      gap: 0.5rem;
       padding: 6px 12px;
       background: rgba(64, 158, 255, 0.08);
       border-radius: 8px;
-
-      &::before {
-        content: '📅';
-        margin-right: 10px;
-        font-size: 1.1em;
-        filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.1));
-      }
     }
 
     .scrollbar-demo-item {
@@ -126,8 +122,7 @@ const { scrollbarRef } = storeToRefs(historyStore)
         &:hover {
           background: linear-gradient(145deg, #2563eb, #1d4ed8);
         }
-      }
-      &.active-dialog {
+
         .icon-more {
           color: white;
         }

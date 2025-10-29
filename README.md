@@ -30,7 +30,6 @@ vue3+AI+chat项目基于 **Vue3 + SpringBoot3** 技术栈，仿照 DeepSeek 官�
 - **SpringBoot3**：快速构建 RESTful API，提供高效的后端服务。
 - **SpringAI**：集成 AI 模型的开发框架，支持流式数据处理。
 - **Maven**：依赖管理工具，简化项目构建流程。
-- **Redis**：高性能缓存数据库，用于存储会话信息和上下文数据。
 - **MySQL**：关系型数据库，用于持久化用户数据和配置信息。
 
 ### 大模型支持
@@ -75,7 +74,6 @@ vue3+AI+chat项目基于 **Vue3 + SpringBoot3** 技术栈，仿照 DeepSeek 官�
 - **JDK 17+**：SpringBoot3 需要 JDK 17 或更高版本。
 - **Maven 3.9+**：用于构建后端项目。
 - **MySQL**：数据库服务，需提前安装并启动。
-- **Redis**：缓存服务，需提前安装并启动。
 
 #### 安装步骤
 1. 导入 SQL 文件：
@@ -90,15 +88,6 @@ vue3+AI+chat项目基于 **Vue3 + SpringBoot3** 技术栈，仿照 DeepSeek 官�
          username: <用户名>
          password: <密码>
      ```
-     
-   - Redis 配置：
-     ```yaml
-     spring:
-       redis:
-         host: localhost
-         port: 6379
-     ```
-     
    - 大模型配置：
      - **Ollama**（本地模型）：
        在命令行输入 `ollama list` 查看可用模型名称，并在配置文件中填写对应模型名。
@@ -132,7 +121,7 @@ vue3+AI+chat项目基于 **Vue3 + SpringBoot3** 技术栈，仿照 DeepSeek 官�
   - `src/styles/variable.scss`：定义全局样式变量，方便统一调整布局和主题。
 
 - **后端配置**：
-  - `application-dev.yaml`：集中管理数据库、Redis 和大模型相关配置。
+  - `application-dev.yaml`：集中管理数据库与大模型相关配置。
 
 ---
 

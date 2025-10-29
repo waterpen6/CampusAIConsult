@@ -1,189 +1,193 @@
-import { v4 as uuidv4 } from 'uuid'
+import { v4 as uuidv4 } from 'uuid';
 import {
   getAiHistoryService,
   createNewChatService,
   getAiMemoryService,
   updateChatTitleService,
   deleteAiChatService,
-} from '@/api/ai'
-import { useAiStore } from '@/stores'
-import EventEmitter from '@/utils/EventEmitter'
-import { useRoute } from 'vue-router'
+} from '@/api/ai';
+import { useAiStore } from '@/stores';
+import EventEmitter from '@/utils/EventEmitter';
+import { useRoute } from 'vue-router';
+import router from '@/router';
+import i18n from '@/i18n';
+import { storeToRefs } from 'pinia';
+
+const translate = i18n.global.t.bind(i18n.global);
+
+const isNewChatTitle = (title) => {
+  const candidates = [
+    translate('chat.newConversation'),
+    '新对话',
+    '开启新的智能对话',
+    'New Conversation',
+  ];
+  return candidates.includes(title);
+};
+
 export const useHistoryStore = defineStore('historyStore', () => {
-  // Store dependencies
-  const aiStore = useAiStore()
-  const { chatId, currentMessages, isStreaming } = storeToRefs(aiStore)
-  // Reactive state
-  const historyChat = ref([])
-  const isLoading = ref(false)
-  const route = useRoute()
-  const scrollbarRef = ref(null)
-  // Computed properties
+  const aiStore = useAiStore();
+  const { chatId, currentMessages, isStreaming } = storeToRefs(aiStore);
+
+  const historyChat = ref([]);
+  const isLoading = ref(false);
+  const route = useRoute();
+  const scrollbarRef = ref(null);
+
   const activeTitle = computed(() => {
-    const item = historyChat.value.find((item) => item.conversationId === chatId.value)
-    return item ? item.messageTitle : ''
-  })
+    const item = historyChat.value.find((entry) => entry.conversationId === chatId.value);
+    return item ? item.messageTitle : '';
+  });
 
   const groupedItems = computed(() => {
-    const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
-    const halfYearAgo = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000)
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const weekAgo = new Date(today);
+    weekAgo.setDate(today.getDate() - 7);
+    const monthAgo = new Date(today);
+    monthAgo.setDate(today.getDate() - 30);
 
     const groups = {
-      今天: [],
-      一周内: [],
-      '30天内': [],
-      半年内: [],
-      更久: [],
-    }
+      today: [],
+      lastWeek: [],
+      lastMonth: [],
+      earlier: [],
+    };
 
     historyChat.value.forEach((item) => {
-      const lastActiveTime = new Date(item.lastActiveTime)
+      const lastActiveTime = new Date(item.lastActiveTime);
       if (lastActiveTime >= today) {
-        groups['今天'].push(item)
-      } else if (lastActiveTime >= oneWeekAgo) {
-        groups['一周内'].push(item)
-      } else if (lastActiveTime >= thirtyDaysAgo) {
-        groups['30天内'].push(item)
-      } else if (lastActiveTime >= halfYearAgo) {
-        groups['半年内'].push(item)
+        groups.today.push(item);
+      } else if (lastActiveTime >= weekAgo) {
+        groups.lastWeek.push(item);
+      } else if (lastActiveTime >= monthAgo) {
+        groups.lastMonth.push(item);
       } else {
-        groups['更久'].push(item)
+        groups.earlier.push(item);
       }
-    })
+    });
 
-    // 过滤掉没有数据的分组
     return Object.entries(groups)
-      .filter(([_, items]) => items.length > 0)
-      .map(([date, items]) => ({
-        lastActiveTime: date,
+      .filter(([, items]) => items.length > 0)
+      .map(([key, items]) => ({
+        key,
         items: items.sort((a, b) => new Date(b.lastActiveTime) - new Date(a.lastActiveTime)),
-      }))
-  })
+      }));
+  });
 
-  // Methods
-  const hasNewChat = () => {
-    return historyChat.value.some((item) => item.messageTitle === '新对话')
-  }
+  const hasNewChat = () => historyChat.value.some((item) => isNewChatTitle(item.messageTitle));
 
   const loadHistory = async () => {
     try {
-      isLoading.value = true
-      const { data } = await getAiHistoryService()
-      historyChat.value = data.records
+      isLoading.value = true;
+      const { data } = await getAiHistoryService();
+      historyChat.value = data.records;
     } catch (error) {
-      ElMessage.error('历史记录加载失败')
-      console.error('Load history error:', error)
+      ElMessage.error(translate('history.loadFailed'));
+      console.error('Load history error:', error);
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const switchChat = async (conversationId) => {
-    if (conversationId === chatId.value) return
+    if (conversationId === chatId.value) return;
     if (isStreaming.value) {
-      ElMessage.warning('请等待当前对话完成')
-      return
+      ElMessage.warning(translate('history.waitStreaming'));
+      return;
     }
     try {
-      const { data } = await getAiMemoryService(conversationId)
-      currentMessages.value = data
-      chatId.value = conversationId
-      EventEmitter.emit('ROUTE_CHANGE', `/ai-chat/${conversationId}`)
+      const { data } = await getAiMemoryService(conversationId);
+      currentMessages.value = data;
+      chatId.value = conversationId;
+      EventEmitter.emit('ROUTE_CHANGE', `/ai-chat/${conversationId}`);
     } catch (error) {
-      ElMessage.error('切换对话失败')
-      console.error('Switch chat error:', error)
+      ElMessage.error(translate('history.switchFailed'));
+      console.error('Switch chat error:', error);
     }
-  }
+  };
 
   const createNewChat = async () => {
     if (hasNewChat()) {
-      ElMessage.warning('已存在新对话，请继续使用当前对话')
-      return
+      ElMessage.warning(translate('history.newChatExists'));
+      return;
     }
 
     try {
-      const newId = uuidv4()
-      await createNewChatService(newId)
+      const newId = uuidv4();
+      await createNewChatService(newId);
 
       const newChat = {
         conversationId: newId,
         lastActiveTime: new Date().toISOString(),
-        messageTitle: '新对话',
+        messageTitle: translate('chat.newConversation'),
         uuid: newId,
-      }
+      };
 
-      historyChat.value.unshift(newChat)
-      chatId.value = newId
-      currentMessages.value = []
-      EventEmitter.emit('ROUTE_CHANGE', `/ai-chat/${newId}`)
+      historyChat.value.unshift(newChat);
+      chatId.value = newId;
+      currentMessages.value = [];
+      EventEmitter.emit('ROUTE_CHANGE', `/ai-chat/${newId}`);
     } catch (error) {
-      ElMessage.error('创建新对话失败')
-      console.error('Create chat error:', error)
+      ElMessage.error(translate('history.createFailed'));
+      console.error('Create chat error:', error);
     }
-  }
-  // 新增方法：更新对话标题
+  };
+
   const updateChatTitle = async (conversationId, newTitle) => {
     try {
-      // 调用API更新后端
-      await updateChatTitleService(conversationId, newTitle)
-
-      // 更新本地数据
+      await updateChatTitleService(conversationId, newTitle);
       const chatIndex = historyChat.value.findIndex(
         (item) => item.conversationId === conversationId,
-      )
+      );
       if (chatIndex !== -1) {
-        historyChat.value[chatIndex].messageTitle = newTitle
+        historyChat.value[chatIndex].messageTitle = newTitle;
       }
     } catch (error) {
-      ElMessage.error('更新标题失败')
-      console.error('Update title error:', error)
+      ElMessage.error(translate('history.renameFailed'));
+      console.error('Update title error:', error);
     }
-  }
+  };
+
   const deleteChat = async (conversationId) => {
-    await ElMessageBox.confirm('确定删除该对话吗？', '删除对话', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(translate('history.deleteConfirm'), translate('history.deleteTitle'), {
+      confirmButtonText: translate('common.confirm'),
+      cancelButtonText: translate('common.cancel'),
       type: 'warning',
-    })
-    historyChat.value = historyChat.value.filter((item) => item.conversationId !== conversationId)
-    await deleteAiChatService(conversationId)
-    EventEmitter.emit('ROUTE_CHANGE', `/ai-chat`)
-  }
-  // 新增方法：将对话移动到历史记录的第一位
+    });
+    historyChat.value = historyChat.value.filter((item) => item.conversationId !== conversationId);
+    await deleteAiChatService(conversationId);
+    EventEmitter.emit('ROUTE_CHANGE', '/ai-chat');
+  };
+
   const moveChatToTop = (conversationId) => {
-    const chatIndex = historyChat.value.findIndex((item) => item.conversationId === conversationId)
+    const chatIndex = historyChat.value.findIndex((item) => item.conversationId === conversationId);
     if (chatIndex !== -1 && chatIndex !== 0) {
-      const currentChat = historyChat.value.splice(chatIndex, 1)[0]
-      // 更新 lastActiveTime 为当前时间
-      currentChat.lastActiveTime = new Date().toISOString()
-      historyChat.value.unshift(currentChat)
-      // 滚动到顶部
+      const currentChat = historyChat.value.splice(chatIndex, 1)[0];
+      currentChat.lastActiveTime = new Date().toISOString();
+      historyChat.value.unshift(currentChat);
       if (scrollbarRef.value) {
-        scrollbarRef.value.setScrollTop(0)
+        scrollbarRef.value.setScrollTop(0);
       }
     }
-  }
+  };
 
-  // Initialization
   const initialize = async () => {
-    await loadHistory()
+    await loadHistory();
 
     if (route.params.chatId) {
-      const target = historyChat.value.find((item) => item.conversationId === route.params.chatId)
+      const target = historyChat.value.find((item) => item.conversationId === route.params.chatId);
 
       if (target) {
-        await switchChat(route.params.chatId)
+        await switchChat(route.params.chatId);
       } else {
-        ElMessage.warning('指定对话不存在')
-        router.replace('/ai')
+        ElMessage.warning(translate('history.chatNotFound'));
+        router.replace('/ai');
       }
     }
-  }
+  };
 
-  onMounted(initialize)
+  onMounted(initialize);
 
   return {
     historyChat,
@@ -199,5 +203,6 @@ export const useHistoryStore = defineStore('historyStore', () => {
     deleteChat,
     moveChatToTop,
     scrollbarRef,
-  }
-})
+  };
+});
+

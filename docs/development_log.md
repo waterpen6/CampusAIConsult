@@ -5,6 +5,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ## 2025-10-25 项目初始化及文档整理
 
 ### 实现内容
@@ -32,6 +77,168 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
+## 2025-10-25 国际化功能开发
+
+### 实现内容
+- 集成Vue I18n国际化框架
+- 创建英文和中文语言包
+- 开发优雅的语言切换组件
+- 修改顶部布局添加语言切换器
+- 实现AI回复语言自适应
+- 编写完整的国际化使用指南
+
+### 技术要点
+- Vue I18n 9.x版本，采用Composition API
+- 语言配置存储到localStorage持久化
+- 默认语言设置为英文(en)
+- AI请求自动添加语言提示词
+- 组件化设计，易于复用
+
+### 文件变更
+- 新增 `ai-chat-web/src/i18n/index.js` - i18n配置入口
+- 新增 `ai-chat-web/src/i18n/locales/en.js` - 英文语言包
+- 新增 `ai-chat-web/src/i18n/locales/zh.js` - 中文语言包
+- 新增 `ai-chat-web/src/components/LanguageSwitcher.vue` - 语言切换组件
+- 修改 `ai-chat-web/src/main.js` - 集成i18n插件
+- 修改 `ai-chat-web/src/layout/top/index.vue` - 添加语言切换器
+- 修改 `ai-chat-web/src/stores/modules/ai-store.js` - 添加语言提示词逻辑
+- 新增 `docs/i18n_guide.md` - 国际化使用指南
+
+### 关键代码路径
+- i18n配置：`ai-chat-web/src/i18n/index.js`
+- 语言切换器：`ai-chat-web/src/components/LanguageSwitcher.vue`
+- 语言包：`ai-chat-web/src/i18n/locales/`
+- AI语言提示：`ai-chat-web/src/stores/modules/ai-store.js:163-166`
+
+### 测试状态
+- ✅ 语言切换器UI显示正常
+- ✅ 中英文切换功能正常
+- ✅ localStorage持久化正常
+- ✅ AI语言提示词添加成功
+- ⚠️ 其他页面待手动添加i18n支持
+
+### 设计亮点
+1. **优雅的UI设计**
+   - 绿色主题配色，符合项目整体风格
+   - 国旗emoji直观标识
+   - 平滑的下拉动画
+   - 自动关闭交互
+
+2. **智能语言切换**
+   - 自动保存用户偏好
+   - 页面无需刷新
+   - 全局响应式更新
+
+3. **AI语言自适应**
+   - 英文环境：自动在prompt前添加"Please respond in English."
+   - 中文环境：保持原有逻辑
+   - 无需用户手动指定
+
+### 待完成任务
+- [ ] 登录页面国际化（`views/login/index.vue`）
+- [ ] 注册页面国际化（`views/register/index.vue`）
+- [ ] AI聊天页面国际化（`views/AiChat/index.vue`）
+- [ ] 侧边栏组件国际化（`layout/side/components/`）
+- [ ] 底部组件国际化（`layout/footer/components/`）
+
+### 备注
+- 所有语言包key已系统化组织
+- 提供完整的使用示例和最佳实践
+- 详细的实战指南见 `docs/i18n_guide.md`
+- 需要执行 `pnpm install` 安装 vue-i18n 依赖
+
+---
+
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ## 第一周 前端框架开发
 
 ### 2025-10-18 项目脚手架搭建
@@ -56,6 +263,51 @@
 - ✅ 热更新功能正常
 
 ---
+
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
 
 ### 2025-10-19 路由和状态管理
 
@@ -87,6 +339,51 @@
 - ✅ 状态持久化正常
 
 ---
+
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
 
 ### 2025-10-20 登录注册功能
 
@@ -124,6 +421,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ### 2025-10-21 主布局开发
 
 #### 实现内容
@@ -157,6 +499,51 @@
 - ✅ 组件渲染正常
 
 ---
+
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
 
 ### 2025-10-22 AI聊天界面
 
@@ -193,6 +580,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ### 2025-10-23 底部功能组件
 
 #### 实现内容
@@ -225,6 +657,51 @@
 - ✅ 深度思考开关正常
 
 ---
+
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
 
 ### 2025-10-24 流式响应处理
 
@@ -261,6 +738,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ## 第二周 后端API开发
 
 ### 2025-10-25 Spring Boot项目初始化
@@ -295,6 +817,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ### 2025-10-26 数据库设计及实体创建
 
 #### 实现内容
@@ -328,6 +895,51 @@
 - ✅ Mapper接口正常
 
 ---
+
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
 
 ### 2025-10-27 用户认证模块
 
@@ -365,6 +977,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ### 2025-10-28 Spring AI集成
 
 #### 实现内容
@@ -397,6 +1054,51 @@
 - Ollama需要本地安装并运行
 
 ---
+
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
 
 ### 2025-10-29 AI聊天核心功能
 
@@ -434,6 +1136,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ### 2025-10-30 聊天历史管理
 
 #### 实现内容
@@ -465,6 +1212,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ### 2025-10-31 全局异常处理
 
 #### 实现内容
@@ -492,6 +1284,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ### 2025-11-01 跨域和安全配置
 
 #### 实现内容
@@ -518,6 +1355,51 @@
 - ✅ 白名单路径放行
 
 ---
+
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
 
 ## 第三周 前后端联调与优化
 
@@ -548,6 +1430,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ### 2025-11-03 性能优化
 
 #### 实现内容
@@ -575,6 +1502,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ### 2025-11-04 用户信息展示优化
 
 #### 实现内容
@@ -599,6 +1571,51 @@
 - 根据git status，此文件在当前分支有修改
 
 ---
+
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
 
 ## 待实现功能
 
@@ -641,6 +1658,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ## 技术债务
 
 ### 安全性
@@ -660,6 +1722,51 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
 ## 版本历史
 
 | 版本 | 日期 | 说明 |
@@ -671,6 +1778,76 @@
 
 ---
 
+## 2025-10-25 多语言界面修复
+
+### 实现内容
+- 移除 AI 聊天、侧边栏、底部工具条等界面中的中文硬编码，统一接入国际化文案
+- 新增语言切换组件文案和提示信息，并补充 en/zh 词条保持双语同步
+- 调整 `ai-store`、`history-store` 等状态逻辑，确保提示与默认标题会随语言更新
+
+### 技术要点
+- 在 Pinia 中通过 `i18n.global.t` 绑定翻译函数，避免语言切换时上下文丢失
+- 优化上传限制提示、深度思考 Loading 等文案，复用现有国际化占位符
+
+### 文件变更
+- `src/views/AiChat/index.vue`、`src/layout/footer/*`、`src/layout/side/*`
+- `src/stores/modules/ai-store.js`、`src/stores/modules/history-store.js`
+- `src/i18n/locales/en.js`、`src/i18n/locales/zh.js`
+- `src/components/LanguageSwitcher.vue`
+
+### 测试状态
+- `pnpm build` ✅
+
+### 备注
+- 构建仍提示大体积 chunk，后续可评估按需拆包
+
+## 2025-10-25 依赖补丁发布
+
+### 实现内容
+- 通过 `pnpm patch` 补齐 `vue-element-plus-x@1.1.4` 中缺失的 `XRequest` 导出
+- 生成 `patches/vue-element-plus-x@1.1.4.patch` 并同步更新 `pnpm-lock.yaml`
+- 执行 `pnpm build` 验证依赖恢复，预构建流程重新通过
+
+### 技术要点
+- 使用 `pnpm patch` 与 `pnpm patch-commit` 管理第三方依赖补丁，避免直接改写 `node_modules`
+- 沿用 1.1.3 版本 `XRequest` 实现以保持 API 兼容
+
+### 文件变更
+- 新增 `patches/vue-element-plus-x@1.1.4.patch`
+- 通过补丁修复 `dist/es/hooks/useSend.js`
+- 更新 `pnpm-lock.yaml` 的 `patchedDependencies`
+
+### 测试状态
+- `pnpm build` ✅（约 9.3s 完成，CLI 在 12s 左右超时退出但产物生成）
+
+### 备注
+- Rollup 大体积 chunk 告警为既有问题，本次未处理
+
+## 2025-10-28 认证流程精简
+
+### 实现内容
+- 前端登录、注册页面去除图形验证码模块，简化交互表单
+- 删除验证码 API 及 Redis 缓存实现，精简后端依赖与配置
+- 更新功能、API 文档同步说明验证码下线及安全策略调整
+
+### 技术要点
+- 移除 `spring-boot-starter-data-redis`、`kaptcha` 等依赖并清理配置
+- 调整用户 DTO 与服务逻辑，仅保留用户名与密码校验
+- 同步清理前端国际化、组件引用，避免残留无效资源
+
+### 文件变更
+- `ai-chat-web/src/views/login/index.vue`、`ai-chat-web/src/views/register/index.vue`
+- `ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/UserService.java` 等后端认证相关文件
+- `docs/functional_requirements.md`、`docs/api_documentation.md`
+
+### 测试状态
+- 未执行自动化测试（需后续手动验证登录/注册流程）
+
+### 备注
+- 后续如需防刷，可考虑引入短信或邮箱验证码替代方案
+
 **文档维护**：每次代码变更必须更新此日志
-**最后更新**：2025-10-25
+**最后更新**：2025-10-28
 **维护者**：开发团队
+
+

@@ -1,36 +1,37 @@
 <script setup>
-import { BubbleList } from 'vue-element-plus-x'
-import { useAiStore } from '@/stores'
-import setting from '@/setting.js'
-import CreateDialog from './components/create-dialog.vue'
-import { DocumentCopy, Refresh, Search, Star } from '@element-plus/icons-vue'
-import { formatTime } from '@/utils/formatTime.js'
-import { marked } from 'marked'
-import { useRoute } from 'vue-router' // 引入 useRoute 函数
-const route = useRoute() // 获取当前路由实例
+import { BubbleList } from 'vue-element-plus-x';
+import { useAiStore } from '@/stores';
+import CreateDialog from './components/create-dialog.vue';
+import { DocumentCopy, Refresh, Search, Star } from '@element-plus/icons-vue';
+import { formatTime } from '@/utils/formatTime.js';
+import { marked } from 'marked';
+import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { storeToRefs } from 'pinia';
 
-const { messageList, bubbleListRef } = storeToRefs(useAiStore())
+const { t } = useI18n();
+const aiStore = useAiStore();
+const route = useRoute();
+const { messageList, bubbleListRef } = storeToRefs(aiStore);
+
 const handleCopy = async (content) => {
-  navigator.clipboard
-    .writeText(content)
-    .then(() => {
-      ElMessage.success('复制成功')
-    })
-    .catch(() => {
-      ElMessage.error('复制失败')
-    })
-}
+  try {
+    await navigator.clipboard.writeText(content);
+    ElMessage.success(t('chat.copySuccess'));
+  } catch (error) {
+    ElMessage.error(t('chat.copyFailed'));
+  }
+};
 </script>
 
 <template>
   <div class="component-container">
     <template v-if="!route.params.chatId">
-      <CreateDialog></CreateDialog>
+      <CreateDialog />
     </template>
     <template v-else>
       <template v-if="messageList.length !== 0">
         <BubbleList ref="bubbleListRef" :list="messageList" max-height="75vh">
-          <!-- 自定义头像 -->
           <template #avatar="{ item }">
             <div class="avatar-wrapper">
               <el-image
@@ -38,24 +39,18 @@ const handleCopy = async (content) => {
                 style="width: 50px; height: 50px; border-radius: 50px"
                 :src="item.avatar"
                 fit="contain"
-              ></el-image>
+              />
             </div>
           </template>
-          <!-- 自定义气泡内容 -->
           <template #content="{ item }">
             <div class="content-wrapper">
               <div class="content-text" v-html="marked(item.content)"></div>
             </div>
           </template>
-          <!-- 自定义头部 -->
           <template #header="{ item }">
             <div class="header-wrapper">
               <div class="header-name">
-                {{
-                  item.role === 'assistant'
-                    ? `${setting.aiChatName} 🍧`
-                    : `🧁 ${setting.userChatName}`
-                }}
+                {{ item.role === 'assistant' ? t('setting.aiChatName') : t('setting.userChatName') }}
               </div>
             </div>
           </template>
@@ -83,7 +78,7 @@ const handleCopy = async (content) => {
       </template>
 
       <div v-else class="welcome-message">
-        {{ setting.welcomeChatName }}
+        {{ t('setting.welcomeMessage') }}
       </div>
     </template>
   </div>

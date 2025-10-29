@@ -8,8 +8,6 @@ public enum BizExceptionEnume {
     USER_EXIST(100, "用户已存在"),
     // 用户不存在
     USER_NOT_EXIST(101, "用户不存在"),
-    CAPTCHA_ERROR(102, "验证码错误"),
-
 
 
     // 文件上产和深度思考不能同时开启

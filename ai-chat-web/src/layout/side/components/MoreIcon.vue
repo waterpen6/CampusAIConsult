@@ -1,9 +1,11 @@
 <script setup>
-import { useHistoryStore } from '@/stores/index.js'
+import { useHistoryStore } from '@/stores/index.js';
+import { useI18n } from 'vue-i18n';
 
-const historyStore = useHistoryStore()
+const historyStore = useHistoryStore();
+const { t } = useI18n();
 
-const props = defineProps({
+defineProps({
   size: {
     type: [String, Number],
     default: 16,
@@ -20,30 +22,29 @@ const props = defineProps({
     type: String,
     default: '',
   },
-})
-const emit = defineEmits(['update:title', 'delete'])
-const handleMenuClick = (command, conversationId) => {
+});
+
+const handleMenuClick = async (command, conversationId) => {
   if (command === 'rename') {
-    showEditDialog(conversationId)
+    await showEditDialog(conversationId);
   }
   if (command === 'delete') {
-    handleDelete(conversationId)
+    await historyStore.deleteChat(conversationId);
   }
-}
+};
+
 const showEditDialog = async (conversationId) => {
-  const { value } = await ElMessageBox.prompt('请输入新标题', '编辑标题', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
+  const { value } = await ElMessageBox.prompt(t('history.renamePrompt'), t('history.renameTitle'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
     inputPattern: /\S+/,
-    inputErrorMessage: '标题不能为空',
-    inputValue: props.currentTitle,
-  })
-  await historyStore.updateChatTitle(conversationId, value)
-  ElMessage.success(`标题已更新为：${value}`)
-}
-const handleDelete = (conversationId) => {
-  historyStore.deleteChat(conversationId)
-}
+    inputErrorMessage: t('history.renameRequired'),
+    inputValue: historyStore.historyChat.find((item) => item.conversationId === conversationId)
+      ?.messageTitle || '',
+  });
+  await historyStore.updateChatTitle(conversationId, value);
+  ElMessage.success(t('history.renameSuccess', { title: value }));
+};
 </script>
 
 <template>
@@ -58,10 +59,8 @@ const handleDelete = (conversationId) => {
     </span>
     <template #dropdown>
       <el-dropdown-menu>
-        <!--        <el-dropdown-item command="multi-select">多选</el-dropdown-item>-->
-        <el-dropdown-item command="rename">编辑名称</el-dropdown-item>
-        <el-dropdown-item command="pin">置顶</el-dropdown-item>
-        <el-dropdown-item command="delete" divided>删除</el-dropdown-item>
+        <el-dropdown-item command="rename">{{ t('history.rename') }}</el-dropdown-item>
+        <el-dropdown-item command="delete" divided>{{ t('history.delete') }}</el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
@@ -92,7 +91,7 @@ const handleDelete = (conversationId) => {
     display: inline-block;
     width: 16px;
     height: 16px;
-    background: #ffffff; /* 更换为白色，提高对比度 */
+    background: #ffffff;
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='6' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='12' cy='18' r='2'/%3E%3C/svg%3E");
     mask-repeat: no-repeat;
     mask-position: center;

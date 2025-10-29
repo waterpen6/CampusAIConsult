@@ -1,48 +1,44 @@
-// ai-store.js
-import { sendAiMessage, saveAiChatService } from '@/api/ai.js'
-import { useHistoryStore } from '@/stores'
-import { ElLoading, ElMessage } from 'element-plus'
-// 定义消息角色常量
+import { sendAiMessage, saveAiChatService } from '@/api/ai.js';
+import { useHistoryStore } from '@/stores';
+import { ElLoading, ElMessage } from 'element-plus';
+import i18n from '@/i18n';
+
+const translate = i18n.global.t.bind(i18n.global);
+
 const MessageRole = {
   USER: 'user',
   ASSISTANT: 'assistant',
-}
+};
 
-// 定义消息位置常量
 const Placement = {
   END: 'end',
   START: 'start',
-}
+};
 
-/**
- * 定义AI聊天存储库
- * @returns {Object} 返回包含状态、计算属性和方法的对象
- */
+const isNewChatTitle = (title) => {
+  const label = translate('chat.newConversation');
+  return title === label || title === '新对话' || title === 'New Conversation';
+};
+
 export const useAiStore = defineStore('aiStore', () => {
-  // State
-  let loadingInstance
-  const chatId = ref('') // 当前聊天ID
-  const userInput = ref('') // 用户输入内容
-  const senderLoading = ref(false) // 发送消息时的加载状态
-  const currentMessages = ref([]) // 当前消息列表
-  const selectedFiles = ref([])
-  const isStreaming = ref(false) // 是否正在流式传输
-  const fileInput = ref(null) // 文件输入引用
-  const bubbleListRef = ref(null) // 消息列表引用
-  let params = 'chat'
+  let loadingInstance;
+  const chatId = ref('');
+  const userInput = ref('');
+  const senderLoading = ref(false);
+  const currentMessages = ref([]);
+  const selectedFiles = ref([]);
+  const isStreaming = ref(false);
+  const fileInput = ref(null);
+  const bubbleListRef = ref(null);
+  let params = 'chat';
   const query = ref({
-    aiService:false,
-    javaService:false,
+    aiService: false,
+    javaService: false,
     deep: false,
-    ollama:null
-  })
-  const ollama = computed(() => query.value.ollama)
-  // 查询参数
-  // Getters
-  /**
-   * 计算属性：格式化后的消息列表
-   * @returns {Array} 返回包含消息对象和附加属性（如头像和位置）的数组
-   */
+    ollama: null,
+  });
+  const ollama = computed(() => query.value.ollama);
+
   const messageList = computed(() =>
     currentMessages.value
       ? currentMessages.value.map((message) => ({
@@ -57,158 +53,139 @@ export const useAiStore = defineStore('aiStore', () => {
               : 'https://avatars.githubusercontent.com/u/76239030?v=4',
         }))
       : [],
-  )
+  );
 
-  // Actions
-  /**
-   * 创建消息对象
-   * @param {string} role - 消息角色（用户或助手）
-   * @param {string} content - 消息内容
-   * @returns {Object} 返回包含角色、内容、发送时间和位置的消息对象
-   */
   const createMessage = (role, content) => ({
     role,
     content,
     sentTime: new Date(),
     placement: role === MessageRole.USER ? Placement.END : Placement.START,
     conversationId: chatId.value,
-  })
+  });
 
-  /**
-   * 处理流式响应
-   * @param {ReadableStreamDefaultReader} reader - 流式响应的读取器
-   * @param {Object} assistantMessage - 助手消息对象
-   * @returns {Object} 返回更新后的助手消息对象
-   */
   const handleStreamResponse = async (reader, assistantMessage) => {
-    const decoder = new TextDecoder('utf-8')
-    let accumulatedContent = ''
-    let updatedMessage = assistantMessage
+    const decoder = new TextDecoder('utf-8');
+    let accumulatedContent = '';
+    let updatedMessage = assistantMessage;
 
     try {
       while (true) {
-        const { value, done } = await reader.read()
-        if (done) break
-        // 关闭 loadingInstance（如果存在）
+        const { value, done } = await reader.read();
+        if (done) break;
         if (loadingInstance) {
-          loadingInstance.close()
-          loadingInstance = null
+          loadingInstance.close();
+          loadingInstance = null;
         }
-        accumulatedContent += decoder.decode(value)
+        accumulatedContent += decoder.decode(value);
         await nextTick(() => {
           updatedMessage = {
             ...updatedMessage,
             content: accumulatedContent,
             isMarkdown: true,
-          }
-          const lastIndex = currentMessages.value.length - 1
-          currentMessages.value.splice(lastIndex, 1, updatedMessage)
-        })
+          };
+          const lastIndex = currentMessages.value.length - 1;
+          currentMessages.value.splice(lastIndex, 1, updatedMessage);
+        });
       }
-      return updatedMessage
+      return updatedMessage;
     } catch (error) {
-      console.error('Stream reading error:', error)
-      throw error
+      console.error('Stream reading error:', error);
+      throw error;
     }
-  }
+  };
 
-  /**
-   * 重置状态
-   */
   const resetState = () => {
-    selectedFiles.value = []
-    fileInput.value = null
-    senderLoading.value = false
-    isStreaming.value = false
-  }
+    selectedFiles.value = [];
+    fileInput.value = null;
+    senderLoading.value = false;
+    isStreaming.value = false;
+  };
 
-  /**
-   * 处理消息提交
-   */
   const setParams = () => {
-    if(query.value.aiService){
-      params = 'service'
+    if (query.value.aiService) {
+      params = 'service';
     }
-    if(query.value.javaService){
-      params ='java'
+    if (query.value.javaService) {
+      params = 'java';
     }
-    // 如果是深度思考模式，显示加载提示
     if (query.value.deep) {
       loadingInstance = ElLoading.service({
         lock: true,
-        text: 'AI正在深度思考中，请稍候...',
+        text: translate('chat.deepThinkLoading'),
         background: 'rgba(0, 0, 0, 0.7)',
-      })
+      });
     }
-  }
-  const handleSubmit = async () => {
-    if (!userInput.value.trim() && !selectedFiles.value.length) return
-    if (senderLoading.value) return
-    // 更新历史记录中的对话位置
-    const historyStore = useHistoryStore()
-    historyStore.moveChatToTop(chatId.value)
-    try {
-      senderLoading.value = true
-      // 创建用户消息并添加到消息列表
-      const userMessage = createMessage(MessageRole.USER, userInput.value.trim())
-      currentMessages.value.push(userMessage)
+  };
 
-      setParams()
-      // 准备请求数据，包括用户输入和选择的文件
-      userInput.value = ''
-      const formData = new FormData()
-      formData.append('prompt', userMessage.content)
-      selectedFiles.value.forEach((file) => formData.append('files', file))
-      // 创建助手消息占位并添加到消息列表
-      const assistantMessage = createMessage(MessageRole.ASSISTANT, '')
-      currentMessages.value.push(assistantMessage)
-      isStreaming.value = true
+  const handleSubmit = async () => {
+    if (!userInput.value.trim() && !selectedFiles.value.length) return;
+    if (senderLoading.value) return;
+
+    const historyStore = useHistoryStore();
+    historyStore.moveChatToTop(chatId.value);
+
+    try {
+      senderLoading.value = true;
+      const userMessage = createMessage(MessageRole.USER, userInput.value.trim());
+      currentMessages.value.push(userMessage);
+
+      setParams();
+      userInput.value = '';
+      const formData = new FormData();
+
+      const currentLang = localStorage.getItem('language') || 'en';
+      let promptToSend = userMessage.content;
+      if (currentLang === 'en') {
+        promptToSend = translate('chat.forceEnglishPrefix') + ' ' + promptToSend;
+      }
+
+      formData.append('prompt', promptToSend);
+      selectedFiles.value.forEach((file) => formData.append('files', file));
+
+      const assistantMessage = createMessage(MessageRole.ASSISTANT, '');
+      currentMessages.value.push(assistantMessage);
+      isStreaming.value = true;
       await nextTick(() => {
         if (bubbleListRef.value && typeof bubbleListRef.value.scrollToBottom === 'function') {
-          bubbleListRef.value.scrollToBottom()
+          bubbleListRef.value.scrollToBottom();
         }
-      })
-      // 发送请求并处理流式响应
-      const reader = await sendAiMessage(formData, chatId.value, query.value.deep, params)
-      const updatedMessage = await handleStreamResponse(reader, assistantMessage)
+      });
 
-      // 保存用户消息和更新后的助手消息
-      await saveAiChatService(userMessage)
-      await saveAiChatService(updatedMessage)
-      await updateTitle()
+      const reader = await sendAiMessage(formData, chatId.value, query.value.deep, params);
+      const updatedMessage = await handleStreamResponse(reader, assistantMessage);
+
+      await saveAiChatService(userMessage);
+      await saveAiChatService(updatedMessage);
+      await updateTitle();
     } catch (error) {
-      console.error('Submission error:', error)
-      ElMessage.error('消息发送失败，请稍后重试')
-      currentMessages.value.pop() // 移除助手消息占位
+      console.error('Submission error:', error);
+      ElMessage.error(translate('chat.sendFailed'));
+      currentMessages.value.pop();
     } finally {
-      senderLoading.value = false
-      resetState()
+      senderLoading.value = false;
+      resetState();
     }
-  }
+  };
 
-  // 更新标题
   const updateTitle = async () => {
-    const historyStore = useHistoryStore()
+    const historyStore = useHistoryStore();
     const currentChat = historyStore.historyChat.find(
       (item) => item.conversationId === chatId.value,
-    )
-    // 判断是否是首次消息（消息总数=用户消息1条 + 助手消息1条）
-    const isFirstMessage = currentMessages.value.length === 2
+    );
+    const isFirstMessage = currentMessages.value.length === 2;
 
-    if (currentChat?.messageTitle === '新对话' && isFirstMessage) {
-      // 生成标题：取用户消息前20个字符
+    if (currentChat && isNewChatTitle(currentChat.messageTitle) && isFirstMessage) {
       const titleContent = currentMessages.value[0].content
         .trim()
         .substring(0, 20)
-        .replace(/[\r\n]/g, ' ') // 去除换行符
-      await historyStore.updateChatTitle(chatId.value, titleContent)
+        .replace(/[\r\n]/g, ' ');
+      await historyStore.updateChatTitle(chatId.value, titleContent);
     }
-  }
+  };
 
-  // 滚动控制
-  const scrollToBottom = () => bubbleListRef.value?.scrollToBottom?.()
-  const scrollToTop = () => bubbleListRef.value?.scrollToTop?.()
-  const scrollToBubble = (num) => bubbleListRef.value?.scrollToBubble(num)
+  const scrollToBottom = () => bubbleListRef.value?.scrollToBottom?.();
+  const scrollToTop = () => bubbleListRef.value?.scrollToTop?.();
+  const scrollToBubble = (num) => bubbleListRef.value?.scrollToBubble(num);
 
   return {
     chatId,
@@ -225,6 +202,6 @@ export const useAiStore = defineStore('aiStore', () => {
     scrollToBubble,
     isStreaming,
     query,
-    ollama
-  }
-})
+    ollama,
+  };
+});

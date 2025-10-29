@@ -2,7 +2,6 @@
 import forgetPasswd from './forgetPasswd.vue'
 import { userLoginService } from '@/api/user'
 import { Lock, User } from '@element-plus/icons-vue'
-import Captcha from '@/components/Captcha.vue'
 import { useUserStore } from '@/stores'
 import emitter from '@/utils/EventEmitter'
 
@@ -12,23 +11,12 @@ const formModel = ref({
   username: '',
   password: '',
   keepLoginStatus: true,
-  captcha: '',
-  uuid: '',
 })
 
 const formRef = ref(null)
-// 登录提交检验
-// 检验函数
-const handleUuid = (uuid) => {
-  formModel.value.uuid = uuid
-}
 const onSubmit = async () => {
   if (formModel.value.username === '' || formModel.value.password === '') {
     ElMessage({ type: 'error', message: '账号或密码不能为空！' })
-    return
-  }
-  if (formModel.value.captcha === '') {
-    ElMessage({ type: 'error', message: '验证码不能为空！' })
     return
   }
   if (loading.value) {
@@ -84,10 +72,6 @@ const loading = ref(false)
             show-password
             class="custom-input"
           />
-        </div>
-
-        <div class="form-group captcha-group">
-          <Captcha v-model="formModel.captcha" @currentCaptchaUuid="handleUuid" />
         </div>
 
         <div class="form-options">
@@ -198,43 +182,6 @@ const loading = ref(false)
             left: 12px;
             display: flex;
             align-items: center;
-          }
-        }
-      }
-
-      .captcha-group {
-        display: flex;
-        gap: 12px;
-
-        .captcha-input {
-          flex: 1;
-        }
-
-        .-wrapper {
-          position: relative;
-          cursor: pointer;
-          border-radius: 8px;
-          overflow: hidden;
-          transition: transform 0.3s;
-
-          transform: translateY(-2px);
-
-          .captcha-refresh {
-            opacity: 1;
-          }
-
-          .captcha-refresh {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0, 0, 0, 0.4);
-            color: white;
-            display: flex;
-            justify-content: center;
-            padding: 4px;
-            opacity: 0;
-            transition: opacity 0.3s;
           }
         }
       }

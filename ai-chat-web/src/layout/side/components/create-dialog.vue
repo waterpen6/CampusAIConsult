@@ -1,21 +1,20 @@
 <script setup>
-import { useHistoryStore } from '@/stores'
+import { useHistoryStore } from '@/stores';
+import { useI18n } from 'vue-i18n';
 
-const historyStore = useHistoryStore()
+const historyStore = useHistoryStore();
+const { t } = useI18n();
 </script>
 
 <template>
   <div class="chat-starter" @click="historyStore.createNewChat()">
     <div class="bubble-container">
-      <!-- 主气泡 -->
       <div class="main-bubble">
-        <!-- 内部白色气泡 -->
         <div class="inner-bubble"></div>
-        <!-- 加号图标 -->
         <div class="add-icon">+</div>
       </div>
     </div>
-    <span class="action-text">开启新对话</span>
+    <span class="action-text">{{ t('layout.newChat') }}</span>
   </div>
 </template>
 

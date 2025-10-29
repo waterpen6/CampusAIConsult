@@ -1,29 +1,24 @@
 <script setup>
-import { MentionSender } from 'vue-element-plus-x'
-import { useAiStore } from '@/stores/index'
-import { Promotion } from '@element-plus/icons-vue'
-import upload from './components/upload.vue'
-import DeepThink from '@/layout/footer/components/deep-think.vue'
-import FileList from '@/layout/footer/components/file-list.vue'
-import AiService from '@/layout/footer/components/ai-service.vue'
-import Ollama from '@/layout/footer/components/ollama.vue'
-const { userInput, senderLoading } = storeToRefs(useAiStore())
+import { MentionSender } from 'vue-element-plus-x';
+import { useAiStore } from '@/stores/index';
+import { Promotion } from '@element-plus/icons-vue';
+import Upload from './components/upload.vue';
+import DeepThink from '@/layout/footer/components/deep-think.vue';
+import FileList from '@/layout/footer/components/file-list.vue';
+import AiService from '@/layout/footer/components/ai-service.vue';
+import Ollama from '@/layout/footer/components/ollama.vue';
+import { storeToRefs } from 'pinia';
+import { useI18n } from 'vue-i18n';
 
-const { selectedFiles } = storeToRefs(useAiStore())
-
-const aiStore = useAiStore()
-const handleKeyDown = (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault()
-
-  }
-}
+const aiStore = useAiStore();
+const { userInput, senderLoading, selectedFiles } = storeToRefs(aiStore);
+const { t } = useI18n();
 </script>
 
 <template>
   <div class="footer-container">
     <div class="file-list" v-if="selectedFiles.length">
-      <file-list />
+      <FileList />
     </div>
     <MentionSender
       submitType="enter"
@@ -33,15 +28,14 @@ const handleKeyDown = (e) => {
       clearable
       allow-speech
       @submit="aiStore.handleSubmit()"
-      placeholder="💌 在这里你可以自定义变体后的 prefix 和 action-list"
+      :placeholder="t('chat.inputPlaceholder')"
     >
       <template #prefix>
         <div class="prefix-container">
-          <upload />
-          <!-- 动态绑定类名 -->
-          <deep-think />
-          <Ollama/>
-          <ai-service></ai-service>
+          <Upload />
+          <DeepThink />
+          <Ollama />
+          <AiService />
         </div>
       </template>
 
@@ -61,6 +55,7 @@ const handleKeyDown = (e) => {
     </MentionSender>
   </div>
 </template>
+
 <style scoped lang="scss">
 .footer-container {
   --primary-color: #3b82f6;

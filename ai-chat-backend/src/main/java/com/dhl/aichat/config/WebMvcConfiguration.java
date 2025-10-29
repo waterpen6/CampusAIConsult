@@ -26,7 +26,7 @@ public class WebMvcConfiguration implements WebMvcConfigurer {
         log.info("开始注册自定义拦截器...");
         registry.addInterceptor(myHandlerIntercepter)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/user/login", "/api/*","/user/register","/ai/*","/ai/pdf/**", "/captcha");
+                .excludePathPatterns("/user/login", "/api/*","/user/register","/ai/*","/ai/pdf/**");
     }
 
 //    @Override

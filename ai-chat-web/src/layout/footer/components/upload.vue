@@ -1,22 +1,29 @@
 <script setup>
-import { Paperclip } from '@element-plus/icons-vue'
-import setting from '@/setting.js'
-import { useAiStore } from '@/stores'
-import { compressImage } from '@/utils/compressImage.js'
+import { Paperclip } from '@element-plus/icons-vue';
+import setting from '@/setting.js';
+import { useAiStore } from '@/stores';
+import { compressImage } from '@/utils/compressImage.js';
+import { storeToRefs } from 'pinia';
+import { useI18n } from 'vue-i18n';
 
-const { selectedFiles } = storeToRefs(useAiStore())
+const { selectedFiles } = storeToRefs(useAiStore());
+const { t } = useI18n();
 
 const handleExceed = (files, fileList) => {
   ElMessage.warning(
-    `当前限制选择 ${setting.maxUploadFileCount} 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length} 个文件`,
-  )
-}
-// 新增handleChange函数
+    t('chat.fileSelectionLimit', {
+      limit: setting.maxUploadFileCount,
+      current: files.length,
+      total: files.length + fileList.length,
+    }),
+  );
+};
+
 const handleChange = async (file, fileList) => {
-  // 更新 selectedFiles
-  selectedFiles.value = await Promise.all(fileList.map((item) => compressImage(item.raw)))
-}
-const customRequest = () => {}
+  selectedFiles.value = await Promise.all(fileList.map((item) => compressImage(item.raw)));
+};
+
+const customRequest = () => {};
 </script>
 
 <template>

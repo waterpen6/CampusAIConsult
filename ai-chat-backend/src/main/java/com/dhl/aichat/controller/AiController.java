@@ -57,9 +57,9 @@ public class AiController {
     // 新增对话
     @PostMapping("/chat/add")
     @Transactional
-    public Result addChat(@RequestBody ChatMessage chatMessage) {
-        iAiService.addChat(chatMessage);
-        return Result.success();
+    public Result<String> addChat(@RequestBody ChatMessage chatMessage) {
+        String title = iAiService.addChat(chatMessage);
+        return Result.success(title);
     }
     @PutMapping("/chat/{conversationId}/title")
     public Result updateChatTitle(@PathVariable String conversationId, @RequestParam String newTitle) {
@@ -75,3 +75,4 @@ public class AiController {
     }
 
 }
+

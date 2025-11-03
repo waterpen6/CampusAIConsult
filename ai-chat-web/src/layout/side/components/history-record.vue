@@ -1,12 +1,42 @@
 <script setup>
-import { useHistoryStore } from '@/stores';
+import { onMounted, watch } from 'vue';
+import { useHistoryStore, useUserStore } from '@/stores';
 import MoreIcon from './MoreIcon.vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 
 const historyStore = useHistoryStore();
-const { groupedItems, chatId, scrollbarRef } = storeToRefs(historyStore);
+const userStore = useUserStore();
+const { groupedItems, chatId, scrollbarRef, historyChat, isLoading } = storeToRefs(historyStore);
+const { token } = storeToRefs(userStore);
 const { t } = useI18n();
+
+const ensureHistoryLoaded = async () => {
+  if (token.value && !isLoading.value) {
+    await historyStore.loadHistory();
+  } else if (!token.value) {
+    historyStore.resetStore();
+  }
+};
+
+onMounted(async () => {
+  if (token.value && historyChat.value.length === 0) {
+    await ensureHistoryLoaded();
+  }
+});
+
+watch(
+  token,
+  async (val, prev) => {
+    if (val && val !== prev) {
+      await ensureHistoryLoaded();
+    }
+    if (!val) {
+      historyStore.resetStore();
+    }
+  },
+  { immediate: false },
+);
 </script>
 
 <template>

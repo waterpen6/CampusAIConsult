@@ -1,43 +1,62 @@
 <script setup>
+import { ref } from 'vue'
 import forgetPasswd from './forgetPasswd.vue'
-import { userLoginService } from '@/api/user'
+import { userLoginService, getUserProfile } from '@/api/user'
 import { Lock, User } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores'
 import emitter from '@/utils/EventEmitter'
 
 const userStore = useUserStore()
-// 数据
 const formModel = ref({
-  username: '',
-  password: '',
+  username: 'admin',
+  password: 'admin',
   keepLoginStatus: true,
 })
 
 const formRef = ref(null)
+const dialogRef = ref(null)
+const loading = ref(false)
+
+const fetchProfile = async () => {
+  try {
+    const profileRes = await getUserProfile()
+    if (profileRes.code === 1 && profileRes.data) {
+      userStore.setUserInfo(profileRes.data)
+    }
+  } catch (error) {
+    // ignore profile fetch error
+  }
+}
+
 const onSubmit = async () => {
   if (formModel.value.username === '' || formModel.value.password === '') {
-    ElMessage({ type: 'error', message: '账号或密码不能为空！' })
+    ElMessage({ type: 'error', message: '账号和密码不能为空' })
     return
   }
   if (loading.value) {
     return
   }
   loading.value = true
-  const res = await userLoginService(formModel.value)
-  if (res.code === 1) {
-    ElMessage.success('登录成功')
-    userStore.setToken(res.data)
-    emitter.emit('ROUTE_CHANGE', { path: '/' })
-  } else {
-    ElMessage.error(res.msg)
+  try {
+    const res = await userLoginService(formModel.value)
+    if (res.code === 1) {
+      ElMessage.success('登录成功')
+      userStore.setToken(res.data)
+      await fetchProfile()
+      emitter.emit('ROUTE_CHANGE', { path: '/' })
+    } else {
+      ElMessage.error(res.msg)
+    }
+  } catch (error) {
+    ElMessage.error('登录失败')
+  } finally {
+    loading.value = false
   }
 }
 
 const showDialog = () => {
   dialogRef.value.open()
 }
-const dialogRef = ref(null)
-const loading = ref(false)
 </script>
 
 <template>
@@ -53,7 +72,7 @@ const loading = ref(false)
       </div>
 
       <el-form ref="formRef" :model="formModel" class="login-form">
-        <!-- 输入框部分 -->
+        <!-- 账号和密码 -->
         <div class="form-group">
           <el-input
             v-model="formModel.username"
@@ -75,18 +94,18 @@ const loading = ref(false)
         </div>
 
         <div class="form-options">
-          <el-checkbox v-model="formModel.keepLoginStatus"> 七天免密登录</el-checkbox>
-          <!--          <el-link type="primary" @click="showDialog"> 忘记密码?</el-link>-->
+          <el-checkbox v-model="formModel.keepLoginStatus"> 保持登录状态</el-checkbox>
+          <!--          <el-link type="primary" @click="showDialog"> 忘记密码？</el-link>-->
         </div>
 
         <el-button class="login-button" type="primary" :loading="loading" @click="onSubmit">
           立即登录
         </el-button>
-        <!-- 新增注册入口 -->
+        <!-- 注册提示 -->
         <div class="register-tip">
           <span>没有账号？</span>
           <el-link type="primary" @click="emitter.emit('ROUTE_CHANGE', { path: '/register' })"
-            >立即注册</el-link
+            >前往注册</el-link
           >
         </div>
       </el-form>

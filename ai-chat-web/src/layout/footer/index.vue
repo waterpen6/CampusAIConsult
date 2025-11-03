@@ -6,7 +6,6 @@ import Upload from './components/upload.vue';
 import DeepThink from '@/layout/footer/components/deep-think.vue';
 import FileList from '@/layout/footer/components/file-list.vue';
 import AiService from '@/layout/footer/components/ai-service.vue';
-import Ollama from '@/layout/footer/components/ollama.vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 
@@ -34,7 +33,6 @@ const { t } = useI18n();
         <div class="prefix-container">
           <Upload />
           <DeepThink />
-          <Ollama />
           <AiService />
         </div>
       </template>

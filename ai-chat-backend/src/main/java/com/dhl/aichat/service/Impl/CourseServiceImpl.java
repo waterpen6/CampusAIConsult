@@ -1,4 +1,4 @@
-package com.dhl.aichat.service.impl;
+package com.dhl.aichat.service.Impl;
 
 import com.dhl.aichat.entity.Course;
 import com.dhl.aichat.mapper.CourseMapper;

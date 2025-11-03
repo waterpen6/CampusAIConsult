@@ -160,6 +160,113 @@ export const userLogin = (data) => {
 };
 ```
 
+### 1.3 �û�������ѯ
+
+**�ӿڵ�ַ**��`GET /user/profile`
+
+**����ͷ**��
+```
+Authorization: {token}
+```
+
+**�������**����
+
+**�ɹ���Ӧ**��
+```json
+{
+  "code": 1,
+  "msg": null,
+  "data": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@example.com",
+    "phone": "13800138000",
+    "createdTime": "2025-04-15T09:47:42",
+    "lastLogin": "2025-10-29T08:30:00",
+    "isActive": true
+  }
+}
+```
+
+**ʧ����Ӧ**��
+```json
+{
+  "code": 401,
+  "msg": "δ��Ȩ��",
+  "data": null
+}
+```
+
+**ǰ�˵��ô���**��
+```javascript
+import { getUserProfile } from '@/api/user'
+
+const loadProfile = async () => {
+  const res = await getUserProfile()
+  if (res.code === 1) {
+    console.log(res.data)
+  }
+}
+```
+
+---
+
+### 1.4 �û�������ύ
+
+**�ӿڵ�ַ**��`PUT /user/profile`
+
+**����ͷ**��
+```
+Authorization: {token}
+Content-Type: application/json
+```
+
+**������**��
+```json
+{
+  "email": "admin@example.com",
+  "phone": "13800138000"
+}
+```
+
+**�ֶν���˵��**��
+| �ֶ��� | ���� | ���� | ˵�� |
+|--------|------|------|------|
+| email | String | ��ѡ | �����ַ�������Ϊ��ʱ�ύΪnull |
+| phone | String | ��ѡ | �ֻ����룬֧�ִ�����Ӣʽ |
+
+**�ɹ���Ӧ**��
+```json
+{
+  "code": 1,
+  "msg": null,
+  "data": null
+}
+```
+
+**ʧ����Ӧ**��
+```json
+{
+  "code": 102,
+  "msg": "�����ѱ�ռ��",
+  "data": null
+}
+```
+
+**ǰ�˵��ô���**��
+```javascript
+import { updateUserProfile } from '@/api/user'
+
+const saveProfile = async (payload) => {
+  const res = await updateUserProfile(payload)
+  if (res.code === 1) {
+    console.log('profile updated')
+  }
+}
+```
+
+---
+
 ---
 
 ## 2. AI聊天接口

@@ -1,6 +1,8 @@
 import request from '@/utils/request.js'
+import router from '@/router'
+import { useUserStore } from '@/stores/modules/user-store.js'
 // 给ai发送对话
-export const sendAiMessage = async (data, chatId, deep, params='chat') => {
+export const sendAiMessage = async (data, chatId, deep, params = 'chat') => {
   try {
     const url = new URL(`/api/ai/${params}`, window.location.origin)
     if (chatId) {
@@ -9,10 +11,27 @@ export const sendAiMessage = async (data, chatId, deep, params='chat') => {
     if (deep) {
       url.searchParams.append('deep', deep)
     }
+    const userStore = useUserStore()
+    const headers = {}
+    if (!(data instanceof FormData)) {
+      headers['Content-Type'] = 'application/x-www-form-urlencoded'
+    }
+    if (userStore.token) {
+      headers.Authorization = userStore.token
+    }
+
     const response = await fetch(url, {
       method: 'POST',
+      credentials: 'include',
+      headers,
       body: data instanceof FormData ? data : new URLSearchParams({ prompt: data }),
     })
+
+    if (response.status === 401) {
+      useUserStore().clearToken()
+      router.push('/login')
+      throw new Error('HTTP error! status: 401')
+    }
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`)

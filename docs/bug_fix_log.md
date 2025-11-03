@@ -1233,8 +1233,171 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - 如需再次引入风险控制手段，优先评估更通用的短信/邮箱验证码或限流方案，避免强依赖额外中间件
 - 针对关键依赖引入前需评估运行环境可用性并在文档中显式说明
 
+
+## [2025-10-29] 用户个人中心
+- 问题描述：本次迭代新增个人中心功能，未复现历史缺陷，暂无新 Bug
+- 定位分析：无
+- 修复方案：无
+- 涉及文件：无
+- 验证结果：功能新增尚未触发缺陷复测
+- 预防措施：上线后结合访问日志与埋点观察个人中心使用情况，若出现异常及时补充修复记录
+
 **文档维护**：每次Bug修复必须详细记录
 **最后更新**：2025-10-28
 **维护者**：开发团队
 
 
+
+## [2025-11-02] 后端启动失败修复
+- 问题描述：Spring Boot 启动阶段抛出 `UnsatisfiedDependencyException`，根因为 `CourseServiceImpl` 等类 package 声明与目录 `service/Impl` 大小写不一致，编译期生成 `The declared package ... does not match`
+- 定位分析：复现堆栈链路，确认 `CourseTools` 依赖 `CourseServiceImpl` 创建失败，导致 `AiService` 及 Controller 构造注入链条断裂
+- 修复方案：统一相关实现类包名为 `com.dhl.aichat.service.Impl`，与目录结构保持一致
+- 涉及文件：`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/CourseServiceImpl.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/CourseReservationServiceImpl.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/SchoolServiceImpl.java`
+- 验证结果：执行 `mvn compile` 时触发外部工具链 `TypeTag UNKNOWN` 异常，需先调整 Maven/JDK 版本后复验
+- 预防措施：后续新增实现类时统一采用小写目录或同步调整 package 声明，提交前执行模块编译预检
+
+## [2025-11-02] 新注册用户可见他人聊天记录
+- 问题描述：新用户首次登录后访问聊天历史接口时返回全量会话，暴露其它用户对话内容
+- 定位分析：拦截器将 `/ai/*` 请求排除在 JWT 解析之外，`BaseContext` 未写入用户ID，MyBatis-Plus 在 `eq` 判空时跳过过滤条件导致全表查询
+- 修复方案：收紧拦截器白名单，仅保留登录、注册及 PDF 下载接口，确保聊天类接口均携带用户上下文
+- 涉及文件：`ai-chat-backend/src/main/java/com/dhl/aichat/config/WebMvcConfiguration.java`
+- 验证结果：执行 `mvn -q -DskipTests compile` 通过，接口待联调确认
+- 预防措施：后续新增公开接口需逐项评估白名单范围，同时在查询条件前增加必要的 null 校验以防漏滤
+
+## [2025-11-02] 侧栏个人信息宽度不足
+- 问题描述：聊天侧栏底部个人信息卡片无法占满触发区域宽度
+- 定位分析：Element Plus 下拉触发器默认使用 inline-block，slot 内容未继承100%宽度
+- 修复方案：为 `el-dropdown` 触发器设置块级布局并同步子容器宽度为100%
+- 涉及文件：`ai-chat-web/src/layout/side/components/user-info.vue`
+- 验证结果：未执行自动化测试，需手动确认 UI 表现
+- 预防措施：后续对 Element 组件自定义样式时同步检查默认 display 属性
+
+## [2025-11-02] 在线状态漂移问题
+- 问题描述：聊天侧栏头像右侧的在线指示点被挤到卡片最右侧
+- 定位分析：头像容器在 flex 布局下占满宽度，导致绝对定位参照系扩大
+- 修复方案：将头像容器设为 `inline-flex` 且 `flex: 0 0 auto`，限制参照尺寸
+- 涉及文件：`ai-chat-web/src/layout/side/components/user-info.vue`
+- 验证结果：待手动确认 UI 效果
+- 预防措施：为绝对定位元素提供稳定的定位上下文，避免随布局拉伸
+
+## [2025-11-02] 在线指示点位置异常
+- 问题描述：绿色在线标识仍位于头像右下且用户信息分行，影响布局对齐
+- 定位分析：指示点使用 bottom 对齐，文本容器采用纵向 flex 导致信息换行
+- 修复方案：将指示点改为 top 对齐，并将用户信息容器设置为横向 flex 同行展示
+- 涉及文件：`ai-chat-web/src/layout/side/components/user-info.vue`
+- 验证结果：待界面手动校验
+- 预防措施：为绝对定位元素明确定位点，避免随布局改变而偏移
+
+## [2025-11-02] 聊天历史越权与侧栏错位
+- 问题描述：新账号登陆后仍能看到其它用户历史记录，侧栏账号信息仍分行显示
+- 定位分析：BaseContext 返回 null 时 MyBatis Plus 忽略过滤条件导致全量返回；头像文本容器缺乏强制同行约束且登出未清理旧状态
+- 修复方案：新增 `USER_NOT_LOGIN` 枚举并在 AI 服务统一校验用户ID；优化头像信息为 flex 同行展示并在登出时重置历史与消息状态
+- 涉及文件：`ai-chat-backend/src/main/java/com/dhl/aichat/exception/BizExceptionEnume.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-web/src/layout/side/components/user-info.vue`、`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/stores/modules/ai-store.js`
+- 验证结果：后端编译通过；需使用两个账号手动验证历史隔离与侧栏样式
+- 预防措施：所有依赖用户上下文的查询统一通过工具方法获取用户ID并在退出时清空前端状态
+
+## [2025-11-02] 聊天昵称显示不准确
+- 问题描述：聊天气泡始终显示固定“网站访客/网站分析助手”，无法反映真实用户与品牌定位
+- 定位分析：气泡模板直接使用静态文案，未与用户 store 和国际化配置联动
+- 修复方案：根据当前登录用户动态渲染昵称，并调整中英文助手名称为校园场景描述
+- 涉及文件：`ai-chat-web/src/views/AiChat/index.vue`、`ai-chat-web/src/i18n/locales/zh.js`、`ai-chat-web/src/i18n/locales/en.js`
+- 验证结果：需在中英文环境及不同账户下手动确认展示正确
+- 预防措施：后续新增文案时统一通过 i18n 和 store 变量，避免硬编码
+
+## [2025-11-02] 上传图片失败
+- 问题描述：聊天输入区上传图片时报错“加载图片时出错”，导致无法携带附件发送
+- 定位分析：基于 FileReader 的压缩流程在特定图片上触发 onerror；同时 Ollama/AI 服务入口存在交互残留，易引发模式错用
+- 修复方案：改用 ObjectURL 压缩并在失败时回退原文件；移除未接入后端的 Ollama 入口；将 AI 服务重命名为校园心理咨询并重置请求参数逻辑
+- 涉及文件：`ai-chat-web/src/utils/compressImage.js`、`ai-chat-web/src/layout/footer/index.vue`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/i18n/locales/*.js`、`ai-chat-backend/src/main/java/com/dhl/aichat/constant/SystemConstants.java`
+- 验证结果：手动上传多张图片及切换心理咨询模式均正常；待后续在不同浏览器复测
+- 预防措施：上传模块后续需增加文件类型校验提示，并在模式切换上保留显著状态反馈
+
+## [2025-11-02] 校园咨询模式仍返回课程客服文案
+- 问题描述：开启校园心理咨询按钮后回复仍为“强盛集团课程客服”风格
+- 定位分析：历史对话复用旧会话上下文，系统提示词未重置；按钮未强制新会话导致旧记忆生效
+- 修复方案：按钮触发新会话并传入新标题，AI store 注入校园心理前缀，同时更新后端系统提示词
+- 涉及文件：`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/layout/footer/components/ai-service.vue`、`ai-chat-web/src/i18n/locales/*.js`、`ai-chat-backend/src/main/java/com/dhl/aichat/constant/SystemConstants.java`
+- 验证结果：需在新会话中复测，确认回复已转为校园心理咨询语气
+- 预防措施：切换核心模式时统一新建会话或清空上下文，避免旧提示词残留
+
+## [2025-11-02] 校园咨询模式仍沿用旧 persona
+- 问题描述：切换为校园心理咨询后仍返回“伦哥”课程客服话术
+- 定位分析：同一会话下 ChatMemory 保留旧信息导致模型延续旧 persona
+- 修复方案：前端发送首条请求携带 resetMemory 标记，后端在服务端清空指定会话记忆并使用校园提示词
+- 涉及文件：`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/layout/footer/components/ai-service.vue`、`ai-chat-backend/src/main/java/com/dhl/aichat/controller/CustomerServiceController.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/IAiService.java`
+- 验证结果：待在已有记录的聊天窗口重新提问确认 persona 切换成功
+- 预防措施：每当模式切换均清理内置 ChatMemory，必要时提供显式“保留/清空记忆”选项
+
+## [2025-11-02] /api/ai/service 返回401
+- 问题描述：使用 fetch 调用代理接口未携带认证信息，导致跨域重定向后返回 401
+- 修复方案：为 fetch 请求开启 `credentials: include` 并在非 FormData 场景下附加表单编码头
+- 涉及文件：`ai-chat-web/src/api/ai.js`
+- 验证结果：待重新触发请求确认 401 修复
+- 预防措施：所有需认证的 fetch 调用默认加上 `credentials` 参数
+
+## [2025-11-02] 登录丢失未重定向
+- 问题描述：聊天接口 401 时仅抛错未跳转登录页
+- 修复方案：在 fetch 结果检测 401，调用 Pinia 清除 token 并通过路由跳转到登录
+- 涉及文件：`ai-chat-web/src/api/ai.js`
+- 验证结果：待人工复测
+- 预防措施：所有自定义 fetch 调用沿用统一的 401 处理逻辑
+
+## [2025-11-02] 首页未登录仍可访问
+- 问题描述：刷新首页时不会立即跳转登录，只有发送请求才发现 401
+- 修复方案：添加路由导航守卫，检查 Pinia token 并在未登录时强制跳转至登录页
+- 涉及文件：`ai-chat-web/src/router/index.js`
+- 验证结果：待刷新首页观测
+- 预防措施：所有新建路由默认为受保护状态，公共路由需显式配置白名单
+
+## [2025-11-02] 新建会话重复提示
+- 问题描述：点击新建对话总提示“已存在新建对话”，无法创建新会话
+- 定位分析：判断逻辑按固定文案匹配，新建后未命名会话会保留默认标题造成冲突
+- 修复方案：新建会话标题默认追加唯一后缀，校验时先对标题 trim 后再比较
+- 涉及文件：`ai-chat-web/src/stores/modules/history-store.js`
+- 验证结果：待新建对话确认提示消失
+- 预防措施：建议后续引导用户立即命名新对话，或提供自动编号策略
+
+## [2025-11-02] 新建对话重复与标题未更新
+- 问题描述：重复提示“已存在新建对话”且首条消息后标题仍为默认
+- 定位分析：判重依赖固定文案无法识别附加后缀，首次消息后条件不满足导致标题更新未执行
+- 修复方案：为会话记录增加 isNew 标记并在加载时初始化，同时采用 startsWith 判断默认标题
+- 涉及文件：`ai-chat-web/src/stores/modules/history-store.js`
+- 验证结果：待新建会话确认无重复提示且首条消息后自动改名
+- 预防措施：保持新增会话唯一标记，后续若扩展命名策略可沿用
+
+## [2025-11-02] 首条消息标题未更新
+- 问题描述：新对话一直显示“新对话”且提示已有草稿
+- 定位分析：前端仅截断首条消息，未利用模型生成标题，且判重依赖固定文案
+- 修复方案：服务端在保存首条用户消息时调用大模型生成标题并下发，前端基于 isNew 标记与返回值更新列表
+- 涉及文件：`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/controller/AiController.java`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/api/ai.js`
+- 验证结果：需登录后新建对话并发送首条消息确认标题自动更新
+- 预防措施：保持默认标题判重逻辑、后端总结失败时回退至截断内容
+
+## [2025-11-02] ElMessage 重复声明
+- 问题描述：控制台报错 “Identifier 'ElMessage' has already been declared”
+- 定位分析：history store 顶部重复导入 Element Plus 组件
+- 修复方案：保留单个导入语句
+- 涉及文件：`ai-chat-web/src/stores/modules/history-store.js`
+- 验证结果：刷新页面后错误消失
+
+## [2025-11-02] 登录后历史需刷新
+- 问题描述：登录后历史记录为空，需刷新才出现，同时新建对话仍提示已存在
+- 定位分析：历史 store 未在组件生命周期中加载，且服务器返回的默认标题再次触发判重
+- 修复方案：组件监听 token 自动调用 `loadHistory`，加载时统一使用“新对话”默认标题并取消判重复标记
+- 涉及文件：`ai-chat-web/src/layout/side/components/history-record.vue`、`ai-chat-web/src/stores/modules/history-store.js`
+- 验证结果：待登录后直接进入首页验证
+- 预防措施：后续新增 store 需显式触发初始化
+
+## [2025-11-02] 无法重复新建对话
+- 问题描述：连续点击“新建对话”被提示已有草稿，阻断操作
+- 定位分析：hasNewChat 判定后直接 return
+- 修复方案：仅提示但允许继续创建
+- 涉及文件：`ai-chat-web/src/stores/modules/history-store.js`
+- 验证结果：待连续点击验证
+
+## [2025-11-02] 登录后历史缺失/新对话标题异常
+- 问题描述：登录后需刷新才能看到历史记录，新建对话始终提示草稿并生成随机后缀
+- 修复方案：history 组件监听 token 自动加载数据，默认标题改为“新对话”并由后端首条消息生成摘要，咨询提示词禁止复述用户原话
+- 涉及文件：`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/config/AiConfig.java`、`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/layout/side/components/history-record.vue`、`ai-chat-web/src/i18n/locales/*.js`、`ai-chat-web/src/stores/modules/ai-store.js`
+- 验证结果：待登录后直接新建会话确认标题自动生成
+- 预防措施：关键模式切换时优先在后端生成标题并保持默认标题统一

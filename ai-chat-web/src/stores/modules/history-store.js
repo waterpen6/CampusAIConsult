@@ -12,17 +12,22 @@ import { useRoute } from 'vue-router';
 import router from '@/router';
 import i18n from '@/i18n';
 import { storeToRefs } from 'pinia';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const translate = i18n.global.t.bind(i18n.global);
 
 const isNewChatTitle = (title) => {
+  const normalized = (title || '').trim();
+  if (!normalized) return false;
   const candidates = [
     translate('chat.newConversation'),
     '新对话',
     '开启新的智能对话',
     'New Conversation',
-  ];
-  return candidates.includes(title);
+  ]
+    .map((item) => (item || '').trim())
+    .filter(Boolean);
+  return candidates.some((base) => normalized === base || normalized.startsWith(`${base} `));
 };
 
 export const useHistoryStore = defineStore('historyStore', () => {
@@ -75,13 +80,22 @@ export const useHistoryStore = defineStore('historyStore', () => {
       }));
   });
 
-  const hasNewChat = () => historyChat.value.some((item) => isNewChatTitle(item.messageTitle));
+  const hasNewChat = () => historyChat.value.some((item) => item.isNew);
 
   const loadHistory = async () => {
     try {
       isLoading.value = true;
       const { data } = await getAiHistoryService();
-      historyChat.value = data.records;
+      historyChat.value = data.records.map((item) => {
+        const rawTitle = item?.messageTitle;
+        const resolvedTitle =
+            rawTitle && rawTitle.trim().length > 0 ? rawTitle : translate('chat.newConversation');
+        return {
+          ...item,
+          messageTitle: resolvedTitle,
+          isNew: false,
+        };
+      });
     } catch (error) {
       ElMessage.error(translate('history.loadFailed'));
       console.error('Load history error:', error);
@@ -107,10 +121,10 @@ export const useHistoryStore = defineStore('historyStore', () => {
     }
   };
 
-  const createNewChat = async () => {
-    if (hasNewChat()) {
-      ElMessage.warning(translate('history.newChatExists'));
-      return;
+  const createNewChat = async (options = {}) => {
+    const { force = false, title } = options;
+    if (!force && hasNewChat()) {
+      // 保留现有草稿但允许继续创建
     }
 
     try {
@@ -120,8 +134,9 @@ export const useHistoryStore = defineStore('historyStore', () => {
       const newChat = {
         conversationId: newId,
         lastActiveTime: new Date().toISOString(),
-        messageTitle: translate('chat.newConversation'),
+        messageTitle: title || translate('chat.newConversation'),
         uuid: newId,
+        isNew: true,
       };
 
       historyChat.value.unshift(newChat);
@@ -134,17 +149,23 @@ export const useHistoryStore = defineStore('historyStore', () => {
     }
   };
 
-  const updateChatTitle = async (conversationId, newTitle) => {
+  const updateChatTitle = async (conversationId, newTitle, options = {}) => {
+    const { sync = true } = options;
     try {
-      await updateChatTitleService(conversationId, newTitle);
+      if (sync) {
+        await updateChatTitleService(conversationId, newTitle);
+      }
       const chatIndex = historyChat.value.findIndex(
         (item) => item.conversationId === conversationId,
       );
       if (chatIndex !== -1) {
-        historyChat.value[chatIndex].messageTitle = newTitle;
+        historyChat.value[chatIndex].messageTitle = newTitle || translate('chat.newConversation');
+        historyChat.value[chatIndex].isNew = false;
       }
     } catch (error) {
-      ElMessage.error(translate('history.renameFailed'));
+      if (sync) {
+        ElMessage.error(translate('history.renameFailed'));
+      }
       console.error('Update title error:', error);
     }
   };
@@ -155,7 +176,9 @@ export const useHistoryStore = defineStore('historyStore', () => {
       cancelButtonText: translate('common.cancel'),
       type: 'warning',
     });
-    historyChat.value = historyChat.value.filter((item) => item.conversationId !== conversationId);
+    historyChat.value = historyChat.value
+      .filter((item) => item.conversationId !== conversationId)
+      .map((item) => ({ ...item, isNew: false }));
     await deleteAiChatService(conversationId);
     EventEmitter.emit('ROUTE_CHANGE', '/ai-chat');
   };
@@ -170,6 +193,13 @@ export const useHistoryStore = defineStore('historyStore', () => {
         scrollbarRef.value.setScrollTop(0);
       }
     }
+  };
+
+  const resetStore = () => {
+    historyChat.value = [];
+    chatId.value = '';
+    currentMessages.value = [];
+    aiStore.resetStore();
   };
 
   const initialize = async () => {
@@ -203,6 +233,10 @@ export const useHistoryStore = defineStore('historyStore', () => {
     deleteChat,
     moveChatToTop,
     scrollbarRef,
+    resetStore,
   };
 });
+
+
+
 

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import eventEmitter from '@/utils/EventEmitter'
+import { useUserStore } from '@/stores/modules/user-store.js'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -15,6 +16,11 @@ const router = createRouter({
           name: 'ai-chat',
           props: true,
           component: () => import('@/views/AiChat/index.vue'),
+        },
+        {
+          path: '/profile',
+          name: 'profile',
+          component: () => import('@/views/Profile/index.vue'),
         },
       ],
     },
@@ -45,4 +51,14 @@ const router = createRouter({
 eventEmitter.on('ROUTE_CHANGE', (to) => {
   router.push(to)
 })
+
+router.beforeEach((to, from, next) => {
+  const userStore = useUserStore()
+  if (!userStore.token && !['login', 'register'].includes(to.name)) {
+    next({ name: 'login', query: { redirect: to.fullPath } })
+    return
+  }
+  next()
+})
+
 export default router

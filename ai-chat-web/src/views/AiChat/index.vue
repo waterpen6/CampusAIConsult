@@ -1,6 +1,7 @@
 <script setup>
+import { computed } from 'vue';
 import { BubbleList } from 'vue-element-plus-x';
-import { useAiStore } from '@/stores';
+import { useAiStore, useUserStore } from '@/stores';
 import CreateDialog from './components/create-dialog.vue';
 import { DocumentCopy, Refresh, Search, Star } from '@element-plus/icons-vue';
 import { formatTime } from '@/utils/formatTime.js';
@@ -11,8 +12,12 @@ import { storeToRefs } from 'pinia';
 
 const { t } = useI18n();
 const aiStore = useAiStore();
+const userStore = useUserStore();
 const route = useRoute();
 const { messageList, bubbleListRef } = storeToRefs(aiStore);
+const { userInfo } = storeToRefs(userStore);
+
+const displayUserName = computed(() => userInfo.value?.username || t('setting.userChatName'));
 
 const handleCopy = async (content) => {
   try {
@@ -50,7 +55,7 @@ const handleCopy = async (content) => {
           <template #header="{ item }">
             <div class="header-wrapper">
               <div class="header-name">
-                {{ item.role === 'assistant' ? t('setting.aiChatName') : t('setting.userChatName') }}
+                {{ item.role === 'assistant' ? t('setting.aiChatName') : displayUserName }}
               </div>
             </div>
           </template>

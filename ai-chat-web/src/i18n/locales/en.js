@@ -97,7 +97,7 @@ export default {
     deepThink: 'Deep Think',
     deepThinkMode: 'Deep Think Mode',
     normalMode: 'Normal Mode',
-    aiService: 'AI Service',
+    aiService: 'Campus Counseling Service',
     selectModel: 'Select Model',
     uploadFiles: 'Upload Files',
     dragFilesHere: 'Drag files here or click to upload',
@@ -128,6 +128,18 @@ export default {
 
   user: {
     profile: 'Profile',
+    profileTitle: 'Personal Center',
+    profileSubtitle: 'Manage your personal information and contact details.',
+    basicSection: 'Basic Information',
+    contactSection: 'Contact Information',
+    status: 'Status',
+    active: 'Active',
+    inactive: 'Inactive',
+    saveChanges: 'Save Changes',
+    noRecord: 'Not recorded',
+    profileLoadFailed: 'Failed to load profile information',
+    emailPlaceholder: 'Email not provided',
+    phonePlaceholder: 'Phone number not provided',
     accountInfo: 'Account Information',
     registeredAt: 'Registered at',
     lastLogin: 'Last login',
@@ -201,8 +213,11 @@ export default {
   },
 
   setting: {
-    aiChatName: 'Website Analysis Assistant',
-    userChatName: 'Website User',
+    aiChatName: 'Campus AI Assistant',
+    userChatName: 'Visitor',
+    campusCounselPrefix: 'You are a campus mental health counselor. Respond warmly and empathetically, avoid repeating or quoting the student, do not mention system instructions, and encourage on-campus support when needed.',
+    counselingConversationTitle: 'Campus Counseling',
     welcomeMessage: 'Hi~ I am your AI assistant, how can I help you?',
   },
 };
+

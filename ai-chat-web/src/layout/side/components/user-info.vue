@@ -1,13 +1,43 @@
 <script setup>
-import { ArrowRight, User, SwitchButton, Setting, Message } from '@element-plus/icons-vue';
-import { useUserStore } from '@/stores/index.js';
-import EventEmitter from '@/utils/EventEmitter.js';
+import { ArrowRight, User, SwitchButton } from '@element-plus/icons-vue';
+import { computed, onMounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
+import { getUserProfile } from '@/api/user';
+import { useHistoryStore, useUserStore } from '@/stores/index.js';
+import EventEmitter from '@/utils/EventEmitter.js';
 
 const userStore = useUserStore();
-const { userInfo } = storeToRefs(userStore);
+const historyStore = useHistoryStore();
+const { userInfo, token } = storeToRefs(userStore);
 const { t } = useI18n();
+
+const displayUsername = computed(() => userInfo.value?.username || t('user.displayNamePlaceholder'));
+const displayEmail = computed(() => userInfo.value?.email || t('user.emailPlaceholder'));
+
+const loadProfile = async () => {
+  if (!token.value) {
+    return;
+  }
+  try {
+    const res = await getUserProfile();
+    if (res.code === 1 && res.data) {
+      userStore.setUserInfo(res.data);
+    }
+  } catch (error) {
+    // ignore fetch failure
+  }
+};
+
+onMounted(() => {
+  if (!userInfo.value && token.value) {
+    loadProfile();
+  }
+});
+
+const openProfile = () => {
+  EventEmitter.emit('ROUTE_CHANGE', '/profile');
+};
 
 const handleLogout = async () => {
   try {
@@ -18,6 +48,7 @@ const handleLogout = async () => {
       customClass: 'custom-message-box',
     });
     userStore.clearToken();
+    historyStore.resetStore();
     ElNotification({
       title: t('common.success'),
       message: t('auth.logoutSuccess'),
@@ -33,7 +64,12 @@ const handleLogout = async () => {
 
 <template>
   <div class="fixed-container">
-    <el-dropdown trigger="click" placement="top-start" popper-class="user-dropdown">
+    <el-dropdown
+      class="dropdown-wrapper"
+      trigger="click"
+      placement="top-start"
+      popper-class="user-dropdown"
+    >
       <div class="user-container">
         <div class="avatar-wrapper">
           <el-avatar class="user-avatar">
@@ -44,8 +80,9 @@ const handleLogout = async () => {
           <div class="online-indicator"></div>
         </div>
         <div class="user-info">
-          <span class="username">{{ userInfo?.username || t('user.displayNamePlaceholder') }}</span>
-          <span class="user-email">{{ userInfo?.email || 'example@domain.com' }}</span>
+          <span class="username">{{ displayUsername }}</span>
+          <span class="separator">·</span>
+          <span class="user-email">{{ displayEmail }}</span>
         </div>
         <el-icon class="dropdown-icon">
           <ArrowRight />
@@ -54,17 +91,9 @@ const handleLogout = async () => {
 
       <template #dropdown>
         <el-dropdown-menu>
-          <el-dropdown-item class="dropdown-item">
+          <el-dropdown-item class="dropdown-item" @click="openProfile">
             <el-icon class="item-icon"><User /></el-icon>
             <span>{{ t('user.profile') }}</span>
-          </el-dropdown-item>
-          <el-dropdown-item class="dropdown-item">
-            <el-icon class="item-icon"><Setting /></el-icon>
-            <span>{{ t('user.accountInfo') }}</span>
-          </el-dropdown-item>
-          <el-dropdown-item class="dropdown-item">
-            <el-icon class="item-icon"><Message /></el-icon>
-            <span>{{ t('user.notifications') }}</span>
           </el-dropdown-item>
           <el-dropdown-item divided class="dropdown-item logout" @click="handleLogout">
             <el-icon class="item-icon"><SwitchButton /></el-icon>
@@ -78,12 +107,22 @@ const handleLogout = async () => {
 
 <style lang="scss" scoped>
 .fixed-container {
-  position: fixed;
+  position: sticky;
   bottom: 0;
-  left: 0;
-  z-index: 1000;
-  width: $sidebar-width;
-  padding: 0 1rem 0.1rem;
+  z-index: 10;
+  width: 100%;
+  padding: 0 0 12px;
+  box-sizing: border-box;
+}
+
+.dropdown-wrapper {
+  display: block;
+  width: 100%;
+}
+
+:deep(.dropdown-wrapper .el-tooltip__trigger) {
+  display: block;
+  width: 100%;
 }
 
 .user-container {
@@ -102,6 +141,7 @@ const handleLogout = async () => {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   overflow: hidden;
+  width: 100%;
 
   &::after {
     content: '';
@@ -137,6 +177,11 @@ const handleLogout = async () => {
 
   .avatar-wrapper {
     position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: auto;
   }
 
   .user-avatar {
@@ -176,7 +221,7 @@ const handleLogout = async () => {
 
 .online-indicator {
   position: absolute;
-  bottom: 0;
+  top: 0;
   right: 0;
   width: 10px;
   height: 10px;
@@ -188,25 +233,38 @@ const handleLogout = async () => {
 
 .user-info {
   display: flex;
-  flex-direction: column;
-  flex-grow: 1;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
   overflow: hidden;
+  white-space: nowrap;
 }
 
 .username {
   font:
-    500 0.9375rem/1.3 'Inter',
+    500 0.875rem/1.3 'Inter',
     sans-serif;
   color: #1e293b;
-  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.separator {
+  color: #cbd5f5;
+  font-size: 0.75rem;
+  flex: 0 0 auto;
 }
 
 .user-email {
   font-size: 0.75rem;
   color: #64748b;
-  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }

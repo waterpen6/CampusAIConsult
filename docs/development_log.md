@@ -1846,8 +1846,145 @@
 ### 备注
 - 后续如需防刷，可考虑引入短信或邮箱验证码替代方案
 
+
+## [2025-10-29] 用户个人中心
+- 实现内容：完成后端获取/更新用户资料接口，新增前端个人中心页面并对接状态管理
+- 技术要点：使用 MyBatis-Plus Db 操作在 Token 维度定位用户并校验邮箱/手机号唯一性，维护 Pinia 状态与全局路由联动，保持 keep-alive 布局下的路由渲染一致性
+- 文件变更：`ai-chat-backend/src/main/java/com/dhl/aichat/controller/UserController.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/UserService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/DTO/UpdateUserProfileDTO.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/VO/UserProfileVO.java`、`ai-chat-web/src/layout/side/components/user-info.vue`、`ai-chat-web/src/views/Profile/index.vue`、`ai-chat-web/src/stores/modules/user-store.js`、`ai-chat-web/src/api/user.js`、`ai-chat-web/src/views/login/index.vue`、`docs/api_documentation.md`、`docs/functional_requirements.md`
+- 测试状态：已执行 `pnpm run build` 验证前端产物可用，后端编译受限于环境未通过
+- 备注：尝试 `mvn -q -DskipTests compile` 因本地 JDK 与 Maven 兼容性受限未完成编译，需在具备完整 JDK 环境后补充验证
+
 **文档维护**：每次代码变更必须更新此日志
 **最后更新**：2025-10-28
 **维护者**：开发团队
 
 
+
+## [2025-11-02] 后端启动修复
+- 实现内容：统一后端 service 实现类的包名大小写，修复 CourseServiceImpl 等 Bean 在 Spring 装配期的包路径不匹配问题，恢复 ApplicationContext 初始化
+- 技术要点：校准目录命名与 package 声明一致性，保持既有结构稳定
+- 文件变更：`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/CourseServiceImpl.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/CourseReservationServiceImpl.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/SchoolServiceImpl.java`
+- 测试状态：执行 `mvn compile`，受 JDK 工具链 `TypeTag UNKNOWN` 异常阻断，待本地 Maven/JDK 兼容性排查后复验
+- 备注：需同步监控其它 service 实现类命名规范，避免再次触发编译期错误
+
+## [2025-11-02] 登录与侧栏体验调整
+- 实现内容：登录页密码框默认值调整为 `admin`，并优化侧栏用户信息卡片宽度使其与聊天列表保持一致
+- 技术要点：使用表单初始态赋值与 sticky 布局适配，确保侧栏宽度100%跟随父容器
+- 文件变更：`ai-chat-web/src/views/login/index.vue`、`ai-chat-web/src/layout/side/components/user-info.vue`
+- 测试状态：前端未执行自动化测试，待手动登录与侧栏展示确认
+- 备注：需同步关注 sticky 布局在低版本浏览器的兼容性
+
+## [2025-11-02] 登录默认值与侧栏宽度修订
+- 实现内容：登录页用户名初始填入 `admin`，左侧个人信息触发区域宽度占满下拉触发器
+- 技术要点：调整表单初始状态和 Element Plus 触发器 display/block 布局
+- 文件变更：`ai-chat-web/src/views/login/index.vue`、`ai-chat-web/src/layout/side/components/user-info.vue`
+- 测试状态：未跑自动化测试，待手动验证登录与侧栏展示
+- 备注：需观察不同分辨率下 sticky 布局适配
+
+## [2025-11-02] 侧栏在线状态位置校准
+- 实现内容：为头像容器设置 inline-flex 与固定宽度，保证在线指示点锚定在头像右下角
+- 技术要点：约束 flex 子项尺寸防止绝对定位节点相对整行右移
+- 文件变更：`ai-chat-web/src/layout/side/components/user-info.vue`
+- 测试状态：未运行自动化测试，待手动确认指示点位置
+- 备注：如后续头像尺寸调整需同步更新指示点偏移
+
+## [2025-11-02] 头像信息行展示优化
+- 实现内容：将在线指示点移动至头像右上角，并让用户名与邮箱提示同行展示
+- 技术要点：调整绝对定位上下文及 flex 布局，控制文本截断防止溢出
+- 文件变更：`ai-chat-web/src/layout/side/components/user-info.vue`
+- 测试状态：未运行自动化测试，需手动确认 UI 表现
+- 备注：若邮箱字串较长建议后续提供 tooltip 展示完整信息
+
+## [2025-11-02] 聊天侧栏与历史隔离加固
+- 实现内容：头像区域改为计算属性驱动的同行展示，增加分隔符；登出时重置 AI/历史状态避免跨账号残留；后端统一通过 `requireCurrentUserId()` 校验登录上下文
+- 技术要点：利用 Pinia 组合式 store 自定义 reset 方法、ThreadLocal 判空时抛出业务异常阻断越权查询
+- 文件变更：`ai-chat-web/src/layout/side/components/user-info.vue`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/exception/BizExceptionEnume.java`
+- 测试状态：执行 `mvn -q -DskipTests compile` 通过；前端待手动验证头像排版与跨账号聊天记录
+- 备注：后续若增加新的需要登录态的服务，统一复用登录校验方法
+
+## [2025-11-02] 聊天气泡文案优化
+- 实现内容：聊天消息头部动态展示当前登录用户名，并将助手称谓更新为“校园AI助手”/“Campus AI Assistant”以匹配中英文切换
+- 技术要点：引入用户 store 计算属性联动语言包，确保无用户信息时回退本地化占位文案
+- 文件变更：`ai-chat-web/src/views/AiChat/index.vue`、`ai-chat-web/src/i18n/locales/zh.js`、`ai-chat-web/src/i18n/locales/en.js`
+- 测试状态：未跑自动化测试，建议手动切换语言与账号验证
+- 备注：若后续支持更多语言需同步扩展 setting.aiChatName 与 userChatName 条目
+
+## [2025-11-02] 输入区功能优化
+- 实现内容：重构前端图片压缩流程，避免 dataURL 解析失败；移除 Ollama 入口并强化参数路由；将 AI 服务改为校园专属心理咨询模式并同步提示词
+- 技术要点：改用 ObjectURL 处理图片压缩、防止 Promise reject；统一在发送前重置 `params` 并注入 `campusCounselPrefix`；更新后端 `CUSTOMER_SERVICE_SYSTEM` 提示词保障语境
+- 文件变更：`ai-chat-web/src/utils/compressImage.js`、`ai-chat-web/src/layout/footer/index.vue`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/i18n/locales/zh.js`、`ai-chat-web/src/i18n/locales/en.js`、`ai-chat-backend/src/main/java/com/dhl/aichat/constant/SystemConstants.java`
+- 测试状态：未执行自动化测试，已在本地手动验证文件选择与按钮切换行为
+- 备注：后续如需恢复 Ollama 选择需联动后端模型路由逻辑
+
+## [2025-11-02] 校园心理咨询模式优化
+- 实现内容：心理咨询按钮触发强制新对话并挂载专属会话标题；更新提示前缀与翻译，确保响应不再沿用课程客服语境
+- 技术要点：history store 新增 `force` 选项创建新会话，AI store 在发送前重置 params 并注入 `campusCounselPrefix`
+- 文件变更：`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/layout/footer/components/ai-service.vue`、`ai-chat-web/src/i18n/locales/*.js`
+- 测试状态：未执行自动化测试，建议手动切换开关验证对话上下文
+- 备注：若需保留历史咨询记录，可后续新增专门分组标签
+
+## [2025-11-02] 校园咨询记忆清理
+- 实现内容：新增 resetMemory 参数使心理咨询模式在当前窗口清空对话记忆并应用校园提示词，无需切换会话
+- 技术要点：前端首条请求标记清理标志，后端注入 ChatMemory 并调用 `clear(conversationId)`；心理服务按钮仅切换模式不再新建会话
+- 文件变更：`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/layout/footer/components/ai-service.vue`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/controller/CustomerServiceController.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/IAiService.java`
+- 测试状态：`mvn -q -DskipTests compile` 通过；待在已有对话中切换模式复测
+- 备注：如需保留旧记忆可去掉 reset 标记
+
+## [2025-11-02] 聊天流接口401修复
+- 实现内容：流式聊天接口增加 `credentials: include` 与表单头部，确保浏览器带上登录 Cookie/Token
+- 涉及文件：`ai-chat-web/src/api/ai.js`
+- 验证状态：待重新发送校验 401 是否消失
+- 备注：若仍失败需检查 devServer proxy 是否透传 cookie
+
+## [2025-11-02] 登录状态丢失自动跳转
+- 实现内容：流式聊天请求捕获 401 时清空本地凭证并路由至登录页，避免留在无权限页面
+- 涉及文件：`ai-chat-web/src/api/ai.js`
+- 测试状态：待模拟 token 过期场景确认跳转
+- 备注：后续可结合全局消息提示告知用户会话已过期
+
+## [2025-11-02] 登录态导航守卫
+- 实现内容：在路由层统一校验 token，未登录访问受保护页面时立即重定向至登录并记录重定向目标
+- 涉及文件：`ai-chat-web/src/router/index.js`
+- 测试状态：待验证首次进入和刷新后的登录保留情况
+- 备注：若需允许部分公共页面访问，可补充白名单逻辑
+
+## [2025-11-02] 新建会话重名修复
+- 实现内容：新建对话时通过截断 UUID 追加唯一后缀，并在检测时先对标题去空格，避免重复提示
+- 涉及文件：`ai-chat-web/src/stores/modules/history-store.js`
+- 测试状态：待点击“新建对话”复测
+- 备注：后续可考虑在 UI 上直接提示已命名会话避免误操作
+
+## [2025-11-02] 新会话标记与标题更新
+- 实现内容：会话列表新增 isNew 标记，避免重复提示；更新标题起始词时应用 startsWith 判定，确保首条消息后自动改名
+- 涉及文件：`ai-chat-web/src/stores/modules/history-store.js`
+- 测试状态：待验证同一语言/切换语言下的新建会话体验
+- 备注：默认标题附带短UUID，便于区分多个草稿
+
+## [2025-11-02] 首条消息标题总结
+- 实现内容：后端在保存首条用户消息时调用大模型生成标题并写入数据库，前端根据返回值即时更新历史列表
+- 技术要点：新增 `titleChatClient`，在 `addChat` 中识别默认标题并触发总结逻辑；新建对话默认标题统一为“新对话”，依赖 isNew 标记避免重复提示
+- 文件变更：`ai-chat-backend/src/main/java/com/dhl/aichat/config/AiConfig.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/controller/AiController.java`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/api/ai.js`
+- 测试状态：已执行 `mvn -q -DskipTests compile`；前端需手动验证标题自动更新
+- 备注：后续如需多语言标题可在 summarizePrompt 中按语言识别调整
+
+## [2025-11-02] 重复导入修复
+- 实现内容：移除 history store 中重复的 Element Plus 导入，避免浏览器报 “Identifier has already been declared”
+- 文件变更：`ai-chat-web/src/stores/modules/history-store.js`
+- 测试状态：未执行自动化测试，可刷新前端确认无报错
+
+## [2025-11-02] 登录后历史自动加载
+- 实现内容：在侧边栏组件监听登录状态并自动拉取历史，避免登录后需手动刷新；同时历史列表持久化默认标题，剔除随机后缀
+- 文件变更：`ai-chat-web/src/layout/side/components/history-record.vue`、`ai-chat-web/src/stores/modules/history-store.js`
+- 测试状态：待登录后进入主页验证历史立即可见
+- 备注：登出时同步重置会话记录
+
+## [2025-11-02] 新对话多开支持
+- 实现内容：保留提示但不再阻止连续创建新对话，满足一次性开多个会话的需求
+- 涉及文件：`ai-chat-web/src/stores/modules/history-store.js`
+- 测试状态：待连续点击“新建对话”确认可创建多条
+
+## [2025-11-02] 对话标题与提示词优化
+- 实现内容：后端统一生成首条消息标题并移除随机后缀，登录后自动加载历史列表，心理咨询提示词禁止复述用户原话
+- 技术要点：新增 `titleChatClient` 生成标题；history store 监听 token 调用 `loadHistory`；i18n 更新咨询提示语并改用 `setting.campusCounselPrefix`
+- 文件变更：`ai-chat-backend/src/main/java/com/dhl/aichat/config/AiConfig.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/controller/AiController.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/IAiService.java`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/layout/side/components/history-record.vue`、`ai-chat-web/src/i18n/locales/zh.js`、`ai-chat-web/src/i18n/locales/en.js`
+- 测试状态：`mvn -q -DskipTests compile` 已通过，前端待手动验证新建会话与心理咨询回复

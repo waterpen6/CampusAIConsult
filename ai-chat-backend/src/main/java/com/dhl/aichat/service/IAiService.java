@@ -15,7 +15,7 @@ public interface IAiService {
 
     List<ChatMessage> getChatMemory(String conversationId);
 
-    void addChat(ChatMessage chatMessage);
+    String addChat(ChatMessage chatMessage);
 
     void updateChatTitle(String conversationId, String newTitle);
 
@@ -23,5 +23,6 @@ public interface IAiService {
 
     void deleteChatHistory(String conversationId);
 
-    Flux<String> serviceChat(String prompt, String chatId);
+    Flux<String> serviceChat(String prompt, String chatId, boolean resetMemory);
 }
+

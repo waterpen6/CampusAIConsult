@@ -27,3 +27,18 @@ export const userRegisterService = (data) => {
     data,
   })
 }
+
+export const getUserProfile = () => {
+  return request({
+    url: 'user/profile',
+    method: 'get',
+  })
+}
+
+export const updateUserProfile = (data) => {
+  return request({
+    url: 'user/profile',
+    method: 'put',
+    data,
+  })
+}

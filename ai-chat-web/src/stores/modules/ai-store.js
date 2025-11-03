@@ -16,8 +16,17 @@ const Placement = {
 };
 
 const isNewChatTitle = (title) => {
-  const label = translate('chat.newConversation');
-  return title === label || title === '新对话' || title === 'New Conversation';
+  const normalized = (title || '').trim();
+  if (!normalized) return false;
+  const candidates = [
+    translate('chat.newConversation'),
+    '新对话',
+    '开启新的智能对话',
+    'New Conversation',
+  ]
+    .map((item) => (item || '').trim())
+    .filter(Boolean);
+  return candidates.some((base) => normalized === base || normalized.startsWith(`${base} `));
 };
 
 export const useAiStore = defineStore('aiStore', () => {
@@ -35,9 +44,8 @@ export const useAiStore = defineStore('aiStore', () => {
     aiService: false,
     javaService: false,
     deep: false,
-    ollama: null,
+    resetServiceMemory: false,
   });
-  const ollama = computed(() => query.value.ollama);
 
   const messageList = computed(() =>
     currentMessages.value
@@ -101,7 +109,24 @@ export const useAiStore = defineStore('aiStore', () => {
     isStreaming.value = false;
   };
 
+  const resetStore = () => {
+    chatId.value = '';
+    userInput.value = '';
+    currentMessages.value = [];
+    selectedFiles.value = [];
+    isStreaming.value = false;
+    fileInput.value = null;
+    query.value = {
+      aiService: false,
+      javaService: false,
+      deep: false,
+      resetServiceMemory: false,
+    };
+    params = 'chat';
+  };
+
   const setParams = () => {
+    params = 'chat';
     if (query.value.aiService) {
       params = 'service';
     }
@@ -135,12 +160,25 @@ export const useAiStore = defineStore('aiStore', () => {
 
       const currentLang = localStorage.getItem('language') || 'en';
       let promptToSend = userMessage.content;
+      if (query.value.aiService) {
+        promptToSend = `${translate('setting.campusCounselPrefix')}\n${promptToSend}`;
+      }
       if (currentLang === 'en') {
         promptToSend = translate('chat.forceEnglishPrefix') + ' ' + promptToSend;
       }
 
       formData.append('prompt', promptToSend);
       selectedFiles.value.forEach((file) => formData.append('files', file));
+      if (params === 'service') {
+        formData.append('resetMemory', query.value.resetServiceMemory ? 'true' : 'false');
+        query.value.resetServiceMemory = false;
+      }
+
+      const userSaveRes = await saveAiChatService(userMessage);
+      const serverTitle =
+        userSaveRes && userSaveRes.code === 1 && typeof userSaveRes.data === 'string'
+          ? userSaveRes.data
+          : '';
 
       const assistantMessage = createMessage(MessageRole.ASSISTANT, '');
       currentMessages.value.push(assistantMessage);
@@ -154,9 +192,8 @@ export const useAiStore = defineStore('aiStore', () => {
       const reader = await sendAiMessage(formData, chatId.value, query.value.deep, params);
       const updatedMessage = await handleStreamResponse(reader, assistantMessage);
 
-      await saveAiChatService(userMessage);
       await saveAiChatService(updatedMessage);
-      await updateTitle();
+      await updateTitle(serverTitle);
     } catch (error) {
       console.error('Submission error:', error);
       ElMessage.error(translate('chat.sendFailed'));
@@ -167,19 +204,27 @@ export const useAiStore = defineStore('aiStore', () => {
     }
   };
 
-  const updateTitle = async () => {
+  const updateTitle = async (summaryTitle) => {
     const historyStore = useHistoryStore();
     const currentChat = historyStore.historyChat.find(
       (item) => item.conversationId === chatId.value,
     );
     const isFirstMessage = currentMessages.value.length === 2;
 
-    if (currentChat && isNewChatTitle(currentChat.messageTitle) && isFirstMessage) {
-      const titleContent = currentMessages.value[0].content
+    if (!currentChat || !isFirstMessage) {
+      return;
+    }
+    const baseTitle = (summaryTitle || '').trim();
+    if (baseTitle) {
+      await historyStore.updateChatTitle(chatId.value, baseTitle, { sync: false });
+      return;
+    }
+    if (isNewChatTitle(currentChat.messageTitle)) {
+      const fallback = currentMessages.value[0].content
         .trim()
         .substring(0, 20)
         .replace(/[\r\n]/g, ' ');
-      await historyStore.updateChatTitle(chatId.value, titleContent);
+      await historyStore.updateChatTitle(chatId.value, fallback);
     }
   };
 
@@ -202,6 +247,6 @@ export const useAiStore = defineStore('aiStore', () => {
     scrollToBubble,
     isStreaming,
     query,
-    ollama,
+    resetStore,
   };
 });

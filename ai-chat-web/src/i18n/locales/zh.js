@@ -108,8 +108,9 @@ export default {
     streamInterrupted: '流式传输中断，内容已部分保存',
     scrollToBottom: '滚动至底部',
     deepThinkLoading: 'AI 正在进行深度推理，请稍候...',
-    forceEnglishPrefix: '请使用英文回答。',
-    fileSelectionLimit: '最多可选择 {limit} 个文件，本次选中 {current} 个，总计 {total} 个。',
+    forceEnglishPrefix: '��ʹ��Ӣ�Ļش�',
+    fileSelectionLimit: '����ѡ�� {limit} ���ļ�������ѡ�� {current} �����ܼ� {total} ����',
+    imageOnlyPrompt: '',
     emptyPromptTitle: '开启新的智能对话',
     emptyPromptDescriptionLine1: '点击下方按钮即可开启一段全新的对话',
     emptyPromptDescriptionLine2: '告诉我你的目标，我会一步步协助你完成',
@@ -220,4 +221,6 @@ export default {
     welcomeMessage: 'Hi~ 我是你的 AI 助手，很高兴为你服务！',
   },
 };
+
+
 

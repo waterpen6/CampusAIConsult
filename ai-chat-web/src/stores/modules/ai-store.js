@@ -63,13 +63,14 @@ export const useAiStore = defineStore('aiStore', () => {
       : [],
   );
 
-  const createMessage = (role, content) => ({
-    role,
-    content,
-    sentTime: new Date(),
-    placement: role === MessageRole.USER ? Placement.END : Placement.START,
-    conversationId: chatId.value,
-  });
+const createMessage = (role, content, attachments = []) => ({
+  role,
+  content,
+  sentTime: new Date(),
+  placement: role === MessageRole.USER ? Placement.END : Placement.START,
+  conversationId: chatId.value,
+  attachments,
+});
 
   const handleStreamResponse = async (reader, assistantMessage) => {
     const decoder = new TextDecoder('utf-8');
@@ -143,7 +144,7 @@ export const useAiStore = defineStore('aiStore', () => {
   };
 
   const handleSubmit = async () => {
-    if (!userInput.value.trim() && !selectedFiles.value.length) return;
+    if (!userInput.value.trim()) return;
     if (senderLoading.value) return;
 
     const historyStore = useHistoryStore();
@@ -151,30 +152,30 @@ export const useAiStore = defineStore('aiStore', () => {
 
     try {
       senderLoading.value = true;
-      const userMessage = createMessage(MessageRole.USER, userInput.value.trim());
+      const attachments = [];
+      const userMessage = createMessage(MessageRole.USER, userInput.value.trim(), attachments);
       currentMessages.value.push(userMessage);
 
       setParams();
       userInput.value = '';
-      const formData = new FormData();
+      
 
       const currentLang = localStorage.getItem('language') || 'en';
       let promptToSend = userMessage.content;
       if (query.value.aiService) {
         promptToSend = `${translate('setting.campusCounselPrefix')}\n${promptToSend}`;
       }
-      if (currentLang === 'en') {
+            if (currentLang === 'en') {
         promptToSend = translate('chat.forceEnglishPrefix') + ' ' + promptToSend;
+      } else {
+        promptToSend = '请用中文回答，除非我的输入主要为英文，则请用英文回答。' + '\n' + promptToSend;
+      }
+      if (!promptToSend.trim() && attachments.length) {
+        promptToSend = translate('chat.imageOnlyPrompt');
       }
 
-      formData.append('prompt', promptToSend);
-      selectedFiles.value.forEach((file) => formData.append('files', file));
-      if (params === 'service') {
-        formData.append('resetMemory', query.value.resetServiceMemory ? 'true' : 'false');
-        query.value.resetServiceMemory = false;
-      }
-
-      const userSaveRes = await saveAiChatService(userMessage);
+      const { attachments: userAttachments, ...userPayload } = { ...userMessage };
+      const userSaveRes = await saveAiChatService(userPayload);
       const serverTitle =
         userSaveRes && userSaveRes.code === 1 && typeof userSaveRes.data === 'string'
           ? userSaveRes.data
@@ -189,10 +190,11 @@ export const useAiStore = defineStore('aiStore', () => {
         }
       });
 
-      const reader = await sendAiMessage(formData, chatId.value, query.value.deep, params);
+      const reader = await sendAiMessage(promptToSend, chatId.value, query.value.deep, params);
       const updatedMessage = await handleStreamResponse(reader, assistantMessage);
 
-      await saveAiChatService(updatedMessage);
+      const { attachments: assistantAttachments, ...assistantPayload } = { ...updatedMessage };
+      await saveAiChatService(assistantPayload);
       await updateTitle(serverTitle);
     } catch (error) {
       console.error('Submission error:', error);
@@ -250,3 +252,7 @@ export const useAiStore = defineStore('aiStore', () => {
     resetStore,
   };
 });
+
+
+
+

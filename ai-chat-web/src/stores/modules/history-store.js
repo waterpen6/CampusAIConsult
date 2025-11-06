@@ -89,7 +89,7 @@ export const useHistoryStore = defineStore('historyStore', () => {
       historyChat.value = data.records.map((item) => {
         const rawTitle = item?.messageTitle;
         const resolvedTitle =
-            rawTitle && rawTitle.trim().length > 0 ? rawTitle : translate('chat.newConversation');
+          rawTitle && rawTitle.trim().length > 0 ? rawTitle : translate('chat.newConversation');
         return {
           ...item,
           messageTitle: resolvedTitle,
@@ -236,6 +236,7 @@ export const useHistoryStore = defineStore('historyStore', () => {
     resetStore,
   };
 });
+
 
 
 

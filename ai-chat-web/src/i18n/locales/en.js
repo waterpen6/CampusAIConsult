@@ -109,7 +109,8 @@ export default {
     scrollToBottom: 'Scroll to bottom',
     deepThinkLoading: 'AI is performing deep reasoning, please wait...',
     forceEnglishPrefix: 'Please respond in English.',
-    fileSelectionLimit: 'You can select up to {limit} files. Current selection: {current}, total: {total}.',
+    fileSelectionLimit: 'You can select up to {limit} files, currently {current}, total {total}.',
+    imageOnlyPrompt: '',
     emptyPromptTitle: 'Start a new intelligent conversation',
     emptyPromptDescriptionLine1: 'Click the button below to open a fresh AI session',
     emptyPromptDescriptionLine2: 'Share your goals and the assistant will guide you step by step',
@@ -220,4 +221,6 @@ export default {
     welcomeMessage: 'Hi~ I am your AI assistant, how can I help you?',
   },
 };
+
+
 

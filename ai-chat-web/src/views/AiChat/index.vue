@@ -49,7 +49,23 @@ const handleCopy = async (content) => {
           </template>
           <template #content="{ item }">
             <div class="content-wrapper">
-              <div class="content-text" v-html="marked(item.content)"></div>
+              <div v-if="item.content" class="content-text" v-html="marked(item.content)"></div>
+              <div v-if="item.attachments && item.attachments.length" class="content-attachments">
+                <div
+                  v-for="file in item.attachments"
+                  :key="file.url || file.name"
+                  class="attachment-item"
+                >
+                  <img
+                    v-if="file.type && file.type.startsWith('image/')"
+                    :src="file.url"
+                    :alt="file.name"
+                  />
+                  <div v-else class="attachment-placeholder">
+                    <span class="attachment-name">{{ file.name }}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </template>
           <template #header="{ item }">

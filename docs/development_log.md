@@ -1988,3 +1988,61 @@
 - 技术要点：新增 `titleChatClient` 生成标题；history store 监听 token 调用 `loadHistory`；i18n 更新咨询提示语并改用 `setting.campusCounselPrefix`
 - 文件变更：`ai-chat-backend/src/main/java/com/dhl/aichat/config/AiConfig.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/controller/AiController.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/IAiService.java`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/layout/side/components/history-record.vue`、`ai-chat-web/src/i18n/locales/zh.js`、`ai-chat-web/src/i18n/locales/en.js`
 - 测试状态：`mvn -q -DskipTests compile` 已通过，前端待手动验证新建会话与心理咨询回复
+
+## [2025-11-02] 图片对话支持
+- 实现内容：聊天消息支持图片附件预览，登录后历史自动加载，心理咨询提示词调整避免复述用户原话
+- 技术要点：前端消息对象新增 attachments，本地生成 ObjectURL 展示缩略图；后端依旧处理多模态输入并生成标题
+- 文件变更：`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/views/AiChat/index.vue`、`ai-chat-web/src/layout/side/components/history-record.vue`、`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/i18n/locales/zh.js`、`ai-chat-web/src/i18n/locales/en.js`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`
+- 测试状态：`mvn -q -DskipTests compile` 通过；前端待实测上传图片与咨询回复
+
+## [2025-11-02] 移除本地模型并优化图片提示
+- 实现内容：删除 Ollama 相关配置与 Bean，深思模式统一使用阿里云 DeepSeek；上传仅图片时自动补充“imageOnlyPrompt”防止 text 为空
+- 文件变更：`ai-chat-backend/src/main/java/com/dhl/aichat/config/AiConfig.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/resources/application-dev.yaml`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/i18n/locales/zh.js`、`ai-chat-web/src/i18n/locales/en.js`
+- 测试状态：后端 `mvn -q -DskipTests compile` 通过；前端待验证图片上传能力
+- 备注：今后默认依赖阿里云模型，若需本地推理需重新接入 Ollama
+## [2025-11-05] 深度思考模式切换到Qwen并对接DashScope扩展参数
+- 实现内容：新增 X-DashScope-Extra-Body 拦截器自动合并 extra_body，深度思考调用 Qwen + enable_thinking/enable_search 并保持 Pinia 会话记忆
+- 技术要点：RestClientCustomizer 注入 ClientHttpRequestInterceptor、AiService 统一构建 header 载荷、深度思考 fallback 到非流式响应
+- 文件变更：i-chat-backend/src/main/java/com/dhl/aichat/config/DashscopeHttpConfig.java、i-chat-backend/src/main/java/com/dhl/aichat/http/DashscopeExtraBodyInterceptor.java、i-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java、i-chat-backend/src/main/java/com/dhl/aichat/constant/DashScopeConstants.java、docs/functional_requirements.md、docs/api_documentation.md
+- 测试状态：mvn -q test 触发 ExceptionInInitializerError: com.sun.tools.javac.code.TypeTag :: UNKNOWN（环境编译器问题），未能通过编译
+## [2025-11-05] HTTP拦截器
+- 实现内容：修复 DashscopeExtraBodyInterceptor 与 Spring API 的签名不一致问题，并修正 header 取值方式。
+- 技术要点：ClientHttpRequestInterceptor 正确签名为 intercept(HttpRequest, byte[], ClientHttpRequestExecution)；移除自定义头后用 List.get(0) 取首值。
+- 文件变更：ai-chat-backend/src/main/java/com/dhl/aichat/http/DashscopeExtraBodyInterceptor.java
+- 测试状态：本地基础校验通过；全量 clean compile 被其他文件的编码错误影响，待后续单独处理。
+## [2025-11-05] 构建环境修正
+- 实现内容：重写 ai-chat-backend/pom.xml，显式设置 UTF-8 编码与 Java 21 编译配置（maven-compiler-plugin release=21）。
+- 技术要点：Spring Boot 3.x 需 JDK>=17；系统 Maven 当前使用 JDK8（mvn -v 可见），会导致文本块/编码报错与二次错误（如“程序包不存在”）。
+- 文件变更：ai-chat-backend/pom.xml
+- 测试状态：validate 通过；compile 需切换 JAVA_HOME 到 JDK 21 后再执行。
+## [2025-11-05] Lombok 升级
+- 实现内容：将 Lombok 升级到 1.18.36，消除 JDK21 与 javac 内部 API 变更导致的 JCImport.qualid 异常。
+- 技术要点：旧版 Lombok 不兼容 JDK21；需同步 IDE 的 Lombok 插件/Agent。
+- 文件变更：ai-chat-backend/pom.xml
+- 测试状态：等待使用 JDK21 的 Maven 环境完成 compile 验证。
+## [2025-11-05] HTTP拦截器异常声明调整
+- 实现内容：将 DashscopeExtraBodyInterceptor 的 eadObjectNode/mergeBody 异常声明改为 IOException，清理多余 import。
+- 技术要点：Jackson eadTree(byte[]) 抛 IOException；上层 intercept 统一 	hrows IOException 覆盖子类异常。
+- 文件变更：ai-chat-backend/src/main/java/com/dhl/aichat/http/DashscopeExtraBodyInterceptor.java
+- 测试状态：等待 JDK21 环境下执行 mvn -DskipTests compile。
+## [2025-11-05] 配置修复
+- 实现内容：修正 application-dev.yaml 中 spring.ai.openai 的 YAML 结构，放到 spring.ai.openai 节点下；此前误嵌到 spring.datasource.hikari 段，导致 OpenAiChatProperties 无法读取 api-key/base-url。
+- 变更文件：ai-chat-backend/src/main/resources/application-dev.yaml
+- 技术要点：DashScope 兼容模式使用 base-url=https://dashscope.aliyuncs.com/compatible-mode，默认 completionsPath=/v1/chat/completions，组合后为 /compatible-mode/v1/chat/completions。
+- 测试状态：待应用重启后验证依赖注入通过。
+## [2025-11-05] Bean装配修复
+- 实现内容：为 AiConfig.chatMemory() 增加 @Bean，保证 ChatMemory 能被注入到各个 ChatClient。
+- 文件变更：ai-chat-backend/src/main/java/com/dhl/aichat/config/AiConfig.java
+- 测试状态：应用启动应不再因缺少 ChatMemory 报错。
+## [2025-11-05] 对话中文默认 + 移除图片上传 + 深度思考修复
+- 实现内容：
+  - 默认语言策略：前端在非英文语言环境下为 prompt 增加“请用中文回答，除非输入主要为英文则用英文”的前缀；（后续可迁移到后端 ChatClient 默认 system）
+  - 去除图片上传：后端删除多模态图片聊天分支与 MultipartFile/Media 依赖；前端移除上传入口与附件 FormData 发送逻辑（保留 PDF 相关功能）。
+  - 深度思考修复：DashScope nable_thinking 仅支持流式调用，后端改为 deep=true 时走 .stream().content()。
+- 影响文件：
+  - 后端：ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java、ai-chat-backend/src/main/java/com/dhl/aichat/service/IAiService.java、ai-chat-backend/src/main/java/com/dhl/aichat/controller/AiController.java
+  - 前端：ai-chat-web/src/stores/modules/ai-store.js、ai-chat-web/src/layout/footer/index.vue、ai-chat-web/src/api/ai.js（仅透传，不改）
+- 测试要点：
+  1) 非英文环境默认中文作答；英文输入时英文作答；
+  2) 聊天页无图片上传按钮；
+  3) 开启“深度思考”不再报 parameter.enable_thinking only support stream call，响应以流式呈现。

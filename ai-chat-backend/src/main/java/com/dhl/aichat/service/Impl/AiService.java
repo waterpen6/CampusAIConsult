@@ -1,31 +1,34 @@
 package com.dhl.aichat.service.Impl;
+
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.toolkit.Db;
+import com.dhl.aichat.constant.DashScopeConstants;
 import com.dhl.aichat.context.BaseContext;
 import com.dhl.aichat.entity.ChatHistory;
 import com.dhl.aichat.entity.ChatMessage;
 import com.dhl.aichat.exception.BizException;
 import com.dhl.aichat.result.PageResult;
 import com.dhl.aichat.service.IAiService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.model.Media;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.stereotype.Service;
-import org.springframework.util.MimeType;
 import org.springframework.util.StringUtils;
-import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.dhl.aichat.constant.PageConstant.DEFAULT_PAGE_CURRENT;
 import static com.dhl.aichat.constant.PageConstant.DEFAULT_PAGE_SIZE;
-import static com.dhl.aichat.exception.BizExceptionEnume.FILE_UPLOAD_AND_DEEP_THINKING_CANNOT_BE_OPENED_AT_THE_SAME_TIME;
 import static com.dhl.aichat.exception.BizExceptionEnume.USER_NOT_LOGIN;
 import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY;
 
@@ -40,13 +43,11 @@ public class AiService implements IAiService {
     /**
      * 注入的聊天客户端，用于与 AI 模型进行交互。
      */
-    private final ChatClient deepseekChatClient;
     private final ChatClient qwenChatClient;
-    private final ChatClient imgChatClient ;
     private final ChatClient serviceChatClient;
-    private final ChatClient chatClient;
     private final ChatClient titleChatClient;
     private final ChatMemory chatMemory;
+    private final ObjectMapper objectMapper;
 
     /**
      * 创建一个新的聊天记录。
@@ -178,17 +179,9 @@ public class AiService implements IAiService {
      * @return 包含聊天回复的响应式流
      */
     @Override
-    public Flux<String> chat(String prompt, String chatId, List<MultipartFile> files, Boolean deep) {
-        if(files!=null && deep){
-            throw new BizException(FILE_UPLOAD_AND_DEEP_THINKING_CANNOT_BE_OPENED_AT_THE_SAME_TIME);
-        }
-        if (files != null && !files.isEmpty()) {
-            // 如果有文件，则使用多模态聊天
-            return multiModalChat(prompt, chatId, files);
-        } else {
-            // 如果没有文件，则使用文本聊天
-            return textChat(prompt, chatId,deep);
-        }
+    public Flux<String> chat(String prompt, String chatId, Boolean deep) {
+        
+        return textChat(prompt, chatId, deep);
     }
 
     @Override
@@ -271,25 +264,7 @@ public class AiService implements IAiService {
         }
         return cleaned;
     }
-    private Flux<String> multiModalChat(String prompt, String chatId, List<MultipartFile> files) {
-        // 1.解析多媒体文件，将 MultipartFile 转换为 Media 对象
-        List<Media> medias = files.stream()
-                .map(file -> new Media(
-                                // 获取文件的 MIME 类型
-                                MimeType.valueOf(Objects.requireNonNull(file.getContentType())),
-                                // 获取文件资源
-                                file.getResource()
-                        )
-                )
-                .toList();
-        // 2.向 AI 模型发送请求，并获取响应流
-        return imgChatClient.prompt()
-                .user(p -> p.text(prompt).media(medias.toArray(Media[]::new)))
-                .advisors(a -> a.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId))
-                .stream()
-                .content();
-    }
-
+    
     /**
      * 处理纯文本聊天请求。
      *
@@ -298,16 +273,23 @@ public class AiService implements IAiService {
      * @param deep 是否使用深度模式
      * @return 包含聊天回复的响应式流
      */
+    /**
+     * �������ı���������
+     *
+     * @param prompt �û������������ʾ
+     * @param chatId ����Ự�� ID
+     * @param deep �Ƿ�ʹ�����ģʽ
+     * @return ��������ظ�����Ӧʽ��
+     */
     private Flux<String> textChat(String prompt, String chatId, Boolean deep) {
-        // 如果使用深度模式，则向深度模型发送请求
-        if(deep){
-            return chatClient.prompt()
-                   .user(prompt)
-                   .advisors(a -> a.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId))
-                   .stream()
-                   .content();
+        if (Boolean.TRUE.equals(deep)) {
+            return qwenChatClient.prompt()
+                    .options(buildDeepThinkingOptions())
+                    .user(prompt)
+                    .advisors(a -> a.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId))
+                    .stream()
+                    .content();
         }
-        // 否则，向普通模型发送请求
         return qwenChatClient.prompt()
                 .user(prompt)
                 .advisors(a -> a.param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId))
@@ -322,6 +304,23 @@ public class AiService implements IAiService {
         }
         return userId;
     }
+
+    private OpenAiChatOptions buildDeepThinkingOptions() {
+        Map<String, Object> extraBody = new HashMap<>();
+        extraBody.put("enable_thinking", true);
+        extraBody.put("enable_search", true);
+        extraBody.put("search_options", Map.of("forced_search", true));
+        try {
+            String payload = objectMapper.writeValueAsString(extraBody);
+            return OpenAiChatOptions.builder()
+                    .httpHeaders(Map.of(DashScopeConstants.EXTRA_BODY_HEADER, payload))
+                    .build();
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Failed to build DashScope extra body payload", e);
+        }
+    }
 }
+
+
 
 

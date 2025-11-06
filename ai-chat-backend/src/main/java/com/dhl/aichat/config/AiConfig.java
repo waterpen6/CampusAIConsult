@@ -15,7 +15,6 @@ import org.springframework.ai.chat.observation.ChatModelObservationConvention;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.model.SimpleApiKey;
 import org.springframework.ai.model.tool.ToolCallingManager;
-import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiEmbeddingModel;
 import org.springframework.ai.openai.api.OpenAiApi;
@@ -42,19 +41,6 @@ import static com.dhl.aichat.constant.SystemConstants.CUSTOMER_SERVICE_SYSTEM;
 
 @Configuration
 public class AiConfig {
-    // 本地7b-deepseek模型
-    @Bean
-    public ChatClient chatClient(OllamaChatModel model, ChatMemory chatMemory) {
-        return ChatClient
-                .builder(model)
-                .defaultSystem("你是名字叫伦哥，是耀夜工作室的扛把子，专门为学弟解决疑惑")
-                .defaultAdvisors(
-                        new SimpleLoggerAdvisor(),
-                        new MessageChatMemoryAdvisor(chatMemory)
-                )
-                .build();
-    }
-
     @Bean
     public ChatMemory chatMemory() {
         return new InMemoryChatMemory();
@@ -175,3 +161,6 @@ public class AiConfig {
         return new RestTemplate();
     }
 }
+
+
+

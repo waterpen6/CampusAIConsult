@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
@@ -22,17 +21,14 @@ import java.util.List;
 public class AiController {
     private final IAiService iAiService;
 
-    @PostMapping(value = "/chat", produces = "text/html;charset=utf-8")
+        @PostMapping(value = "/chat", produces = "text/html;charset=utf-8")
     public Flux<String> chat(@RequestParam String prompt,
                              @RequestParam String chatId,
-                             @RequestParam(value = "files", required = false) List<MultipartFile> files,
-                             @RequestParam(required = false) boolean deep)
-    {
+                             @RequestParam(required = false) boolean deep) {
         log.info("用户输入的prompt为: {}", prompt);
         log.info("用户输入的chatId为: {}", chatId);
-        log.info("用户输入的files为: {}", files);
         log.info("是否开启深度思考: {}", deep);
-        return iAiService.chat(prompt, chatId, files, deep);
+        return iAiService.chat(prompt, chatId, deep);
     }
     @GetMapping("/create/chat")
     public Result createChat(@RequestParam @NotBlank String conversationId) {
@@ -75,4 +71,6 @@ public class AiController {
     }
 
 }
+
+
 

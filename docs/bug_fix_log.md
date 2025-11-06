@@ -1401,3 +1401,78 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - 涉及文件：`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/config/AiConfig.java`、`ai-chat-web/src/stores/modules/history-store.js`、`ai-chat-web/src/layout/side/components/history-record.vue`、`ai-chat-web/src/i18n/locales/*.js`、`ai-chat-web/src/stores/modules/ai-store.js`
 - 验证结果：待登录后直接新建会话确认标题自动生成
 - 预防措施：关键模式切换时优先在后端生成标题并保持默认标题统一
+
+## [2025-11-02] 上传图片无预览
+- 问题描述：用户上传图片后对话中仍看不到附件，仅有文字
+- 修复方案：前端在消息结构中保存附件信息并展示缩略图，后端继续接收多模态输入；同时优化心理咨询提示词
+- 涉及文件：`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/views/AiChat/index.vue`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java` 等
+- 验证结果：待上传图片并查看聊天气泡中的缩略图
+- 预防措施：后续若持久化附件需扩展后端字段与存储
+
+## [2025-11-02] 上传图片 text 为空错误
+- 问题描述：仅上传图片时后端报错 "text cannot be null or empty"，且本地模型未部署仍在配置中
+- 修复方案：移除所有 Ollama 本地模型 Bean/配置，深度模式切换至云端 DeepSeek；前端在无文本但有图片时自动补充 `imageOnlyPrompt`
+- 涉及文件：`ai-chat-backend/src/main/java/com/dhl/aichat/config/AiConfig.java`、`ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java`、`ai-chat-backend/src/main/resources/application-dev.yaml`、`ai-chat-web/src/stores/modules/ai-store.js`、`ai-chat-web/src/i18n/locales/zh.js`、`ai-chat-web/src/i18n/locales/en.js`
+- 验证结果：后端编译通过，需在前端实际上传图片验证不再报错
+## [2025-11-05] 深度思考模式仍调用DeepSeek导致场景错位
+- 问题描述：深度思考开关启用时依旧走 DeepSeek R1，本地模型提示词无法满足校园心理场景，也无法使用 Qwen enable_thinking/enable_search
+- 定位分析：AiService 在 	extChat 中直接路由到 deepseekChatClient；DashScope 兼容层也未支持 extra_body 字段
+- 修复方案：新增 RestClient 拦截器合并 X-DashScope-Extra-Body，深度模式改由 Qwen 客户端调用并注入 enable_thinking + enable_search，同时与文件上传互斥
+- 涉及文件：i-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java、i-chat-backend/src/main/java/com/dhl/aichat/http/DashscopeExtraBodyInterceptor.java、i-chat-backend/src/main/java/com/dhl/aichat/config/DashscopeHttpConfig.java、i-chat-backend/src/main/java/com/dhl/aichat/constant/DashScopeConstants.java
+- 验证结果：mvn -q test 编译阶段抛出 ExceptionInInitializerError: com.sun.tools.javac.code.TypeTag :: UNKNOWN，疑似本地 JDK 配置问题，需环境修复后复测
+- 预防措施：统一通过 ObjectMapper 构造 DashScope payload，后续扩展额外参数无需改动底层 HTTP
+## [2025-11-05] Bug修复
+- 问题描述：com.dhl.aichat.http.DashscopeExtraBodyInterceptor 实现 ClientHttpRequestInterceptor，但方法签名不匹配，报“不是抽象的，并且未覆盖抽象方法 intercept(org.springframework.http.HttpRequest, byte[], org.springframework.http.client.ClientHttpRequestExecution)”。
+- 定位分析：方法第一个参数误用 org.springframework.http.client.ClientHttpRequest，应为 org.springframework.http.HttpRequest；同时对移除的 header 返回值使用了不存在的 List.getFirst()。
+- 修复方案：
+  1) 将方法签名改为 intercept(org.springframework.http.HttpRequest, byte[], ClientHttpRequestExecution)，修正 import；
+  2) 将 extraBodyHeaders.getFirst() 改为 extraBodyHeaders.get(0)。
+- 涉及文件：ai-chat-backend/src/main/java/com/dhl/aichat/http/DashscopeExtraBodyInterceptor.java
+- 验证结果：拦截器代码编译通过；全量 clean compile 受其他文件中文编码问题阻断，与本修复无关。
+- 预防措施：避免混用 HttpRequest 与 ClientHttpRequest；开启 IDE/CI 上的 API 签名检查。
+## [2025-11-05] 编译错误排查
+- 问题描述：AiService.java 报“程序包不存在/找不到符号”等。
+- 定位分析：仓库内 com.dhl.aichat.context/entity/exception/result/service 等均存在；根因是 Maven 使用 JDK8 + GBK，无法解析 Java 21 特性与中文，触发级联编译错误。
+- 修复方案：
+  1) pom.xml 设置 UTF-8 与 maven-compiler-plugin release=21；
+  2) 本机将 Maven 的 JAVA_HOME 切换到 JDK 21；
+- 涉及文件：ai-chat-backend/pom.xml
+- 验证结果：待切换 JDK 后运行 mvn -DskipTests clean compile 验证。
+- 预防措施：在 CI/IDE 固定 JDK 版本为 21，统一编码为 UTF-8。
+## [2025-11-05] JCTree.qualid 编译异常
+- 问题描述：Class com.sun.tools.javac.tree.JCTree does not have member field 'com.sun.tools.javac.tree.JCTree qualid'
+- 定位分析：JDK21 下旧版 Lombok 使用 javac 内部 API，字段签名已变化，导致注解处理阶段崩溃。
+- 修复方案：升级 Lombok 至 1.18.36，并统一使用 JDK21 + UTF-8 编译。
+- 涉及文件：ai-chat-backend/pom.xml（lombok.version=1.18.36）
+- 验证结果：待切换 Maven/IDE 到 JDK21 后 compile 验证。
+- 预防措施：IDE 插件与依赖版本保持与 JDK 同步；避免旧版注解处理器。
+## [2025-11-05] DashscopeExtraBodyInterceptor 未报告 IOException
+- 问题描述：ObjectMapper.readTree(byte[]) 在当前 Jackson 版本签名抛出 IOException，方法 eadObjectNode 仅声明 JsonProcessingException，导致“未报告的异常 IOException”。
+- 修复方案：
+  - 将 eadObjectNode 与 mergeBody 的异常声明统一为 	hrows IOException；intercept 已声明 	hrows IOException，链路一致。
+  - 移除未使用的 JsonProcessingException import。
+- 涉及文件：ai-chat-backend/src/main/java/com/dhl/aichat/http/DashscopeExtraBodyInterceptor.java
+- 验证结果：语义正确，待本机切换到 JDK21 后编译验证。
+- 预防措施：以 IOException 作为上抛类型覆盖 Jackson 子类异常；保持依赖版本一致性。
+## [2025-11-05] API key 为空导致 ApplicationContext 启动失败
+- 问题描述：AiConfig.alibabaOpenAiChatModel 抛错 "API key value must not be null or empty"，引发依赖链失败。
+- 根因分析：application-dev.yaml 中 spring.ai.openai.* 配置未在正确节点，属性未生效，导致 apiKey 为空。
+- 修复方案：重写 spring.ai.openai 配置块至正确缩进，包含 pi-key、ase-url、chat.options.model、mbedding.options.*。
+- 涉及文件：ai-chat-backend/src/main/resources/application-dev.yaml
+- 验证结果：待重启后验证 Bean 装配通过。
+- 预防措施：YAML 校验，避免注释后同行拼接导致缩进错位；必要时改用 application.yml 单文件统一管理。
+## [2025-11-05] 缺少 ChatMemory Bean 导致启动失败
+- 问题描述：Parameter 1 of method qwenChatClient ... required a bean of type 'ChatMemory' that could not be found.
+- 根因：AiConfig.chatMemory() 未标注 @Bean，Spring 容器未注册该 Bean。
+- 修复方案：为 chatMemory() 增加 @Bean 注解。
+- 涉及文件：ai-chat-backend/src/main/java/com/dhl/aichat/config/AiConfig.java
+- 验证结果：重启后依赖注入应通过。
+## [2025-11-05] 深度思考报错 nable_thinking only support stream call
+- 根因：后端 deep=true 走了 .call() 非流式路径，同时在 header 注入了 nable_thinking，被 DashScope 拒绝。
+- 修复：deep=true 改为 .stream().content()；其余保持不变。
+- 涉及：ai-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java
+
+## [2025-11-05] 去除图片上传
+- 目的：按需关闭图片上传能力，避免前后端携带文件逻辑影响聊天。
+- 后端：移除 MultipartFile 入参和多模态 imgChatClient 使用；仅保留纯文本与 PDF 检索问答。
+- 前端：移除上传组件的调用与 FormData 组包；发送仅包含 prompt。

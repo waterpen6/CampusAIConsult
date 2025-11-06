@@ -2,23 +2,19 @@
 import { MentionSender } from 'vue-element-plus-x';
 import { useAiStore } from '@/stores/index';
 import { Promotion } from '@element-plus/icons-vue';
-import Upload from './components/upload.vue';
 import DeepThink from '@/layout/footer/components/deep-think.vue';
-import FileList from '@/layout/footer/components/file-list.vue';
 import AiService from '@/layout/footer/components/ai-service.vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 
 const aiStore = useAiStore();
-const { userInput, senderLoading, selectedFiles } = storeToRefs(aiStore);
+const { userInput, senderLoading } = storeToRefs(aiStore);
 const { t } = useI18n();
 </script>
 
 <template>
   <div class="footer-container">
-    <div class="file-list" v-if="selectedFiles.length">
-      <FileList />
-    </div>
+    
     <MentionSender
       submitType="enter"
       v-model="userInput"
@@ -31,7 +27,7 @@ const { t } = useI18n();
     >
       <template #prefix>
         <div class="prefix-container">
-          <Upload />
+          
           <DeepThink />
           <AiService />
         </div>
@@ -124,3 +120,6 @@ const { t } = useI18n();
   }
 }
 </style>
+
+
+

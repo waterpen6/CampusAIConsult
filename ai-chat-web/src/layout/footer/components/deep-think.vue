@@ -19,24 +19,20 @@ const { t } = useI18n();
 .thinking-container {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 12px;
-  border: 1px solid silver;
-  border-radius: 15px;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #111111;
+  border-radius: 10px;
   cursor: pointer;
-  font-size: 14px;
-
-  .thinking-text {
-    padding: 5px;
-  }
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .isSelect {
-  color: #626aef;
-  border: 1px solid #626aef;
-  background-color: rgba(98, 106, 239, 0.1);
-  border-radius: 15px;
-  padding: 3px 12px;
-  font-weight: 700;
+  color: #ffffff;
+  border-color: #111111;
+  background-color: #111111;
 }
 </style>

@@ -172,4 +172,54 @@ watch(
     opacity: 0.8;
   }
 }
+
+@media (max-width: 768px) {
+  .el-scrollbar {
+    padding: 0;
+    background: transparent;
+
+    .scrollbar-group {
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 0 0 16px;
+
+      h4 {
+        background: transparent;
+        padding: 4px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 12px;
+        color: #7a7a7a;
+        border-bottom: 1px solid #e2e2e2;
+      }
+
+      .scrollbar-demo-item {
+        border: 1px solid #dcdcdc;
+        background: #ffffff;
+        box-shadow: none;
+        margin: 10px 0;
+        height: 52px;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #111111;
+
+        &::before {
+          display: none;
+        }
+
+        &:hover,
+        &:active {
+          transform: none;
+          background: #f9f9f9;
+        }
+
+        &.active-dialog {
+          background: #111111;
+          color: #ffffff;
+        }
+      }
+    }
+  }
+}
 </style>

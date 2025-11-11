@@ -1,20 +1,22 @@
 <script setup>
-import { MentionSender } from 'vue-element-plus-x';
-import { useAiStore } from '@/stores/index';
-import { Promotion } from '@element-plus/icons-vue';
-import DeepThink from '@/layout/footer/components/deep-think.vue';
-import AiService from '@/layout/footer/components/ai-service.vue';
-import { storeToRefs } from 'pinia';
-import { useI18n } from 'vue-i18n';
+import { MentionSender } from 'vue-element-plus-x'
+import { useAiStore } from '@/stores/index'
+import { Promotion } from '@element-plus/icons-vue'
+import DeepThink from '@/layout/footer/components/deep-think.vue'
+import AiService from '@/layout/footer/components/ai-service.vue'
+import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
+import { useBreakpoints } from '@vueuse/core'
 
-const aiStore = useAiStore();
-const { userInput, senderLoading } = storeToRefs(aiStore);
-const { t } = useI18n();
+const aiStore = useAiStore()
+const { userInput, senderLoading } = storeToRefs(aiStore)
+const { t } = useI18n()
+const breakpoints = useBreakpoints({ tablet: 768 })
+const isMobile = breakpoints.smaller('tablet')
 </script>
 
 <template>
-  <div class="footer-container">
-    
+  <div class="footer-container" :class="{ 'is-mobile': isMobile }">
     <MentionSender
       submitType="enter"
       v-model="userInput"
@@ -25,101 +27,115 @@ const { t } = useI18n();
       @submit="aiStore.handleSubmit()"
       :placeholder="t('chat.inputPlaceholder')"
     >
-      <template #prefix>
+      <template #prefix v-if="!isMobile">
         <div class="prefix-container">
-          
           <DeepThink />
           <AiService />
         </div>
       </template>
 
       <template #action-list>
-        <div class="action-list-container">
+        <div class="action-list-container" :class="{ 'compact-action': isMobile }">
           <el-button
             @click="aiStore.handleSubmit()"
             v-loading="senderLoading"
             class="promotion-button"
-            round
-            color="#626aef"
+            color="#111111"
+            circle
           >
             <el-icon><Promotion /></el-icon>
           </el-button>
         </div>
       </template>
     </MentionSender>
+
+    <div class="mobile-quick-actions" v-if="isMobile">
+      <DeepThink />
+      <AiService />
+    </div>
   </div>
 </template>
 
 <style scoped lang="scss">
 .footer-container {
-  --primary-color: #3b82f6;
-  --gradient-angle: 145deg;
   width: $input-width;
   margin: 0 auto;
   position: relative;
-  bottom: 4rem;
-  .file-list {
-    position: absolute;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    bottom: calc(100% + 0.5rem);
-    left: 0;
-    border-radius: 1rem;
-    box-shadow: 0 8px 24px rgba(32, 33, 36, 0.08);
-    border: 1px solid rgba(224, 232, 255, 0.8);
-    padding: 1rem;
-    transform: translateY(-0.5rem);
-    opacity: 0.95;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding-bottom: 12px;
+
+  :deep(.mention-sender),
+  :deep(.vep-mention-sender) {
+    border: 1px solid #d9d9d9;
+    border-radius: 14px;
+    background-color: #ffffff;
   }
 }
 
 .prefix-container {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding-right: 1.5rem;
-  border-right: 1px solid rgba(224, 232, 255, 0.6);
+  gap: 12px;
+  padding-right: 16px;
+  border-right: 1px solid #e7e7e7;
 }
 
 .action-list-container {
-  padding-left: 1.5rem;
-  border-left: 1px solid rgba(224, 232, 255, 0.6);
+  padding-left: 16px;
+  border-left: 1px solid #e7e7e7;
 }
 
 .promotion-button {
-  --btn-size: 3rem;
-  width: var(--btn-size);
-  height: var(--btn-size);
-  border: none;
-  background: linear-gradient(var(--gradient-angle), #6366f1 0%, #3b82f6 100%);
-  box-shadow: 0 4px 6px rgba(59, 130, 246, 0.15);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #111;
+  background-color: #111;
 
-  &:hover {
-    background: linear-gradient(var(--gradient-angle), #3b82f6 0%, #6366f1 100%);
-    transform: scale(1.05);
-    box-shadow:
-      0 6px 12px rgba(59, 130, 246, 0.25),
-      inset 0 2px 2px rgba(255, 255, 255, 0.3);
+  .el-icon {
+    color: #ffffff;
+    font-size: 18px;
+  }
+}
 
-    .el-icon {
-      transform: scale(1.1);
+.mobile-quick-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 12px;
+
+  > * {
+    flex: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-container {
+    width: 100%;
+    padding: 0;
+
+    :deep(.mention-sender),
+    :deep(.vep-mention-sender) {
+      border-radius: 12px;
+      border: 1px solid #1f1f1f;
+      background-color: #fefefe;
     }
   }
 
-  &:active {
-    transform: scale(0.95);
+  .action-list-container {
+    border-left: none;
+    padding-left: 8px;
   }
 
-  .el-icon {
-    font-size: 1.5rem;
-    color: white;
-    transition: transform 0.2s ease;
+  .compact-action {
+    padding-left: 0;
+  }
+
+  .promotion-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .mobile-quick-actions {
+    flex-direction: column;
   }
 }
 </style>
-
-
-

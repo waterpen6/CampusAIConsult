@@ -1,12 +1,14 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import forgetPasswd from './forgetPasswd.vue'
 import { userLoginService, getUserProfile } from '@/api/user'
 import { Lock, User } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores'
 import emitter from '@/utils/EventEmitter'
+import { useI18n } from 'vue-i18n'
 
 const userStore = useUserStore()
+const { t } = useI18n()
 const formModel = ref({
   username: 'admin',
   password: 'admin',
@@ -16,6 +18,9 @@ const formModel = ref({
 const formRef = ref(null)
 const dialogRef = ref(null)
 const loading = ref(false)
+
+const mobileTitle = computed(() => t('auth.login').toUpperCase())
+const requiredFieldLabel = computed(() => t('auth.username') + ' / ' + t('auth.password'))
 
 const fetchProfile = async () => {
   try {
@@ -30,7 +35,7 @@ const fetchProfile = async () => {
 
 const onSubmit = async () => {
   if (formModel.value.username === '' || formModel.value.password === '') {
-    ElMessage({ type: 'error', message: '账号和密码不能为空' })
+    ElMessage({ type: 'error', message: t('validation.required', { field: requiredFieldLabel.value }) })
     return
   }
   if (loading.value) {
@@ -40,7 +45,7 @@ const onSubmit = async () => {
   try {
     const res = await userLoginService(formModel.value)
     if (res.code === 1) {
-      ElMessage.success('登录成功')
+      ElMessage.success(t('auth.loginSuccess'))
       userStore.setToken(res.data)
       await fetchProfile()
       emitter.emit('ROUTE_CHANGE', { path: '/' })
@@ -48,7 +53,7 @@ const onSubmit = async () => {
       ElMessage.error(res.msg)
     }
   } catch (error) {
-    ElMessage.error('登录失败')
+    ElMessage.error(t('auth.loginFailed'))
   } finally {
     loading.value = false
   }
@@ -65,10 +70,25 @@ const showDialog = () => {
       <div class="background-overlay"></div>
     </div>
 
+    <div class="mobile-auth-header">
+      <button type="button" class="nav-icon" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="mobile-title">
+        <p class="title-text">{{ mobileTitle }}</p>
+        <p class="subtitle">{{ t('auth.loginNow') }}</p>
+      </div>
+      <button type="button" class="nav-icon profile" aria-label="Profile">
+        <el-icon><User /></el-icon>
+      </button>
+    </div>
+
     <div class="login-card">
       <div class="card-header">
-        <h1>欢迎登录</h1>
-        <p>请输入您的账号信息</p>
+        <h1>{{ t('auth.login') }}</h1>
+        <p>{{ t('auth.loginNow') }}</p>
       </div>
 
       <el-form ref="formRef" :model="formModel" class="login-form">
@@ -77,7 +97,7 @@ const showDialog = () => {
           <el-input
             v-model="formModel.username"
             :prefix-icon="User"
-            placeholder="用户名"
+            :placeholder="t('auth.usernamePlaceholder')"
             class="custom-input"
           />
         </div>
@@ -86,7 +106,7 @@ const showDialog = () => {
           <el-input
             v-model="formModel.password"
             :prefix-icon="Lock"
-            placeholder="密码"
+            :placeholder="t('auth.passwordPlaceholder')"
             type="password"
             show-password
             class="custom-input"
@@ -94,18 +114,20 @@ const showDialog = () => {
         </div>
 
         <div class="form-options">
-          <el-checkbox v-model="formModel.keepLoginStatus"> 保持登录状态</el-checkbox>
+          <el-checkbox v-model="formModel.keepLoginStatus">
+            {{ t('auth.rememberMe') }}
+          </el-checkbox>
           <!--          <el-link type="primary" @click="showDialog"> 忘记密码？</el-link>-->
         </div>
 
         <el-button class="login-button" type="primary" :loading="loading" @click="onSubmit">
-          立即登录
+          {{ t('auth.login') }}
         </el-button>
         <!-- 注册提示 -->
         <div class="register-tip">
-          <span>没有账号？</span>
+          <span>{{ t('auth.noAccount') }}</span>
           <el-link type="primary" @click="emitter.emit('ROUTE_CHANGE', { path: '/register' })"
-            >前往注册</el-link
+            >{{ t('auth.registerNow') }}</el-link
           >
         </div>
       </el-form>
@@ -123,6 +145,8 @@ const showDialog = () => {
   justify-content: center;
   align-items: center;
   overflow: hidden;
+  flex-direction: column;
+  padding: 20px 0;
 
   .login-background {
     position: absolute;
@@ -238,6 +262,63 @@ const showDialog = () => {
   }
 }
 
+.mobile-auth-header {
+  width: min(420px, 90%);
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  z-index: 1;
+
+  .nav-icon {
+    width: 42px;
+    height: 42px;
+    border: 1px solid #111;
+    border-radius: 10px;
+    background-color: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+
+    span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background-color: #111;
+    }
+
+    &.profile {
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+
+      :deep(.el-icon) {
+        color: #111;
+      }
+    }
+  }
+
+  .mobile-title {
+    text-align: center;
+    flex: 1;
+
+    .title-text {
+      margin: 0;
+      letter-spacing: 0.2em;
+      font-size: 18px;
+      color: #111;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #7a7a7a;
+    }
+  }
+}
+
 @media (max-width: 480px) {
   .login-card {
     padding: 24px;
@@ -252,6 +333,39 @@ const showDialog = () => {
         font-size: 13px;
       }
     }
+  }
+}
+
+@media (max-width: 768px) {
+  .login-container {
+    height: auto;
+    min-height: 100vh;
+    padding: 24px 0 40px;
+    background-color: #f7f7f7;
+
+    .login-background {
+      display: none;
+    }
+  }
+
+  .login-card {
+    width: 90%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: none;
+    border: 1px solid #dedede;
+    padding: 24px;
+    transform: none;
+  }
+
+  .mobile-auth-header {
+    display: flex;
+  }
+
+  .login-button {
+    background: #111 !important;
+    border: 1px solid #111 !important;
   }
 }
 </style>

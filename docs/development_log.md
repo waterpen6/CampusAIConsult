@@ -5,6 +5,31 @@
 
 ---
 
+## 2025-11-11 移动端界面重构
+
+### 实现内容
+- 重写主布局在移动端的显示逻辑，引入顶部菜单/头像栏与抽屉式侧栏，避免狭窄屏幕同时渲染对话列表与消息区。
+- 调整聊天页 Bubble、输入区与快捷模式按钮的样式，统一为黑白描边风格，并新增会话分组提示以匹配线框。
+- 登录、注册、个人中心三大页面在小屏场景下移除背景、阴影与渐变，采用全宽描边输入框与按钮，保持一致的标题栏。
+
+### 技术要点
+- 通过 `@vueuse/core` 的 `useBreakpoints` 统一判断 `<=768px` 场景，驱动菜单抽屉、移动提示区及输入区布局。
+- 侧栏在移动端改为 `transition` + 遮罩的受控容器，保证键盘弹起时仍可关闭；输入组件利用 `MentionSender` 插槽与 `:deep` 定位进行定制。
+- 登录/注册/个人中心引入 `vue-i18n` 文案，保证不同语言下的标题、提示与校验信息一致。
+
+### 文件变更
+- `ai-chat-web/src/layout/index.vue`、`ai-chat-web/src/layout/top/index.vue`
+- `ai-chat-web/src/layout/footer/index.vue`、`ai-chat-web/src/layout/footer/components/*`
+- `ai-chat-web/src/views/AiChat/index.vue`、`ai-chat-web/src/layout/side/components/*`
+- `ai-chat-web/src/views/login/index.vue`、`ai-chat-web/src/views/register/index.vue`、`ai-chat-web/src/views/Profile/index.vue`
+- `docs/functional_requirements.md`
+
+### 测试状态
+- ✅ Chrome DevTools iPhone 12/Pixel 5 视口手动验证布局与交互
+
+### 备注
+- 仍需在后续迭代为移动端补充自动化截图回归，确保 UI 变更可视化对比。
+
 ## 2025-11-11 登录失效自动跳转增强
 
 ### 实现内容

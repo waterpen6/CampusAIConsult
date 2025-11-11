@@ -98,42 +98,44 @@ const handleSubmit = async () => {
 
     <el-skeleton v-if="loading" :rows="6" animated class="profile-skeleton" />
     <div v-else class="profile-content">
-      <section class="profile-section">
-        <h3>{{ t('user.basicSection') }}</h3>
-        <div class="info-row">
-          <span class="label">{{ t('auth.username') }}</span>
-          <span class="value">{{ profile.username || t('user.displayNamePlaceholder') }}</span>
-        </div>
-        <div class="info-row">
-          <span class="label">{{ t('user.registeredAt') }}</span>
-          <span class="value">{{ readableCreatedTime }}</span>
-        </div>
-        <div class="info-row">
-          <span class="label">{{ t('user.lastLogin') }}</span>
-          <span class="value">{{ readableLastLogin }}</span>
-        </div>
-        <div class="info-row status">
-          <span class="label">{{ t('user.status') }}</span>
-          <span class="status-pill" :class="profile.isActive ? 'active' : 'inactive'">
-            {{ profile.isActive ? t('user.active') : t('user.inactive') }}
-          </span>
-        </div>
-      </section>
+      <div class="profile-board">
+        <section class="profile-section">
+          <h3>{{ t('user.basicSection') }}</h3>
+          <div class="info-row">
+            <span class="label">{{ t('auth.username') }}</span>
+            <span class="value">{{ profile.username || t('user.displayNamePlaceholder') }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">{{ t('user.registeredAt') }}</span>
+            <span class="value">{{ readableCreatedTime }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">{{ t('user.lastLogin') }}</span>
+            <span class="value">{{ readableLastLogin }}</span>
+          </div>
+          <div class="info-row status">
+            <span class="label">{{ t('user.status') }}</span>
+            <span class="status-pill" :class="profile.isActive ? 'active' : 'inactive'">
+              {{ profile.isActive ? t('user.active') : t('user.inactive') }}
+            </span>
+          </div>
+        </section>
 
-      <section class="profile-section">
-        <h3>{{ t('user.contactSection') }}</h3>
-        <el-form label-width="120px" class="profile-form">
-          <el-form-item :label="t('auth.email')">
-            <el-input v-model="profile.email" maxlength="100" :placeholder="t('user.emailPlaceholder')" />
-          </el-form-item>
-          <el-form-item :label="t('auth.phone')">
-            <el-input v-model="profile.phone" maxlength="20" :placeholder="t('user.phonePlaceholder')" />
-          </el-form-item>
-        </el-form>
-        <el-button type="primary" :loading="submitting" @click="handleSubmit">
-          {{ t('user.saveChanges') }}
-        </el-button>
-      </section>
+        <section class="profile-section contact-section">
+          <h3>{{ t('user.contactSection') }}</h3>
+          <el-form label-width="120px" class="profile-form">
+            <el-form-item :label="t('auth.email')">
+              <el-input v-model="profile.email" maxlength="100" :placeholder="t('user.emailPlaceholder')" />
+            </el-form-item>
+            <el-form-item :label="t('auth.phone')">
+              <el-input v-model="profile.phone" maxlength="20" :placeholder="t('user.phonePlaceholder')" />
+            </el-form-item>
+          </el-form>
+          <el-button type="primary" :loading="submitting" @click="handleSubmit">
+            {{ t('user.saveChanges') }}
+          </el-button>
+        </section>
+      </div>
     </div>
   </div>
 </template>
@@ -144,7 +146,7 @@ const handleSubmit = async () => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: #f6f7fb;
+  background: #ffffff;
   min-height: 100%;
 }
 
@@ -176,23 +178,34 @@ const handleSubmit = async () => {
 }
 
 .profile-content {
+  display: flex;
+}
+
+.profile-board {
+  width: 100%;
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  border: 1px solid #dcdcdc;
+  border-radius: 18px;
+  background: #ffffff;
 }
 
 .profile-section {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  border-right: 1px solid #dcdcdc;
+
+  &:last-child {
+    border-right: none;
+  }
 
   h3 {
     margin: 0;
-    font-size: 18px;
-    color: #1f2937;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    color: #111111;
   }
 }
 
@@ -231,35 +244,68 @@ const handleSubmit = async () => {
 }
 
 .status-pill.active {
-  background: #e7f5df;
-  color: #3a7c1a;
+  background: #111111;
+  color: #ffffff;
 }
 
 .status-pill.inactive {
-  background: #f3f4f6;
+  background: #f5f5f5;
   color: #6b7280;
 }
 
 .profile-form {
-  max-width: 480px;
+  max-width: 320px;
 
   :deep(.el-form-item) {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
+  }
+
+  :deep(.el-form-item__label) {
+    color: #555555;
   }
 
   :deep(.el-input__wrapper) {
-    border-radius: 10px;
-    background-color: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #111111;
+    background-color: transparent;
+    box-shadow: none;
   }
 }
 
 .el-button {
   align-self: flex-start;
+  border-radius: 0;
+  border: 1px solid #111111;
+  background-color: #111111;
 }
 
-@media (min-width: 1024px) {
-  .profile-content {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 768px) {
+  .profile-page {
+    padding: 16px;
+  }
+
+  .profile-board {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    grid-template-columns: 1fr;
+  }
+
+  .profile-section {
+    border-right: none;
+    border-bottom: 1px solid #dcdcdc;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .profile-form {
+    width: 100%;
+  }
+
+  .el-button {
+    width: 100%;
   }
 }
 </style>

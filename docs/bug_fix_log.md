@@ -116,6 +116,30 @@
 
 ---
 
+## 2025-11-11 移动端布局错乱修复
+
+### 问题描述
+- 聊天、登录、注册和个人中心在手机尺寸下仍沿用桌面双栏与渐变风格，导致内容被压缩、按钮难以触达且与最新线框不符。
+
+### 定位分析
+- 主布局始终渲染 `el-aside`，导致 375px 视口出现横向滚动；输入组件与侧栏缺乏断点判断，Deep Think/Ai Service 无法在底部独立呈现。
+- 登录/注册/个人中心模板使用背景图与投影，既违反当前设计约束也造成低分辨率设备渲染压力。
+
+### 修复方案
+- 采用 `useBreakpoints` 控制移动端抽屉式侧栏、顶部菜单按钮以及聊天输入区的描边风格；重写历史列表与 Bubble 样式，避免渐变与阴影。
+- 登录、注册、个人中心新增移动端标题栏、描边输入框与全宽按钮，去除背景图片并统一 i18n 文案。
+
+### 涉及文件
+- `ai-chat-web/src/layout/index.vue`、`ai-chat-web/src/layout/top/index.vue`、`ai-chat-web/src/layout/side/components/*`
+- `ai-chat-web/src/layout/footer/index.vue`、`ai-chat-web/src/layout/footer/components/*`
+- `ai-chat-web/src/views/AiChat/index.vue`、`ai-chat-web/src/views/login/index.vue`、`ai-chat-web/src/views/register/index.vue`、`ai-chat-web/src/views/Profile/index.vue`
+
+### 验证结果
+- ✅ Chrome DevTools iPhone 12/Pixel 5 视口手动演练聊天、登录、注册与资料编辑流程
+
+### 预防措施
+- 后续在 UI 需求评审阶段同步移动端线框，新增断点 E2E 截图任务，避免桌面样式直接下放到小屏。
+
 ## 2025-10-25 多语言界面显示异常修复
 
 ### 问题描述

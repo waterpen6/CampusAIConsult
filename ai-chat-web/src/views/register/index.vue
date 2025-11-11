@@ -1,11 +1,13 @@
 <script setup>
+import { computed, ref } from 'vue'
 import { userRegisterService } from '@/api/user'
 import { Lock, User, Message } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores'
 import emitter from '@/utils/EventEmitter'
+import { useI18n } from 'vue-i18n'
 
 const userStore = useUserStore()
-// 数据
+const { t } = useI18n()
 const formModel = ref({
   username: '',
   password: '',
@@ -14,10 +16,11 @@ const formModel = ref({
 })
 
 const formRef = ref(null)
+const mobileTitle = computed(() => t('auth.register').toUpperCase())
 
 const validatePassword = (rule, value, callback) => {
   if (value !== formModel.value.password) {
-    callback(new Error('两次输入的密码不一致!'))
+    callback(new Error(t('user.passwordNotMatch') || ''))
   } else {
     callback()
   }
@@ -25,20 +28,20 @@ const validatePassword = (rule, value, callback) => {
 
 const rules = {
   username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 3, max: 16, message: '长度在 3 到 16 个字符', trigger: 'blur' },
+    { required: true, message: t('auth.usernameRequired'), trigger: 'blur' },
+    { min: 3, max: 16, message: t('validation.minLength', { field: t('auth.username'), min: 3 }), trigger: 'blur' },
   ],
   password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, max: 20, message: '长度在 6 到 20 个字符', trigger: 'blur' },
+    { required: true, message: t('auth.passwordRequired'), trigger: 'blur' },
+    { min: 6, max: 20, message: t('validation.minLength', { field: t('auth.password'), min: 6 }), trigger: 'blur' },
   ],
   confirmPassword: [
-    { required: true, message: '请再次输入密码', trigger: 'blur' },
+    { required: true, message: t('auth.passwordRequired'), trigger: 'blur' },
     { validator: validatePassword, trigger: 'blur' },
   ],
   email: [
-    { required: true, message: '请输入qq邮箱，用于找回密码', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' },
+    { required: true, message: t('auth.emailRequired'), trigger: 'blur' },
+    { type: 'email', message: t('auth.emailInvalid'), trigger: 'blur' },
   ],
 }
 
@@ -51,7 +54,7 @@ const onSubmit = async () => {
       try {
         const res = await userRegisterService(formModel.value)
         if (res.code === 1) {
-          ElMessage.success('注册成功')
+          ElMessage.success(t('auth.registerSuccess'))
           userStore.setToken(res.data)
           emitter.emit('ROUTE_CHANGE', { path: '/' })
         } else {
@@ -77,10 +80,25 @@ const loading = ref(false)
       <div class="background-overlay"></div>
     </div>
 
+    <div class="mobile-auth-header">
+      <button type="button" class="nav-icon" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="mobile-title">
+        <p class="title-text">{{ mobileTitle }}</p>
+        <p class="subtitle">{{ t('auth.registerNow') }}</p>
+      </div>
+      <button type="button" class="nav-icon profile" aria-label="Profile">
+        <el-icon><User /></el-icon>
+      </button>
+    </div>
+
     <div class="login-card">
       <div class="card-header">
-        <h1>用户注册</h1>
-        <p>创建您的账号</p>
+        <h1>{{ t('auth.register') }}</h1>
+        <p>{{ t('auth.registerNow') }}</p>
       </div>
 
       <el-form ref="formRef" :model="formModel" :rules="rules" class="login-form">
@@ -90,7 +108,7 @@ const loading = ref(false)
             <el-input
               v-model="formModel.username"
               :prefix-icon="User"
-              placeholder="用户名"
+              :placeholder="t('auth.usernamePlaceholder')"
               class="custom-input"
             />
           </el-form-item>
@@ -100,7 +118,7 @@ const loading = ref(false)
             <el-input
               v-model="formModel.email"
               :prefix-icon="Message"
-              placeholder="邮箱"
+              :placeholder="t('auth.emailPlaceholder')"
               class="custom-input"
             />
           </el-form-item>
@@ -111,7 +129,7 @@ const loading = ref(false)
             <el-input
               v-model="formModel.password"
               :prefix-icon="Lock"
-              placeholder="密码"
+              :placeholder="t('auth.passwordPlaceholder')"
               type="password"
               show-password
               class="custom-input"
@@ -124,7 +142,7 @@ const loading = ref(false)
             <el-input
               v-model="formModel.confirmPassword"
               :prefix-icon="Lock"
-              placeholder="确认密码"
+              :placeholder="t('auth.confirmPassword')"
               type="password"
               show-password
               class="custom-input"
@@ -133,12 +151,12 @@ const loading = ref(false)
         </div>
 
         <el-button class="login-button" type="primary" :loading="loading" @click="onSubmit">
-          立即注册
+          {{ t('auth.register') }}
         </el-button>
 
         <div class="register-tip">
-          已有账号?
-          <el-link type="primary" @click="showLogin">立即登录</el-link>
+          {{ t('auth.hasAccount') }}
+          <el-link type="primary" @click="showLogin">{{ t('auth.loginNow') }}</el-link>
         </div>
       </el-form>
     </div>
@@ -153,6 +171,8 @@ const loading = ref(false)
   justify-content: center;
   align-items: center;
   overflow: hidden;
+  flex-direction: column;
+  padding: 20px 0;
 
   .login-background {
     position: absolute;
@@ -258,6 +278,63 @@ const loading = ref(false)
   }
 }
 
+.mobile-auth-header {
+  width: min(450px, 90%);
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  z-index: 1;
+
+  .nav-icon {
+    width: 42px;
+    height: 42px;
+    border: 1px solid #111;
+    border-radius: 10px;
+    background-color: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+
+    span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background-color: #111;
+    }
+
+    &.profile {
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+
+      :deep(.el-icon) {
+        color: #111;
+      }
+    }
+  }
+
+  .mobile-title {
+    text-align: center;
+    flex: 1;
+
+    .title-text {
+      margin: 0;
+      letter-spacing: 0.2em;
+      font-size: 18px;
+      color: #111;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #7a7a7a;
+    }
+  }
+}
+
 @media (max-width: 480px) {
   .login-card {
     padding: 24px;
@@ -272,6 +349,39 @@ const loading = ref(false)
         font-size: 13px;
       }
     }
+  }
+}
+
+@media (max-width: 768px) {
+  .login-container {
+    height: auto;
+    min-height: 100vh;
+    padding: 24px 0 40px;
+    background-color: #f7f7f7;
+
+    .login-background {
+      display: none;
+    }
+  }
+
+  .login-card {
+    width: 90%;
+    max-width: 450px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: none;
+    border: 1px solid #dedede;
+    padding: 24px;
+    transform: none;
+  }
+
+  .mobile-auth-header {
+    display: flex;
+  }
+
+  .login-button {
+    background: #111 !important;
+    border: 1px solid #111 !important;
   }
 }
 </style>

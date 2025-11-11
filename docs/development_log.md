@@ -5,6 +5,25 @@
 
 ---
 
+## 2025-11-11 登录失效自动跳转增强
+
+### 实现内容
+- 在 Axios 响应拦截器中识别 `http proxy error: /ai/chat/history` 场景，统一清理鉴权状态并强制跳转登录页
+- 避免该场景继续弹出网络异常提示，确保用户感知为再次登录而非报错
+
+### 技术要点
+- 通过 `error.message` 与 `error.config.url` 双重匹配定位代理错误来源
+- 在统一入口执行 `useUserStore().clearToken()` 与 `router.push('/login')`，保持与 401 处理逻辑一致
+
+### 文件变更
+- `ai-chat-web/src/utils/request.js`
+
+### 测试状态
+- ✅ 本地手动模拟登录失效及代理错误（通过修改 Cookie）验证跳转逻辑
+
+### 备注
+- 仍需在后续迭代补充端到端自动化用例覆盖该回退路径
+
 ## 2025-10-25 多语言界面修复
 
 ### 实现内容
@@ -2046,3 +2065,21 @@
   1) 非英文环境默认中文作答；英文输入时英文作答；
   2) 聊天页无图片上传按钮；
   3) 开启“深度思考”不再报 parameter.enable_thinking only support stream call，响应以流式呈现。
+
+## [2025-11-06] AiChat UI调整
+- 移除聊天气泡底部的三枚功能按钮：刷新、搜索、收藏，仅保留复制按钮与时间显示
+- 代码：ai-chat-web/src/views/AiChat/index.vue
+- 验证：本地构建通过（如需：在 ai-chat-web 目录执行 pnpm dev/build 进行UI确认）
+- 备注：删除未使用的图标导入，避免打包体积浪费
+
+## [2025-11-08] Spring AI 观测兼容（requestOptions 退场）
+- 实现内容：ChatModelObservationContext 观测上下文构建逻辑集中到 createObservationContext，解除对已弃用 requestOptions(...) API 的直接依赖，兼容新版移除此方法后的行为。
+- 技术要点：通过反射探测 builder.requestOptions(ChatOptions) 是否存在，存在时注入 Prompt 合并后的 OpenAiChatOptions，否则走默认构建流程，保证 prompt.getOptions() 为空时回退到 defaultOptions。
+- 文件变更：ai-chat-backend/src/main/java/com/dhl/aichat/model/AlibabaOpenAiChatModel.java
+- 测试状态：ai-chat-backend 目录执行 mvn -DskipTests compile 通过。
+
+## [2025-11-08] 历史记录失败自动登录
+- 实现内容：history-store 在加载历史记录失败时检测 401，自动清空登录态并跳转登录页（附带 redirect 参数），无需用户手动刷新。
+- 技术要点：引入 useUserStore 缓存登录态，封装 redirectToLogin 函数，避免模板字符串并利用 route.fullPath 做回跳。
+- 文件变更：ai-chat-web/src/stores/modules/history-store.js
+- 测试状态：ai-chat-web 目录执行 pnpm build 通过。

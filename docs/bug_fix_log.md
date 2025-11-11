@@ -90,6 +90,30 @@
 - 统一响应式断点
 - 添加UI自动化测试
 
+## 2025-11-11 登录状态失效未跳转修复
+
+### 问题描述
+- 浏览器会话失效或代理链路异常时，访问 `/ai/chat/history` 返回 `http proxy error`，前端仅弹出报错未跳转登录页
+
+### 定位分析
+- 请求通过通用 `request` 封装发送，拦截器仅对 401 状态做跳转
+- 代理异常产生的错误不含响应对象，导致状态码分支未触发
+
+### 修复方案
+- 在响应拦截器捕捉 `http proxy error` 且请求路径包含 `/ai/chat/history` 的场景
+- 统一执行 `clearToken` 并导航至登录页，保持与 401 处理一致
+- 过滤该场景的消息提示，避免重复报错
+
+### 涉及文件
+- `ai-chat-web/src/utils/request.js`
+
+### 验证结果
+- ✅ 本地模拟代理断连后自动跳回登录页
+
+### 预防措施
+- 为关键鉴权接口增加统一错误枚举，避免依赖字符串匹配
+- 后续补充端到端用例覆盖登录失效回退流程
+
 ---
 
 ## 2025-10-25 多语言界面显示异常修复
@@ -1476,3 +1500,26 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - 目的：按需关闭图片上传能力，避免前后端携带文件逻辑影响聊天。
 - 后端：移除 MultipartFile 入参和多模态 imgChatClient 使用；仅保留纯文本与 PDF 检索问答。
 - 前端：移除上传组件的调用与 FormData 组包；发送仅包含 prompt。
+
+## [2025-11-06] UI调整（非Bug）
+- 问题描述：按需求移除聊天界面三枚按钮（刷新/搜索/收藏）
+- 定位分析：按钮定义在 Vue 视图 footer 槽位，无业务依赖，仅样式与图标
+- 修复方案：直接删除对应 el-button 与多余图标导入
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：界面仅保留复制按钮与时间，无控制台报错
+- 预防措施：后续此类功能统一通过开关位控制（如需要）
+
+## [2025-11-08] ChatModelObservationContext requestOptions 弃用预警
+- 问题描述：Spring AI 1.0.0-M6 开始提示 ChatModelObservationContext.Builder.requestOptions(ChatOptions) 已弃用且待删除，后续升级版本会导致观测构建无法编译。
+- 定位分析：AlibabaOpenAiChatModel 在同步与流式两处直接调用该方法，且 ChatModelObservationContext 新版已改为从 Prompt 中获取 options，不再暴露显式 setter。
+- 修复方案：封装 createObservationContext，采用反射探测 requestOptions 方法，仅在旧版本存在时注入合并后的 OpenAiChatOptions，新版本则跳过以保持兼容。
+- 涉及文件：ai-chat-backend/src/main/java/com/dhl/aichat/model/AlibabaOpenAiChatModel.java
+- 验证结果：ai-chat-backend 目录执行 mvn -DskipTests compile 通过。
+- 预防措施：后续 Spring AI 升级无需再改动观测代码，并保持 Prompt.getOptions() 兜底为 defaultOptions，避免出现空指针。
+## [2025-11-08] 历史记录加载失败未自动跳转
+- 问题描述：用户登录超时导致历史记录接口返回 401，但前端仅提示“历史记录加载失败”且停留在原页，需要手动刷新才能重新登录。
+- 定位分析：history-store 的 loadHistory 捕获异常后只弹错误提示，未复用 request.js 的自动重定向逻辑；axios 在该场景下已抛错但未能触发登录跳转。
+- 修复方案：引入 useUserStore 并在捕获到 401 时清理 token、携带 redirect 路径跳转登录页。
+- 涉及文件：ai-chat-web/src/stores/modules/history-store.js
+- 验证结果：ai-chat-web 目录执行 pnpm build 通过。
+- 预防措施：后续在其他关键数据加载流程复用同一跳转逻辑，确保登录态失效时统一处理。

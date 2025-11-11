@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { BubbleList } from 'vue-element-plus-x';
 import { useAiStore, useUserStore } from '@/stores';
 import CreateDialog from './components/create-dialog.vue';
-import { DocumentCopy, Refresh, Search, Star } from '@element-plus/icons-vue';
+import { DocumentCopy } from '@element-plus/icons-vue';
 import { formatTime } from '@/utils/formatTime.js';
 import { marked } from 'marked';
 import { useRoute } from 'vue-router';
@@ -79,9 +79,6 @@ const handleCopy = async (content) => {
           <template #footer="{ item }">
             <div class="footer-wrapper">
               <div class="footer-container">
-                <el-button type="info" :icon="Refresh" size="small" circle />
-                <el-button type="success" :icon="Search" size="small" circle />
-                <el-button type="warning" :icon="Star" size="small" circle />
                 <el-button
                   @click="handleCopy(item.content)"
                   color="#626aef"
@@ -170,3 +167,4 @@ const handleCopy = async (content) => {
   padding: 0 !important;
 }
 </style>
+

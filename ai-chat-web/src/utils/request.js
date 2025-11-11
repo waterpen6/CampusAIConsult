@@ -41,10 +41,15 @@ service.interceptors.response.use(
   async (error) => {
     // 处理网络错误
     let msg
-    let status = error.response?.status
-    if (status === 401) {
-      const router = useRouter()
-      useUserStore().clearToken()
+    const status = error.response?.status
+    const router = useRouter()
+    const userStore = useUserStore()
+    const messageText = typeof error.message === 'string' ? error.message.toLowerCase() : ''
+    const requestPath = error.config?.url || ''
+    const isHistoryProxyError = messageText.includes('http proxy error') && requestPath.includes('/ai/chat/history')
+
+    if (status === 401 || isHistoryProxyError) {
+      userStore.clearToken()
       router.push('/login')
     }
 
@@ -64,7 +69,9 @@ service.interceptors.response.use(
       default:
         msg = '网络异常'
     }
-    ElMessage.error(msg)
+    if (!isHistoryProxyError) {
+      ElMessage.error(msg)
+    }
     return Promise.reject(error || 'error')
   },
 )

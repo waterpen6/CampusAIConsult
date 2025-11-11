@@ -194,11 +194,7 @@ public class AlibabaOpenAiChatModel extends AbstractToolCallSupport implements C
 
         OpenAiApi.ChatCompletionRequest request = createRequest(prompt, false);
 
-        ChatModelObservationContext observationContext = ChatModelObservationContext.builder()
-                .prompt(prompt)
-                .provider(OpenAiApiConstants.PROVIDER_NAME)
-                .requestOptions(prompt.getOptions())
-                .build();
+        ChatModelObservationContext observationContext = createObservationContext(prompt);
 
         ChatResponse response = ChatModelObservationDocumentation.CHAT_MODEL_OPERATION
                 .observation(this.observationConvention, DEFAULT_OBSERVATION_CONVENTION, () -> observationContext,
@@ -298,11 +294,7 @@ public class AlibabaOpenAiChatModel extends AbstractToolCallSupport implements C
             // The rest of the chunks with same ID share the same role.
             ConcurrentHashMap<String, String> roleMap = new ConcurrentHashMap<>();
 
-            final ChatModelObservationContext observationContext = ChatModelObservationContext.builder()
-                    .prompt(prompt)
-                    .provider(OpenAiApiConstants.PROVIDER_NAME)
-                    .requestOptions(prompt.getOptions())
-                    .build();
+            final ChatModelObservationContext observationContext = createObservationContext(prompt);
 
             Observation observation = ChatModelObservationDocumentation.CHAT_MODEL_OPERATION.observation(
                     this.observationConvention, DEFAULT_OBSERVATION_CONVENTION, () -> observationContext,
@@ -492,6 +484,31 @@ public class AlibabaOpenAiChatModel extends AbstractToolCallSupport implements C
 
     private DefaultUsage getDefaultUsage(OpenAiApi.Usage usage) {
         return new DefaultUsage(usage.promptTokens(), usage.completionTokens(), usage.totalTokens(), usage);
+    }
+
+    private ChatModelObservationContext createObservationContext(Prompt prompt) {
+        var builder = ChatModelObservationContext.builder()
+                .prompt(prompt)
+                .provider(OpenAiApiConstants.PROVIDER_NAME);
+        configureLegacyRequestOptions(builder, prompt.getOptions());
+        return builder.build();
+    }
+
+    /**
+     * 通过反射兼容新旧 Spring AI 版本的 requestOptions 处理。
+     */
+    private void configureLegacyRequestOptions(ChatModelObservationContext.Builder builder,
+                                               @Nullable ChatOptions chatOptions) {
+        ChatOptions effectiveOptions = chatOptions != null ? chatOptions : this.defaultOptions;
+        try {
+            builder.getClass().getMethod("requestOptions", ChatOptions.class).invoke(builder, effectiveOptions);
+        }
+        catch (NoSuchMethodException ignore) {
+            // 新版本已移除该方法，无需额外处理。
+        }
+        catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException("Failed to configure ChatModelObservationContext builder", ex);
+        }
     }
 
     Prompt buildRequestPrompt(Prompt prompt) {

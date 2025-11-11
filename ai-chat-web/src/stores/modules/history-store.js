@@ -6,7 +6,7 @@ import {
   updateChatTitleService,
   deleteAiChatService,
 } from '@/api/ai';
-import { useAiStore } from '@/stores';
+import { useAiStore, useUserStore } from '@/stores';
 import EventEmitter from '@/utils/EventEmitter';
 import { useRoute } from 'vue-router';
 import router from '@/router';
@@ -32,12 +32,19 @@ const isNewChatTitle = (title) => {
 
 export const useHistoryStore = defineStore('historyStore', () => {
   const aiStore = useAiStore();
+  const userStore = useUserStore();
   const { chatId, currentMessages, isStreaming } = storeToRefs(aiStore);
 
   const historyChat = ref([]);
   const isLoading = ref(false);
   const route = useRoute();
   const scrollbarRef = ref(null);
+
+  const redirectToLogin = () => {
+    userStore.clearToken();
+    const redirectPath = route.fullPath || '/ai';
+    router.replace({ name: 'login', query: { redirect: redirectPath } });
+  };
 
   const activeTitle = computed(() => {
     const item = historyChat.value.find((entry) => entry.conversationId === chatId.value);
@@ -99,6 +106,9 @@ export const useHistoryStore = defineStore('historyStore', () => {
     } catch (error) {
       ElMessage.error(translate('history.loadFailed'));
       console.error('Load history error:', error);
+      if (error && error.response && error.response.status === 401) {
+        redirectToLogin();
+      }
     } finally {
       isLoading.value = false;
     }

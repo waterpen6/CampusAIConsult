@@ -64,7 +64,7 @@ const startCountdown = async () => {
 </script>
 
 <template>
-  <el-dialog v-model="isShow" title="重置密码" width="600px">
+  <el-dialog v-model="isShow" title="重置密码" width="600px" align-center>
     <el-form ref="refPwdRef" :model="rePwdForm" :rules="rules" size="large">
       <el-form-item>
         <el-input

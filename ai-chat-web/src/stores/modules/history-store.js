@@ -13,6 +13,7 @@ import router from '@/router';
 import i18n from '@/i18n';
 import { storeToRefs } from 'pinia';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { forceLogoutAndRedirect } from '@/utils/session';
 
 const translate = i18n.global.t.bind(i18n.global);
 
@@ -41,9 +42,9 @@ export const useHistoryStore = defineStore('historyStore', () => {
   const scrollbarRef = ref(null);
 
   const redirectToLogin = () => {
-    userStore.clearToken();
-    const redirectPath = route.fullPath || '/ai';
-    router.replace({ name: 'login', query: { redirect: redirectPath } });
+    resetStore();
+    const redirectPath = route.fullPath || '/ai-chat';
+    forceLogoutAndRedirect(redirectPath);
   };
 
   const activeTitle = computed(() => {
@@ -92,8 +93,17 @@ export const useHistoryStore = defineStore('historyStore', () => {
   const loadHistory = async () => {
     try {
       isLoading.value = true;
-      const { data } = await getAiHistoryService();
-      historyChat.value = data.records.map((item) => {
+      const response = await getAiHistoryService();
+      if (!response || response.code !== 1) {
+        if (response && response.code === 401) {
+          ElMessage.warning(translate('chat.sessionExpired'));
+          redirectToLogin();
+          return;
+        }
+        throw new Error(response && response.msg ? response.msg : 'HISTORY_LOAD_FAILED');
+      }
+      const records = Array.isArray(response.data?.records) ? response.data.records : [];
+      historyChat.value = records.map((item) => {
         const rawTitle = item?.messageTitle;
         const resolvedTitle =
           rawTitle && rawTitle.trim().length > 0 ? rawTitle : translate('chat.newConversation');
@@ -104,11 +114,15 @@ export const useHistoryStore = defineStore('historyStore', () => {
         };
       });
     } catch (error) {
-      ElMessage.error(translate('history.loadFailed'));
       console.error('Load history error:', error);
-      if (error && error.response && error.response.status === 401) {
+      const status = error && error.response ? error.response.status : null;
+      const code = error && typeof error.code === 'number' ? error.code : null;
+      if (status === 401 || code === 401) {
+        ElMessage.warning(translate('chat.sessionExpired'));
         redirectToLogin();
+        return;
       }
+      ElMessage.error(translate('history.loadFailed'));
     } finally {
       isLoading.value = false;
     }

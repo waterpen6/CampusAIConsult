@@ -1547,3 +1547,11 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - 涉及文件：ai-chat-web/src/stores/modules/history-store.js
 - 验证结果：ai-chat-web 目录执行 pnpm build 通过。
 - 预防措施：后续在其他关键数据加载流程复用同一跳转逻辑，确保登录态失效时统一处理。
+
+## [2025-11-12] 个人中心输入与弹窗遮挡
+- 问题描述：个人中心联系方式表单与保存按钮靠左紧贴边缘，忘记密码弹窗靠近视窗底部导致内容被遮挡。
+- 定位分析：联系方式分区沿用信息面板的左右布局样式，未设置居中容器；弹窗使用默认 top 导致在小屏下出现遮挡。
+- 修复方案：新增 contact-form-wrapper 垂直居中容器，标签置顶并将按钮设置为圆角居中；为 Element Plus 对话框开启 align-center；重新将 layout-shell 固定为 100vh 由 el-main 内部滚动，并为 footer 设置与页面一致的灰色背景和自适应高度，通过定向覆盖 `.el-sender`/textarea/mention 样式（含 focus/hover 状态）以及聊天气泡容器 `content-wrapper`，让输入输入区域与对话内容都保持纯白背景且仅输入框高亮，保证视觉一致。
+- 涉及文件：ai-chat-web/src/views/Profile/index.vue、ai-chat-web/src/views/login/forgetPasswd.vue、ai-chat-web/src/layout/index.vue、ai-chat-web/src/layout/footer/index.vue、ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：本地浏览器查看 PC 与移动端布局，输入区与按钮居中、弹窗与聊天输入框均完全可见且背景一致
+- 聊天气泡背景改为纯白并统一阴影，进一步避免圆角处出现直角、底色穿帮。

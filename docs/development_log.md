@@ -2108,3 +2108,13 @@
 - 技术要点：引入 useUserStore 缓存登录态，封装 redirectToLogin 函数，避免模板字符串并利用 route.fullPath 做回跳。
 - 文件变更：ai-chat-web/src/stores/modules/history-store.js
 - 测试状态：ai-chat-web 目录执行 pnpm build 通过。
+
+## [2025-11-12] 个人中心&弹窗体验优化
+- 实现内容：
+  - 调整 Profile 联系方式分区为垂直居中布局，邮箱/手机号输入框与按钮均位于中心，并将标签移动到输入框上方。
+  - 忘记密码弹窗启用 align-center，避免内容被底部遮挡。
+  - 聊天布局固定 layout-shell 为 100vh、由 el-main 承担滚动，footer 与背景保持一致，并通过覆盖 `.el-sender` 相关样式让输入框在任何状态都保持纯白且拉满父级宽度；聊天内容气泡与输入区域都统一纯白背景与柔和阴影。
+- 影响文件：ai-chat-web/src/views/Profile/index.vue、ai-chat-web/src/views/login/forgetPasswd.vue、ai-chat-web/src/layout/index.vue、ai-chat-web/src/layout/footer/index.vue
+- 测试状态：未执行自动化测试，依赖浏览器手动验收
+  - AiChat 对话卡片与输入容器改为纯白圆角+阴影，移除渐变背景，保证整页视觉统一。
+- 影响文件：ai-chat-web/src/views/Profile/index.vue、ai-chat-web/src/views/login/forgetPasswd.vue、ai-chat-web/src/layout/index.vue、ai-chat-web/src/layout/footer/index.vue、ai-chat-web/src/views/AiChat/index.vue

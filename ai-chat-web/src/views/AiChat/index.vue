@@ -117,8 +117,8 @@ const handleCopy = async (content) => {
 
 <style scoped lang="scss">
 .component-container {
-  max-height: calc(100vh - $top-height - $footer-height) !important;
-  padding: 0 12px;
+  min-height: 100%;
+  padding: 16px 12px 32px;
   width: $ai-content-width;
   margin: 0 auto;
 
@@ -136,23 +136,11 @@ const handleCopy = async (content) => {
     gap: 12px;
   }
   .content-wrapper {
-    padding: 12px;
-    background: linear-gradient(145deg, #f8f9fa 0%, #e9ecef 100%);
-    border-radius: 12px;
-    position: relative;
-    overflow: hidden;
-
-    &::before {
-      content: '';
-      position: absolute;
-      top: -2px;
-      left: -2px;
-      right: -2px;
-      bottom: -2px;
-      background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
-      z-index: -1;
-      border-radius: inherit;
-    }
+    padding: 16px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #ececec;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
 
     .content-text {
       font-size: 14px;
@@ -191,7 +179,7 @@ const handleCopy = async (content) => {
 
     &.is-mobile {
       max-height: none;
-      min-height: calc(100vh - 180px);
+      min-height: 100%;
     }
   }
 

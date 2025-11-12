@@ -3,10 +3,15 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import { useI18n } from 'vue-i18n';
 import { getUserProfile, updateUserProfile } from '@/api/user';
-import { useUserStore } from '@/stores';
+import { useHistoryStore, useUserStore } from '@/stores';
+import { useRoute } from 'vue-router';
+import { forceLogoutAndRedirect } from '@/utils/session';
+import { ElMessage } from 'element-plus';
 
 const { t } = useI18n();
 const userStore = useUserStore();
+const historyStore = useHistoryStore();
+const route = useRoute();
 
 const profile = reactive({
   username: '',
@@ -34,6 +39,12 @@ const formatTimestamp = (value) => {
 const readableCreatedTime = computed(() => formatTimestamp(profile.createdTime));
 const readableLastLogin = computed(() => formatTimestamp(profile.lastLogin));
 
+const handleSessionExpired = () => {
+  historyStore.resetStore();
+  const redirectPath = route.fullPath || '/ai-chat';
+  forceLogoutAndRedirect(redirectPath);
+};
+
 const loadProfile = async () => {
   if (loading.value) {
     return;
@@ -50,10 +61,20 @@ const loadProfile = async () => {
       profile.lastLogin = data.lastLogin || '';
       profile.isActive = data.isActive !== false;
       userStore.setUserInfo(data);
-    } else {
-      ElMessage.error(res.msg || t('user.profileLoadFailed'));
+      return;
     }
+    if (res.code === 401) {
+      ElMessage.warning(t('chat.sessionExpired'));
+      handleSessionExpired();
+      return;
+    }
+    ElMessage.error(res.msg || t('user.profileLoadFailed'));
   } catch (error) {
+    if (error && error.response && error.response.status === 401) {
+      ElMessage.warning(t('chat.sessionExpired'));
+      handleSessionExpired();
+      return;
+    }
     ElMessage.error(t('user.profileLoadFailed'));
   } finally {
     loading.value = false;
@@ -78,10 +99,20 @@ const handleSubmit = async () => {
     if (res.code === 1) {
       ElMessage.success(t('user.updateSuccess'));
       await loadProfile();
-    } else {
-      ElMessage.error(res.msg || t('user.updateFailed'));
+      return;
     }
+    if (res.code === 401) {
+      ElMessage.warning(t('chat.sessionExpired'));
+      handleSessionExpired();
+      return;
+    }
+    ElMessage.error(res.msg || t('user.updateFailed'));
   } catch (error) {
+    if (error && error.response && error.response.status === 401) {
+      ElMessage.warning(t('chat.sessionExpired'));
+      handleSessionExpired();
+      return;
+    }
     ElMessage.error(t('user.updateFailed'));
   } finally {
     submitting.value = false;
@@ -123,17 +154,19 @@ const handleSubmit = async () => {
 
         <section class="profile-section contact-section">
           <h3>{{ t('user.contactSection') }}</h3>
-          <el-form label-width="120px" class="profile-form">
-            <el-form-item :label="t('auth.email')">
-              <el-input v-model="profile.email" maxlength="100" :placeholder="t('user.emailPlaceholder')" />
-            </el-form-item>
-            <el-form-item :label="t('auth.phone')">
-              <el-input v-model="profile.phone" maxlength="20" :placeholder="t('user.phonePlaceholder')" />
-            </el-form-item>
-          </el-form>
-          <el-button type="primary" :loading="submitting" @click="handleSubmit">
-            {{ t('user.saveChanges') }}
-          </el-button>
+          <div class="contact-form-wrapper">
+            <el-form label-position="top" class="profile-form">
+              <el-form-item :label="t('auth.email')">
+                <el-input v-model="profile.email" maxlength="100" :placeholder="t('user.emailPlaceholder')" />
+              </el-form-item>
+              <el-form-item :label="t('auth.phone')">
+                <el-input v-model="profile.phone" maxlength="20" :placeholder="t('user.phonePlaceholder')" />
+              </el-form-item>
+            </el-form>
+            <el-button class="save-button" type="primary" :loading="submitting" @click="handleSubmit">
+              {{ t('user.saveChanges') }}
+            </el-button>
+          </div>
         </section>
       </div>
     </div>
@@ -209,6 +242,20 @@ const handleSubmit = async () => {
   }
 }
 
+.contact-section {
+  align-items: center;
+  text-align: center;
+}
+
+.contact-form-wrapper {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
 .info-row {
   display: flex;
   justify-content: space-between;
@@ -254,29 +301,39 @@ const handleSubmit = async () => {
 }
 
 .profile-form {
-  max-width: 320px;
+  width: 100%;
 
   :deep(.el-form-item) {
-    margin-bottom: 16px;
+    width: 100%;
+    margin-bottom: 18px;
   }
 
   :deep(.el-form-item__label) {
+    width: 100%;
+    text-align: center;
     color: #555555;
+    padding-bottom: 6px;
+  }
+
+  :deep(.el-form-item__content) {
+    width: 100%;
   }
 
   :deep(.el-input__wrapper) {
-    border-radius: 8px;
+    width: 100%;
+    border-radius: 10px;
     border: 1px solid #111111;
     background-color: transparent;
     box-shadow: none;
   }
 }
 
-.el-button {
-  align-self: flex-start;
-  border-radius: 0;
+.contact-section .save-button {
+  align-self: center;
+  border-radius: 999px;
   border: 1px solid #111111;
   background-color: #111111;
+  padding: 0 32px;
 }
 
 @media (max-width: 768px) {
@@ -300,11 +357,12 @@ const handleSubmit = async () => {
     }
   }
 
-  .profile-form {
+  .contact-form-wrapper {
+    max-width: none;
     width: 100%;
   }
 
-  .el-button {
+  .contact-section .save-button {
     width: 100%;
   }
 }

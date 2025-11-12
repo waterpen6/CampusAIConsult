@@ -58,16 +58,53 @@ const isMobile = breakpoints.smaller('tablet')
 
 <style scoped lang="scss">
 .footer-container {
-  width: $input-width;
+  display: flex;
+  justify-content: center;
+  width: 100%;
   margin: 0 auto;
   position: relative;
-  padding-bottom: 12px;
+  padding: 0 24px 16px;
+  background-color: #f4f5f7;
 
-  :deep(.mention-sender),
-  :deep(.vep-mention-sender) {
+  :deep(.el-sender) {
+    width: 100%;
+    background-color: #ffffff !important;
     border: 1px solid #d9d9d9;
-    border-radius: 14px;
-    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    position: relative;
+  }
+
+  :deep(.el-sender)::after {
+    border-color: #d9d9d9 !important;
+    border-radius: inherit !important;
+    background-color: transparent !important;
+  }
+
+  :deep(.el-sender:focus-within) {
+    background-color: #ffffff !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  :deep(.el-sender .el-sender-header),
+  :deep(.el-sender .el-sender-content),
+  :deep(.el-sender .el-sender-footer),
+  :deep(.el-sender .el-sender-header-wrap),
+  :deep(.el-sender .el-sender-updown-wrap),
+  :deep(.el-sender .el-sender-updown-wrap .el-sender-prefix),
+  :deep(.el-sender .el-sender-action-list),
+  :deep(.el-sender .el-sender-action-list-presets) {
+    background-color: #ffffff !important;
+  }
+
+  :deep(.el-sender .el-textarea__inner),
+  :deep(.el-sender textarea),
+  :deep(.el-mention),
+  :deep(.el-mention__area),
+  :deep(.el-mention__textarea),
+  :deep(.el-mention__textarea textarea) {
+    background-color: #ffffff !important;
   }
 }
 
@@ -109,14 +146,16 @@ const isMobile = breakpoints.smaller('tablet')
 
 @media (max-width: 768px) {
   .footer-container {
-    width: 100%;
-    padding: 0;
+    padding: 0 12px 12px;
+    background-color: #f4f5f7;
 
+    :deep(.el-sender),
     :deep(.mention-sender),
     :deep(.vep-mention-sender) {
+      width: 100%;
       border-radius: 12px;
-      border: 1px solid #1f1f1f;
-      background-color: #fefefe;
+      border: 1px solid #d9d9d9;
+      background-color: #ffffff !important;
     }
   }
 

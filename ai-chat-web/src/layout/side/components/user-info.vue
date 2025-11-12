@@ -1,19 +1,29 @@
 <script setup>
 import { ArrowRight, User, SwitchButton } from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
 import { computed, onMounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { getUserProfile } from '@/api/user';
 import { useHistoryStore, useUserStore } from '@/stores/index.js';
 import EventEmitter from '@/utils/EventEmitter.js';
+import { forceLogoutAndRedirect } from '@/utils/session';
 
 const userStore = useUserStore();
 const historyStore = useHistoryStore();
 const { userInfo, token } = storeToRefs(userStore);
 const { t } = useI18n();
+const route = useRoute();
 
 const displayUsername = computed(() => userInfo.value?.username || t('user.displayNamePlaceholder'));
 const displayEmail = computed(() => userInfo.value?.email || t('user.emailPlaceholder'));
+
+const handleSessionExpired = () => {
+  historyStore.resetStore();
+  const redirectPath = route.fullPath || '/ai-chat';
+  forceLogoutAndRedirect(redirectPath);
+};
 
 const loadProfile = async () => {
   if (!token.value) {
@@ -23,9 +33,17 @@ const loadProfile = async () => {
     const res = await getUserProfile();
     if (res.code === 1 && res.data) {
       userStore.setUserInfo(res.data);
+      return;
+    }
+    if (res.code === 401) {
+      ElMessage.warning(t('chat.sessionExpired'));
+      handleSessionExpired();
     }
   } catch (error) {
-    // ignore fetch failure
+    if (error && error.response && error.response.status === 401) {
+      ElMessage.warning(t('chat.sessionExpired'));
+      handleSessionExpired();
+    }
   }
 };
 

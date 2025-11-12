@@ -95,6 +95,8 @@ watch(
 
   .layout-shell {
     min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
   }
 
   .el-container {
@@ -109,17 +111,27 @@ watch(
       flex: 1;
       display: flex;
       flex-direction: column;
+      min-height: 0;
 
-      .el-main {
+      :deep(.el-main) {
         flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 0 0 16px;
       }
     }
   }
 }
 
-:deep(.el-header),
-:deep(.el-footer) {
+:deep(.el-header) {
   padding: 0;
+}
+
+:deep(.el-footer) {
+  padding: 24px 0 32px;
+  height: auto;
+  min-height: auto;
+  background-color: #f4f5f7;
 }
 
 @media (max-width: 768px) {

@@ -2047,7 +2047,7 @@
 ## [2025-11-05] 深度思考模式切换到Qwen并对接DashScope扩展参数
 - 实现内容：新增 X-DashScope-Extra-Body 拦截器自动合并 extra_body，深度思考调用 Qwen + enable_thinking/enable_search 并保持 Pinia 会话记忆
 - 技术要点：RestClientCustomizer 注入 ClientHttpRequestInterceptor、AiService 统一构建 header 载荷、深度思考 fallback 到非流式响应
-- 文件变更：i-chat-backend/src/main/java/com/dhl/aichat/config/DashscopeHttpConfig.java、i-chat-backend/src/main/java/com/dhl/aichat/http/DashscopeExtraBodyInterceptor.java、i-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java、i-chat-backend/src/main/java/com/dhl/aichat/constant/DashScopeConstants.java、docs/functional_requirements.md、docs/api_documentation.md
+- 文件变更：i-chat-backend/src/main/java/com/dhl/aichat/config/DashscopeHttpConfig.java、i-chat-backend/src/main/java/com/dhl/aichat/http/DashscopeExtraBodyInterceptor.java、i-chat-backend/src/main/java/com/dhl/aichat/service/Impl/AiService.java、i-chat-backend/src/main/java/com/dhl/aichat/constant/DashScopeConstants.java、docs/functional_requirements.md、docs/api_documentation.md
 - 测试状态：mvn -q test 触发 ExceptionInInitializerError: com.sun.tools.javac.code.TypeTag :: UNKNOWN（环境编译器问题），未能通过编译
 ## [2025-11-05] HTTP拦截器
 - 实现内容：修复 DashscopeExtraBodyInterceptor 与 Spring API 的签名不一致问题，并修正 header 取值方式。
@@ -2152,3 +2152,111 @@
   - ������Ϣ����ֻ����ʾһ��͸���ı���+�ھײ�ͼ�ι�������������ɫ������ȫ����ģһ�£�����ȥͼ�ε�����ſ�ظ��
 - Ӱ���ļ���ai-chat-web/src/layout/side/components/user-info.vue
 - ����״̬�������������Ч�������Թ۲���ʷ�б���ײ��û���Ϣ�����Ƿ���ȾΪ���ȵ�����ɫ����
+
+## [2025-11-14] �Ի�ҳ����߲���ռ�����Ż�
+- ʵ�����ݣ�
+  - ���� AiChat �� BubbleList �������� chat-scroll-area �� flex ����ʽ������ʹ�� justify-content:flex-start ��������Ϣ�ӶԻ�������ʼ����չ�����ϲ��ٽ��ڿմ����ݡ�
+  - �����ǰ layout-shell �� el-main �� flex �������ã�ȷ����Ϣ����ռ�� header �� footer ֮��ȫ�����ò����µײ�����ʱ�ڲ������ռ䡣
+- Ӱ���ļ���ai-chat-web/src/views/AiChat/index.vue
+- ����״̬��δ�����Զ������ԣ��������ֶ��۲� PC �� �ƶ��˵ĶԻ��߱���ռ����Ŀ�ʼλ��չʾЧ����
+
+## [2025-11-14] �Ի�����ʹ��������չ��ǿ
+- ʵ�����ݣ�
+  - �Ƴ� AiChat �� chat-scroll-area �ڲ����� overflow-y: auto ��ֻ����Ϊ layout �������ã���ʹ�����Ӧ el-main ����Ψһ��ֱ�ӻ����ڵ㣬�û����ڵ��Ի���Χ��Ϊ��ͨ�������¼�����������¼�
+  - ���� el-main �� flex + min-height:0 + overflow-y ��Ч����ȷ�� header �� footer ֮�����Ի�����ռ��ȫ�����������µı��ߣ��������û��������ಚȽ�������࣬Ҳ����ʹ��֧��
+- Ӱ���ļ���ai-chat-web/src/views/AiChat/index.vue
+- ����״̬����δִ���Զ������ԣ��������ֶ��۲� PC/�ƶ��˵�쳣���������Ƿ�����ڵ��Ի�����Χ�ڵ�λ����ʹ��������������¼���ܹ�������¼���Ϣ��
+
+## [2025-11-14] 调整聊天列表高度贴近输入框
+### 实现内容
+- 在 AiChat 聊天页面中，通过调整 chat-panel 与 chat-scroll-area 内部的 BubbleList 高度约束，让 .el-bubble-list 充满父容器并靠底对齐，消除聊天记录与底部输入框之间的大块空白区域。
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+### 测试状态
+- 仅进行前端页面手动验证，聊天记录滚动正常，底部与输入框之间无多余空隙。
+
+
+
+## [2025-11-14] 聊天区渐隐与输入框布局优化
+### 实现内容
+- 为 AiChat 聊天记录区域顶部和底部增加浅灰渐隐遮罩，增强层次感。
+- 适当缩减聊天记录区域到底部输入框之间的间距，通过 padding 与渐隐配合避免突兀留白。
+- 调整底部输入框在桌面端宽度为容器的 60%，整体居中展示，使其在视觉上占据一半以上宽度。
+- 为左侧侧边栏中历史记录区域与底部个人信息块之间增加浅色渐隐分隔，突出层次。
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+- ai-chat-web/src/layout/side/index.vue
+### 测试状态
+- 本地手动检查 PC 端布局：聊天滚动、输入框发送、侧边栏交互正常，视觉层次符合预期。
+
+## [2025-11-15] 聊天渐隐与输入框尺寸二次调优
+### 实现内容
+- 加强聊天列表顶部和底部渐隐效果，增大遮罩高度并使用更深的中性灰透明色，使层次感更明显。
+- 增大聊天内容到底部输入区域的竖直间距，通过 chat-panel 与 BubbleList 内边距共同控制。
+- 将桌面端输入框宽度从 60% 调整为 72%，同时拉大 footer 容器宽度上限，保证视觉上明显大于一半。
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+### 测试状态
+- 本地手动验证 PC 端：滚动、输入、发送正常，渐隐效果与输入框宽度符合当前期望。
+
+## [2025-11-15] 聊天区域铺满与输入框宽度调整
+### 实现内容
+- 将 AiChat 内容区域宽度变量 $ai-content-width 从 75% 调整为 100%，让聊天区域在主内容区内横向铺满背景。
+- 移除 BubbleList 顶部和底部的渐隐伪元素，仅保留适度内边距，避免出现局部阴影条影响整体背景观感。
+- 调整桌面端输入框宽度为容器宽度的 50%，并设置最小/最大宽度，使其在常见分辨率下大致占半屏宽。
+### 文件变更
+- ai-chat-web/src/styles/variable.scss
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+### 测试状态
+- 本地手动验证：聊天区域横向铺满主内容背景；底部不再出现单独的阴影带；输入框宽度在 1080p/2K 分辨率下约为半屏。
+## [2025-11-16] 聊天滚动恢复与两侧留白、历史滚动条隐藏
+### 实现内容
+- 将 BubbleList 高度上限通过 CSS 变量调整为 80vh，避免百分比高度导致滚动失效，聊天记录可再次在固定区域内滚动。
+- 为聊天区域容器增加左右更大的 padding（24px 72px 16px），并在内部增加 16px 水平留白，使气泡与左右边界距离更舒适。
+- 仅在聊天列表顶部恢复一条浅灰渐隐效果，通过 ::before 伪元素实现，底部不再使用渐隐。
+- 侧边栏中将 history-record 容器改为纯 flex 占位，并在 history-record 组件中隐藏 el-scrollbar 自身的滚动条，可滚动但不显条。
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/side/index.vue
+- ai-chat-web/src/layout/side/components/history-record.vue
+### 测试状态
+- 本地手动验证：聊天记录区域可以正常滚动，气泡两侧留白明显；左侧历史列表仍可滚动，但界面上不再显示滚动条。
+## [2025-11-16] 聊天区域宽度对齐输入框与历史滚动条再优化
+### 实现内容
+- 将 AiChat 主容器左右 padding 调整为 96px，并移除内部 chat-scroll-area 的水平 padding，让聊天气泡区域整体左右边距更大、更统一。
+- 将底部输入区域 footer-container 的左右 padding 同步为 96px，并让 MentionSender 宽度占 100%，从而与聊天内容区域宽度完全对齐。
+- 在历史记录组件中进一步隐藏 Element Plus el-scrollbar 的 wrap 滚动条（包括 Firefox 与 WebKit），彻底移除左侧自定义滚动条的可见部分。
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+- ai-chat-web/src/layout/side/components/history-record.vue
+### 测试状态
+- 本地手动验证：聊天内容与输入框左右边界对齐；左侧历史列表看不到滚动条但仍可滚动；顶部渐隐面积更大，过渡更自然。
+## [2025-11-15] AIChat��������Ի�������Ż�
+### ʵ������
+- ���� layout �� desktop-sidebar Ϊ��ȫռ�� 100vh ������ flex ��������ʹ�þ���˿ɿؽ�λ user-info
+- ���� side/index.vue �� history ���� user-info �������ã������������١�sticky ԭ��ѭ����λ��ǿ�ƴ˿��¹���
+- �� AiChat �� chat-scroll-area �������� overflow �ͱ߾࣬BubbleList ��֧��Ƕ�׹�������Ҳ������Ҫ�������߽�
+- ���� footer-container �� padding �������û����뼰 MentionSender ����ռ����ʽ����һ���γ̵���ҳ
+### �ļ����
+- ai-chat-web/src/layout/index.vue
+- ai-chat-web/src/layout/side/index.vue
+- ai-chat-web/src/layout/side/components/history-record.vue
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+### ����״̬
+- �ֶ� F12 ���� PC �� 1440px �� 1920px �ֱ�ʵ��֤���Ҳ�û����, �Ҳ� user-info ���ڳ�ʱ�������ڲ˵���ײ��
+
+## [2025-11-15] ��̫������������?����
+### ʵ������
+- �� AiChat ҳ�涼�� chat-scroll-area �� BubbleList �м��� Element Plus el-scrollbar����Ч��ռȫ�������ж������ɻ�
+- ��װ chat-scrollbar__view �������� padding ��ˮƽ���գ����ʲ���Ф��ϡ�Ȼ���� bubbleListRef ������Ӱ�죬ͬʱ�� pointer-events �ܱ??��?��Ч
+- ͨ�� CSS ��΢�Ż������������ּ�С�������򡰲�����ʾ��������ҳ������???????
+### �ļ����
+- ai-chat-web/src/views/AiChat/index.vue
+### ����״̬
+- �ֶ� F12 ���� PC 1440px/1920px ���ֱ��������Ա����顢�ϴ���Ϣ����ҳ��ʱ��������ʾ������ʽ��Ч��
+

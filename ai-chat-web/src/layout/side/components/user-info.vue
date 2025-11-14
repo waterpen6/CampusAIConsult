@@ -82,12 +82,7 @@ const handleLogout = async () => {
 
 <template>
   <div class="fixed-container">
-    <el-dropdown
-      class="dropdown-wrapper"
-      trigger="click"
-      placement="top-start"
-      popper-class="user-dropdown"
-    >
+    <el-dropdown class="dropdown-wrapper" trigger="click" placement="top-end" popper-class="user-dropdown">
       <div class="user-container">
         <div class="avatar-wrapper">
           <el-avatar class="user-avatar">

@@ -40,7 +40,7 @@ watch(
 </script>
 
 <template>
-  <el-scrollbar height="75vh" ref="scrollbarRef">
+  <el-scrollbar ref="scrollbarRef" class="history-scrollbar">
     <div v-for="(group, index) in groupedItems" :key="index" class="scrollbar-group">
       <h4>{{ t(`history.${group.key}`) }}</h4>
       <p
@@ -57,9 +57,31 @@ watch(
 </template>
 
 <style scoped lang="scss">
+.history-scrollbar {
+  height: 100%;
+  max-height: 100%;
+}
+
+.history-scrollbar :deep(.el-scrollbar__wrap) {
+  max-height: 100%;
+}
+
 .el-scrollbar {
   padding: 0 8px;
   background: linear-gradient(145deg, #f8faff 0%, #f0f4ff 100%);
+
+  :deep(.el-scrollbar__bar) {
+    display: none !important;
+  }
+
+  :deep(.el-scrollbar__wrap) {
+    scrollbar-width: none;
+  }
+
+  :deep(.el-scrollbar__wrap::-webkit-scrollbar) {
+    width: 0;
+    height: 0;
+  }
 
   .scrollbar-group {
     margin-bottom: 1.5rem;

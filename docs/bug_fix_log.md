@@ -1591,3 +1591,64 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - �޸�����������ʹ�û���Ϣ����ֻ�Ǹ�������ı���Ԫ�����������������Լ���ͼ�Ρ����ֿɼ������ɫ��ȫһ�²������ǲ�ͬ�ص���ɫ�ġ�
 - �漰�ļ���ai-chat-web/src/layout/side/components/user-info.vue
 - ����״̬���������ԣ�ֻ������UIЧ����Ҳ��������ҵ���߼���
+
+## [2025-11-14] �Ի����߱���ռ����Ч�����
+- ����������� AiChat ҳ������ flex ���������� chat-scroll-area �ռ� header �� footer ֮��Ŀռ䣬����Ӧ������Ϣ����ʼ�����������ɿգ���ʵ���ϱ���Ϣ���չ��Ӱ���û����顣
+- ��λ�������� chat-scroll-area ʹ�� justify-content:flex-end ���½�Ϣ����������ߣ�ʮ��ʱ���ϲ�����Ϊ�յ����첽�����Ի����������������ļ�����Ϣʱ�糤���׶Ρ�
+- �޸��������������߼���Ϊ justify-content:flex-start ��������Ϣ�ӶԻ���������ʼ��������������ռ��ȫ��ͼ�񣬲����ٺײ� input ����ծ���սռ䡣
+- �漰�ļ���ai-chat-web/src/views/AiChat/index.vue
+- ����״̬���������ԣ���������ȫ���Ի������Ƿ���ȾΪ�ӶԻ�������ʼ���ϱ����ҵ����µ��Ի�ʱҲ���ֱ����½���޿ա�
+
+## [2025-11-14] �Ի����ڲ������ڵ�������Ż�
+- ���������ǣ���ǰ AiChat ҳ�涼�� el-main �� chat-scroll-area ����������ڵ㣬�û�ֻ�ܶԻ��ڲ���ض������۸�������Ϣ���������������ն���Ϊ����Ч���ؼ��顣
+- ��λ�������� chat-scroll-area ȷ���������� overflow-y: auto ����������һ���ڲ��������ڵ㣬���� layout/index.vue �Ѿ��ṩ el-main ��ȫҳ�������ڵ㣬�����������ظ�����
+- �޸������������chat-scroll-area �Ƴ� overflow-y: auto ����ֻ����Ϊ flex ��������ȫ�ִ����ϵ�ռ�ȵ����ӽڵ㣬ͬʱ���־ el-main ����Ψһ��������ڵ㣬�û�ֻҪ�������Ի���Χ����ֿ��Դ��������Ϣ��
+- �漰�ļ���ai-chat-web/src/views/AiChat/index.vue
+- ����״̬��UI ѹ���޸ģ��Ƽ��������ͨ�������¼���������ڶԻ�������ǰ���͵����ϣ���֤���õĻ�����չ���飬�ر���������
+
+## [2025-11-14] 消除聊天记录与输入框间大块空白
+- 问题描述：AiChat 页面聊天记录区域与底部输入框之间存在较大空白，影响聊天体验。
+- 定位分析：确认空白来自 BubbleList 默认 max-height 与多层 flex 布局组合，导致消息列表高度不足、底部留白。
+- 修复方案：在 AiChat 视图中将 chat-panel 中的 --el-bubble-list-max-height 设置为 100%，并让 .el-bubble-list 充满父容器且靠底对齐。
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：手动测试发送多轮消息后，聊天记录与输入框之间无明显空隙，滚动正常。
+- 预防措施：后续新增聊天布局时，优先检查列表组件自带高度限制和容器 flex 设置是否冲突。
+
+## [2025-11-14] 聊天区域层次与输入框可用性优化
+- 问题描述：原聊天区上下边缘视觉略显生硬，底部输入框宽度偏短且与聊天记录区域间距不均，影响阅读与输入体验。
+- 定位分析：BubbleList 滚动容器高度占满后，顶部/底部缺乏渐变过渡；底部输入框容器未限制最大宽度与相对宽度；侧边栏历史记录与个人信息块之间缺少清晰的分隔层。
+- 修复方案：在聊天列表容器上增加上下浅灰渐隐遮罩，并通过 padding 控制与底部输入区域的紧邻关系；调整底部输入组件在桌面端宽度为 60% 且居中展示；在侧边栏用户信息块上增加顶部渐隐分隔带。
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue；ai-chat-web/src/layout/footer/index.vue；ai-chat-web/src/layout/side/index.vue
+- 验证结果：桌面端多轮会话与历史记录切换场景下，聊天记录滚动、输入框显示与侧边栏布局稳定，体验明显改善。
+- 预防措施：后续调整布局时，优先检查滚动容器高度、输入区域宽度以及侧边栏底部模块的分隔样式，避免出现类似体验问题。
+
+## [2025-11-15] 聊天渐隐与输入框宽度体验问题跟进
+- 问题描述：首次调整后聊天区域渐隐不够明显、底部与输入框间距不清晰，且输入框在视觉上偏窄。
+- 修复方案：提高 BubbleList 渐隐遮罩高度并加深透明灰色；适当增大聊天区底部 padding；将桌面端输入框宽度提升到 72%，并放宽整体容器最大宽度。
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue；ai-chat-web/src/layout/footer/index.vue
+- 验证结果：在典型桌面分辨率下，渐隐区域更加清晰，输入框宽度明显大于一半，底部间距也更易感知。
+## [2025-11-15] 聊天区域背景与输入框宽度观感问题
+- 问题描述：聊天区域未完全铺满中间背景，顶部/底部阴影条视觉突兀，且输入框宽度未达到“半屏”效果。
+- 修复方案：将 AiChat 内容宽度改为 100%；移除 BubbleList 上下渐隐伪元素，保留简单间距；将桌面端输入框宽度设置为 50% 并增加最小/最大宽度约束。
+- 涉及文件：ai-chat-web/src/styles/variable.scss；ai-chat-web/src/views/AiChat/index.vue；ai-chat-web/src/layout/footer/index.vue
+- 验证结果：页面中部聊天背景连续、无单独阴影条；输入框宽度在主流屏幕下接近半屏，整体视觉更加协调。
+## [2025-11-16] 聊天区域无法滚动与历史滚动条体验问题
+- 问题描述：将 BubbleList max-height 设置为 100% 后，聊天区域在某些情况下出现无法滚动的问题；同时，左侧历史列表滚动条样式过于抢眼，影响整体观感。
+- 修复方案：改用 80vh 作为 BubbleList 高度上限并仅保留顶部渐隐；扩大聊天区域左右内边距优化视觉；在历史记录组件中通过样式隐藏 el-scrollbar 滚动条元素，同时保留滚动功能。
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue；ai-chat-web/src/layout/side/index.vue；ai-chat-web/src/layout/side/components/history-record.vue
+- 验证结果：聊天记录在视窗内可平滑滚动，顶部渐隐效果保留；左侧历史栏滚动行为正常但不再显示滚动条，界面更简洁。
+## [2025-11-15] AIChat���˵����Լ���Ի������Ư��
+- ��������: ��ߴ��������Ҫ��ʱ��side user-info ��Ϣ��Ƭ��������ײ����ǲ�ɼ�����ʷ�б�Ҳ����ʾ�����ɵ�������Ҫ�������߾ࡢ���������޷����򻬶������������߽�����Ҳ�ǳ��ߣ��û�����ȷ�ǶԻ��������ݲ��Ѳ���
+- ����: sidebar ʹ�� 99vh + ����� inner scrollbar�������� flex ԭ���޷�ƽ����ʣ�������Σ�BubbleList ������ max-height 80vh �������ڻỰ����ʾ�� Chat footer ����̫�����߾�
+- �������: �� desktop-sidebar/side-shell ���ó��� 100vh + flex ϵͳ�������� history ����粻����������ļܿռ䣬BubbleList ��Ϊ overflow:auto ����ʱ����������Խ��߾࣬footer ���� padding ������ʹ��������������ȫ��չ��
+- �����ļ�: ai-chat-web/src/layout/index.vue��ai-chat-web/src/layout/side/index.vue��ai-chat-web/src/layout/side/components/history-record.vue��ai-chat-web/src/views/AiChat/index.vue��ai-chat-web/src/layout/footer/index.vue
+- ��֤���: Edge 1920px + Chrome 1440px PC ��������, �ڼ����˿��ʷ����ײ����лỰﴴ��ʱ user-info ��Ȼ��ʾ, BubbleList ��������λ���Ը��ӻỰ������
+- �豸��ʩ: ͬ�����������ֵ������� 100vh ʹ�ù������� flex ��ʡ��������ԣ�֡�� padding ������������ǰ�������Ժ��������лỰʱ���ٴδ�������
+
+## [2025-11-15] 聊天内容无法滚动
+- 问题描述：在固定布局下聊天消息区高度被完全撑满，BubbleList 所在容器没有真正的滚动上下文，导致用户无法通过滚轮查看旧消息
+- 定位分析：chat-scroll-area 设置为 overflow:hidden 并依赖 :deep(.el-bubble-list) 控制内部高度，但 BubbleList 内部还有包裹元素，样式未作用于实际可滚动节点
+- 修复方案：在聊天区域引入 Element Plus el-scrollbar 包裹 BubbleList，使用 view-class 统一控制 padding、对齐与隐藏滚动条，同时保留顶部渐变提示
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：在 Edge / Chrome 1440px、1920px 桌面分辨率下滚轮与触控板均可顺畅滚动，底部输入框保持固定
+- 预防措施：后续若再更换 UI 组件，修改前需先在 DevTools 中确认可滚动节点层级，必要时直接使用 el-scrollbar 这类约定良好的容器

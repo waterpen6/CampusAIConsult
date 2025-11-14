@@ -61,13 +61,15 @@ const isMobile = breakpoints.smaller('tablet')
   display: flex;
   justify-content: center;
   width: 100%;
-  margin: 0 auto;
+  margin: 24px auto 0;
   position: relative;
-  padding: 0 24px 16px;
+  padding: 0 32px 16px;
   background-color: #f4f5f7;
 
   :deep(.el-sender) {
     width: 100%;
+    min-width: 0;
+    max-width: none;
     background-color: #ffffff !important;
     border: 1px solid #d9d9d9;
     border-radius: 16px;
@@ -146,6 +148,8 @@ const isMobile = breakpoints.smaller('tablet')
 
 @media (max-width: 768px) {
   .footer-container {
+    max-width: 100%;
+    margin: 0 auto;
     padding: 0 12px 12px;
     background-color: #f4f5f7;
 

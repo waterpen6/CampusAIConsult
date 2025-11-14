@@ -48,63 +48,65 @@ const handleCopy = async (content) => {
       <CreateDialog v-if="!route.params.chatId" />
       <template v-else>
         <div v-if="messageList.length !== 0" class="chat-scroll-area">
-          <BubbleList ref="bubbleListRef" :list="messageList">
-            <template #avatar="{ item }">
-              <div class="avatar-wrapper">
-                <el-image
-                  round
-                  style="width: 50px; height: 50px; border-radius: 50px"
-                :src="item.avatar"
-                fit="contain"
-              />
-            </div>
-          </template>
-          <template #content="{ item }">
-            <div class="content-wrapper">
-              <div v-if="item.content" class="content-text" v-html="marked(item.content)"></div>
-              <div v-if="item.attachments && item.attachments.length" class="content-attachments">
-                <div
-                  v-for="file in item.attachments"
-                  :key="file.url || file.name"
-                  class="attachment-item"
-                >
-                  <img
-                    v-if="file.type && file.type.startsWith('image/')"
-                    :src="file.url"
-                    :alt="file.name"
-                  />
-                  <div v-else class="attachment-placeholder">
-                    <span class="attachment-name">{{ file.name }}</span>
+          <el-scrollbar class="chat-scrollbar" view-class="chat-scrollbar__view">
+            <BubbleList ref="bubbleListRef" :list="messageList">
+              <template #avatar="{ item }">
+                <div class="avatar-wrapper">
+                  <el-image
+                    round
+                    style="width: 50px; height: 50px; border-radius: 50px"
+                  :src="item.avatar"
+                  fit="contain"
+                />
+              </div>
+            </template>
+            <template #content="{ item }">
+              <div class="content-wrapper">
+                <div v-if="item.content" class="content-text" v-html="marked(item.content)"></div>
+                <div v-if="item.attachments && item.attachments.length" class="content-attachments">
+                  <div
+                    v-for="file in item.attachments"
+                    :key="file.url || file.name"
+                    class="attachment-item"
+                  >
+                    <img
+                      v-if="file.type && file.type.startsWith('image/')"
+                      :src="file.url"
+                      :alt="file.name"
+                    />
+                    <div v-else class="attachment-placeholder">
+                      <span class="attachment-name">{{ file.name }}</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </template>
-          <template #header="{ item }">
-            <div class="header-wrapper">
-              <div class="header-name">
-                {{ item.role === 'assistant' ? t('setting.aiChatName') : displayUserName }}
+            </template>
+            <template #header="{ item }">
+              <div class="header-wrapper">
+                <div class="header-name">
+                  {{ item.role === 'assistant' ? t('setting.aiChatName') : displayUserName }}
+                </div>
               </div>
-            </div>
-          </template>
+            </template>
 
-          <template #footer="{ item }">
-            <div class="footer-wrapper">
-              <div class="footer-container">
-                <el-button
-                  @click="handleCopy(item.content)"
-                  color="#626aef"
-                  :icon="DocumentCopy"
-                  size="small"
-                  circle
-                />
+            <template #footer="{ item }">
+              <div class="footer-wrapper">
+                <div class="footer-container">
+                  <el-button
+                    @click="handleCopy(item.content)"
+                    color="#626aef"
+                    :icon="DocumentCopy"
+                    size="small"
+                    circle
+                  />
+                </div>
+                <div class="footer-time">
+                  {{ formatTime() }}
+                </div>
               </div>
-              <div class="footer-time">
-                {{ formatTime() }}
-              </div>
-            </div>
-          </template>
-          </BubbleList>
+            </template>
+            </BubbleList>
+          </el-scrollbar>
         </div>
         <div v-else class="welcome-message">
           {{ t('setting.welcomeMessage') }}
@@ -118,7 +120,7 @@ const handleCopy = async (content) => {
 .component-container {
   min-height: 100%;
   height: 100%;
-  padding: 16px 12px 16px;
+  padding: 24px 96px 16px;
   width: $ai-content-width;
   margin: 0 auto;
   display: flex;
@@ -131,18 +133,66 @@ const handleCopy = async (content) => {
     display: flex;
     flex-direction: column;
     min-height: 0;
+    --el-bubble-list-max-height: none;
+    padding-bottom: 16px;
   }
 
   .chat-scroll-area {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
-    padding-right: 4px;
+    display: flex;
+    width: 100%;
+  }
+
+  .chat-scrollbar {
+    flex: 1;
+    height: 100%;
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 56px;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(to bottom, #f4f5f7, rgba(244, 245, 247, 0));
+    }
+  }
+
+  .chat-scrollbar :deep(.el-scrollbar__wrap) {
+    height: 100%;
+    max-height: 100%;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+
+  .chat-scrollbar :deep(.el-scrollbar__wrap::-webkit-scrollbar) {
+    width: 0;
+    height: 0;
+  }
+
+  .chat-scrollbar :deep(.el-scrollbar__bar) {
+    display: none;
+  }
+
+  .chat-scrollbar__view {
+    min-height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+    padding: 24px 40px 16px;
+    box-sizing: border-box;
+    gap: 16px;
+  }
+
+  .chat-scrollbar__view :deep(.el-bubble-list) {
     width: 100%;
-    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 
   .welcome-message {
@@ -226,6 +276,10 @@ const handleCopy = async (content) => {
   .avatar-wrapper :deep(img) {
     width: 40px !important;
     height: 40px !important;
+  }
+
+  .chat-scrollbar__view {
+    padding: 16px 12px 12px;
   }
 
   .mobile-session-info {

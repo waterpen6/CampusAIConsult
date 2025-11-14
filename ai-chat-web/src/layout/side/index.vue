@@ -4,15 +4,16 @@ import CreateDialog from '@/layout/side/components/create-dialog.vue'
 import historyRecord from './components/history-record.vue'
 import userInfo from './components/user-info.vue'
 </script>
+
 <template>
   <!-- 使用 flex 布局 -->
-  <div style="height: 99vh; display: flex; flex-direction: column">
+  <div class="side-shell">
     <top-title></top-title>
     <div class="create-dialog">
       <create-dialog />
     </div>
-    <!-- 让 history-record 区域可以自动填充剩余空间 -->
-    <div class="history-record" style="flex: 1; overflow-y: auto">
+    <!-- 让 history-record 占据剩余空间 -->
+    <div class="history-record">
       <history-record />
     </div>
     <div class="user-info">
@@ -22,13 +23,42 @@ import userInfo from './components/user-info.vue'
 </template>
 
 <style lang="scss" scoped>
+.side-shell {
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
 .create-dialog {
   margin-top: 10px;
 }
+
 .history-record {
-  margin-top: 10px;
+  margin-top: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
+
 .user-info {
-  /* 可以添加一些底部的样式 */
+  position: relative;
+  margin-top: auto;
+  padding-top: 16px;
+  flex-shrink: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    top: 0;
+    height: 14px;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0));
+    pointer-events: none;
+  }
 }
 </style>

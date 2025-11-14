@@ -101,10 +101,14 @@ watch(
 
   .el-container {
     .desktop-sidebar {
-      max-height: 100vh;
       width: $sidebar-width;
       background-color: #ffffff;
       border-right: 1px solid #ebebeb;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
     }
 
     > .el-container {
@@ -128,7 +132,7 @@ watch(
 }
 
 :deep(.el-footer) {
-  padding: 24px 0 32px;
+  padding: 8px 0 24px;
   height: auto;
   min-height: auto;
   background-color: #f4f5f7;

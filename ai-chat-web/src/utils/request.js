@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { useUserStore } from '@/stores/modules/user-store.js'
-import { useRouter } from 'vue-router'
+import router from '@/router'
 import { ElMessage } from 'element-plus'
 
 const service = axios.create({
@@ -9,16 +9,10 @@ const service = axios.create({
   withCredentials: true,
 })
 
-// 请求拦截器
 service.interceptors.request.use(
   (config) => {
-    // 显示加载提示
-    /*    loadingInstance = showLoadingToast({
-          message: '加载中...',
-          forbidClick: true,
-          duration: 0,
-        })*/
-    const token = useUserStore().token
+    const userStore = useUserStore()
+    const token = userStore.token
     if (token) {
       config.headers.Authorization = token + ''
     }
@@ -29,51 +23,50 @@ service.interceptors.request.use(
   },
 )
 
-// 响应拦截器
 service.interceptors.response.use(
   (response) => {
-    // 关闭加载提示
-    /*  if (loadingInstance && typeof loadingInstance.close === 'function') {
-        loadingInstance.close()
-      }*/
     return response.data
   },
   async (error) => {
-    // 处理网络错误
     let msg
-    const status = error.response?.status
-    const router = useRouter()
     const userStore = useUserStore()
+    const status = error && error.response ? error.response.status : null
     const messageText = typeof error.message === 'string' ? error.message.toLowerCase() : ''
-    const requestPath = error.config?.url || ''
-    const isHistoryProxyError = messageText.includes('http proxy error') && requestPath.includes('/ai/chat/history')
+    const requestPath = error && error.config && error.config.url ? error.config.url : ''
+    const isHistoryProxyError =
+      messageText.indexOf('http proxy error') !== -1 &&
+      requestPath.indexOf('/ai/chat/history') !== -1
+    const hasStatus = typeof status === 'number'
+    const hasToken = !!userStore.token
 
-    if (status === 401 || isHistoryProxyError) {
+    if (status === 401 || isHistoryProxyError || (!hasStatus && hasToken)) {
       userStore.clearToken()
       router.push('/login')
     }
 
     switch (status) {
       case 401:
-        msg = 'token过期'
+        msg = 'token����'
         break
       case 403:
-        msg = '无权访问'
+        msg = '��Ȩ����'
         break
       case 404:
-        msg = '请求地址错误'
+        msg = '�����ַ����'
         break
       case 500:
-        msg = '服务器出现问题'
+        msg = '��������������'
         break
       default:
-        msg = '网络异常'
+        msg = '�����쳣'
     }
-    if (!isHistoryProxyError) {
-      ElMessage.error(msg)
+    if (isHistoryProxyError || (!hasStatus && hasToken)) {
+      return Promise.reject(error || 'error')
     }
+    ElMessage.error(msg)
     return Promise.reject(error || 'error')
   },
 )
 
 export default service
+

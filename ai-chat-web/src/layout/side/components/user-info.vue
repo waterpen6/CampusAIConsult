@@ -129,8 +129,10 @@ const handleLogout = async () => {
   bottom: 0;
   z-index: 10;
   width: 100%;
-  padding: 0 0 12px;
+  padding: 16px 0 12px;
   box-sizing: border-box;
+  border-top: 1px solid #e7e7e7;
+  background-color: inherit;
 }
 
 .dropdown-wrapper {
@@ -145,53 +147,17 @@ const handleLogout = async () => {
 
 .user-container {
   position: relative;
-  padding: 1rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.05),
-    0 2px 4px -1px rgba(0, 0, 0, 0.02),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  padding: 12px 16px;
+  border-radius: 12px;
+  background-color: transparent;
+  border: none;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  gap: 0.75rem;
   cursor: pointer;
   overflow: hidden;
   width: 100%;
 
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  &:hover {
-    transform: translateY(-3px);
-    background: rgba(255, 255, 255, 0.95);
-    box-shadow:
-      0 10px 15px -3px rgba(0, 0, 0, 0.08),
-      0 4px 6px -2px rgba(0, 0, 0, 0.05),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.9);
-
-    &::after {
-      opacity: 1;
-    }
-
-    .user-avatar {
-      transform: scale(1.1);
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
-    }
-
-    .dropdown-icon {
-      opacity: 1;
-      transform: translateY(-50%) rotate(90deg);
-    }
-  }
 
   .avatar-wrapper {
     position: relative;
@@ -206,9 +172,9 @@ const handleLogout = async () => {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(59, 130, 246, 0.2));
-    border: 2px solid rgba(255, 255, 255, 0.8);
-    transition: transform 0.3s ease;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    transition: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -221,7 +187,7 @@ const handleLogout = async () => {
 
     :deep(.el-icon) {
       font-size: 22px;
-      color: #3b82f6;
+      color: #475467;
     }
   }
 
@@ -232,8 +198,8 @@ const handleLogout = async () => {
     transform: translateY(-50%);
     opacity: 0.4;
     font-size: 16px;
-    transition: all 0.3s ease;
-    color: #3b82f6;
+    transition: none;
+    color: #6b7280;
   }
 }
 
@@ -246,7 +212,6 @@ const handleLogout = async () => {
   background: #22c55e;
   border-radius: 50%;
   border: 2px solid white;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 
 .user-info {
@@ -287,39 +252,23 @@ const handleLogout = async () => {
   text-overflow: ellipsis;
 }
 
-.dropdown-icon {
-  margin-left: auto;
-  opacity: 0.7;
-  transition: all 0.3s ease;
-  color: #64748b;
-  font-size: 14px;
-}
-
 :deep(.user-dropdown) {
   .el-dropdown-menu {
     padding: 8px;
-    border-radius: 12px;
-    box-shadow:
-      0 10px 15px -3px rgba(0, 0, 0, 0.1),
-      0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    background: rgba(255, 255, 255, 0.98);
-    backdrop-filter: blur(12px);
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    box-shadow: none;
+    backdrop-filter: none;
   }
 
   .dropdown-item {
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: 6px;
     margin-bottom: 4px;
-    transition: all 0.2s ease;
     display: flex;
     align-items: center;
     position: relative;
-
-    &:hover {
-      background: rgba(59, 130, 246, 0.1);
-      color: #3b82f6;
-    }
 
     .item-icon {
       margin-right: 10px;
@@ -347,10 +296,6 @@ const handleLogout = async () => {
 
     &.logout {
       color: #f43f5e;
-
-      &:hover {
-        background: rgba(244, 63, 94, 0.1);
-      }
     }
   }
 }

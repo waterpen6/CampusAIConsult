@@ -44,17 +44,16 @@ const handleCopy = async (content) => {
         <span class="value">{{ t('history.total', { count: messageList.length }) }}</span>
       </div>
     </div>
-    <template v-if="!route.params.chatId">
-      <CreateDialog />
-    </template>
-    <template v-else>
-      <template v-if="messageList.length !== 0">
-        <BubbleList ref="bubbleListRef" :list="messageList" max-height="75vh">
-          <template #avatar="{ item }">
-            <div class="avatar-wrapper">
-              <el-image
-                round
-                style="width: 50px; height: 50px; border-radius: 50px"
+    <div class="chat-panel">
+      <CreateDialog v-if="!route.params.chatId" />
+      <template v-else>
+        <div v-if="messageList.length !== 0" class="chat-scroll-area">
+          <BubbleList ref="bubbleListRef" :list="messageList">
+            <template #avatar="{ item }">
+              <div class="avatar-wrapper">
+                <el-image
+                  round
+                  style="width: 50px; height: 50px; border-radius: 50px"
                 :src="item.avatar"
                 fit="contain"
               />
@@ -105,22 +104,46 @@ const handleCopy = async (content) => {
               </div>
             </div>
           </template>
-        </BubbleList>
+          </BubbleList>
+        </div>
+        <div v-else class="welcome-message">
+          {{ t('setting.welcomeMessage') }}
+        </div>
       </template>
-
-      <div v-else class="welcome-message">
-        {{ t('setting.welcomeMessage') }}
-      </div>
-    </template>
+    </div>
   </div>
 </template>
 
 <style scoped lang="scss">
 .component-container {
   min-height: 100%;
-  padding: 16px 12px 32px;
+  height: 100%;
+  padding: 16px 12px 16px;
   width: $ai-content-width;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  gap: 12px;
+
+  .chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .chat-scroll-area {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
 
   .welcome-message {
     text-align: center;
@@ -176,6 +199,8 @@ const handleCopy = async (content) => {
   .component-container {
     width: 100%;
     padding: 0 16px 24px;
+    height: auto;
+    min-height: auto;
 
     &.is-mobile {
       max-height: none;

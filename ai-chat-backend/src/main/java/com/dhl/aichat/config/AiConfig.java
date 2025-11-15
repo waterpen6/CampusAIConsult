@@ -51,7 +51,7 @@ public class AiConfig {
     public ChatClient qwenChatClient(AlibabaOpenAiChatModel model, ChatMemory chatMemory) {
         return ChatClient
                 .builder(model)
-//                .defaultSystem("你是名字叫伦哥，是耀夜工作室的扛把子，专门为学弟解决疑惑")
+               .defaultSystem("你是校园ai助手，是专门为校园师生解决疑惑")
                 .defaultAdvisors(
                         new SimpleLoggerAdvisor(),
                         new MessageChatMemoryAdvisor(chatMemory)

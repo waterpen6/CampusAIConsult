@@ -1,9 +1,9 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { BubbleList } from 'vue-element-plus-x'
 import { useAiStore, useUserStore } from '@/stores'
 import CreateDialog from './components/create-dialog.vue'
-import { DocumentCopy } from '@element-plus/icons-vue'
+import { DocumentCopy, ArrowDown } from '@element-plus/icons-vue'
 import { formatTime } from '@/utils/formatTime.js'
 import { marked } from 'marked'
 import { useRoute } from 'vue-router'
@@ -15,10 +15,13 @@ const { t } = useI18n()
 const aiStore = useAiStore()
 const userStore = useUserStore()
 const route = useRoute()
-const { messageList, bubbleListRef } = storeToRefs(aiStore)
+const { messageList, bubbleListRef, isStreaming } = storeToRefs(aiStore)
 const { userInfo } = storeToRefs(userStore)
 const breakpoints = useBreakpoints({ tablet: 768 })
 const isMobile = breakpoints.smaller('tablet')
+const chatScrollbarRef = ref(null)
+const showScrollToBottom = ref(false)
+const shouldStickBottom = ref(true)
 
 const displayUserName = computed(() => userInfo.value?.username || t('setting.userChatName'))
 
@@ -30,6 +33,40 @@ const handleCopy = async (content) => {
     ElMessage.error(t('chat.copyFailed'))
   }
 }
+
+const syncToBottom = async () => {
+  await nextTick()
+  const scrollbar = chatScrollbarRef.value
+  if (scrollbar && scrollbar.wrapRef) {
+    scrollbar.setScrollTop(scrollbar.wrapRef.scrollHeight)
+    showScrollToBottom.value = false
+    shouldStickBottom.value = true
+  }
+}
+
+const handleScroll = () => {
+  const scrollbar = chatScrollbarRef.value
+  if (!scrollbar || !scrollbar.wrapRef) return
+  const { scrollTop, clientHeight, scrollHeight } = scrollbar.wrapRef
+  const distance = scrollHeight - (scrollTop + clientHeight)
+  showScrollToBottom.value = distance > 80
+  shouldStickBottom.value = !showScrollToBottom.value
+}
+
+watch(
+  () => messageList.value.length,
+  () => {
+    if (shouldStickBottom.value || isStreaming.value) {
+      syncToBottom()
+    }
+  },
+)
+
+watch(isStreaming, (val) => {
+  if (!val && shouldStickBottom.value) {
+    syncToBottom()
+  }
+})
 </script>
 
 <template>
@@ -48,7 +85,12 @@ const handleCopy = async (content) => {
       <CreateDialog v-if="!route.params.chatId" />
       <template v-else>
         <div v-if="messageList.length !== 0" class="chat-scroll-area">
-          <el-scrollbar class="chat-scrollbar" view-class="chat-scrollbar__view">
+          <el-scrollbar
+            :class="['chat-scrollbar', { 'is-bottom': !showScrollToBottom }]"
+            view-class="chat-scrollbar__view"
+            ref="chatScrollbarRef"
+            @scroll="handleScroll"
+          >
             <BubbleList ref="bubbleListRef" :list="messageList">
               <template #avatar="{ item }">
                 <div class="avatar-wrapper">
@@ -104,9 +146,18 @@ const handleCopy = async (content) => {
                   {{ formatTime() }}
                 </div>
               </div>
-            </template>
-            </BubbleList>
+          </template>
+          </BubbleList>
           </el-scrollbar>
+          <div
+            class="scroll-bottom-entry"
+            v-show="showScrollToBottom || isStreaming"
+            :class="{ 'is-streaming': isStreaming }"
+            @click="syncToBottom"
+          >
+            <span class="glow-ring"></span>
+            <el-icon><ArrowDown /></el-icon>
+          </div>
         </div>
         <div v-else class="welcome-message">
           {{ t('setting.welcomeMessage') }}
@@ -120,8 +171,8 @@ const handleCopy = async (content) => {
 .component-container {
   min-height: 100%;
   height: 100%;
-  padding: 24px 96px 16px;
-  width: $ai-content-width;
+  padding: 24px clamp(28px, 5vw, 96px) 16px;
+  width: min($ai-content-width, 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -135,6 +186,7 @@ const handleCopy = async (content) => {
     min-height: 0;
     --el-bubble-list-max-height: none;
     padding-bottom: 16px;
+    position: relative;
   }
 
   .chat-scroll-area {
@@ -160,6 +212,24 @@ const handleCopy = async (content) => {
       z-index: 2;
       background: linear-gradient(to bottom, #f4f5f7, rgba(244, 245, 247, 0));
     }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 56px;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(to top, #f4f5f7, rgba(244, 245, 247, 0));
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    &.is-bottom::after {
+      opacity: 0;
+    }
   }
 
   .chat-scrollbar :deep(.el-scrollbar__wrap) {
@@ -183,9 +253,11 @@ const handleCopy = async (content) => {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 24px 40px 16px;
+    padding: 24px clamp(24px, 4.5vw, 80px) 16px;
     box-sizing: border-box;
     gap: 16px;
+    margin: 0 auto;
+    width: 100%;
   }
 
   .chat-scrollbar__view :deep(.el-bubble-list) {
@@ -193,6 +265,53 @@ const handleCopy = async (content) => {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    margin: 0 auto;
+  }
+
+  .scroll-bottom-entry {
+    position: absolute;
+    left: 50%;
+    bottom: 110px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 15, 24, 0.55);
+    backdrop-filter: blur(14px);
+    color: #fefefe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.35),
+      inset 0 0 18px rgba(255, 255, 255, 0.05);
+    z-index: 5;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transform: translate(-50%, 0);
+
+    &:hover {
+      transform: translate(-50%, -4px);
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .el-icon {
+      font-size: 22px;
+    }
+
+    .glow-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(98, 106, 239, 0.3);
+      opacity: 0;
+    }
+
+    &.is-streaming .glow-ring {
+      opacity: 1;
+      border-color: rgba(98, 106, 239, 0.7);
+      animation: spin-glow 1.4s linear infinite;
+    }
   }
 
   .welcome-message {
@@ -214,12 +333,15 @@ const handleCopy = async (content) => {
     border-radius: 16px;
     border: 1px solid #ececec;
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    width: fit-content;
+    max-width: min(780px, 85%);
 
     .content-text {
       font-size: 14px;
       color: #2c3e50;
       line-height: 1.7;
       position: relative;
+      word-break: break-word;
     }
   }
   .footer-wrapper {
@@ -282,6 +404,11 @@ const handleCopy = async (content) => {
     padding: 16px 12px 12px;
   }
 
+  .content-wrapper {
+    width: 100%;
+    max-width: 100%;
+  }
+
   .mobile-session-info {
     display: flex;
     flex-direction: column;
@@ -309,6 +436,22 @@ const handleCopy = async (content) => {
         color: #1a1a1a;
       }
     }
+  }
+
+  .scroll-bottom-entry {
+    left: 50%;
+    bottom: 76px;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@keyframes spin-glow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
   }
 }
 </style>

@@ -1652,3 +1652,37 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - 涉及文件：ai-chat-web/src/views/AiChat/index.vue
 - 验证结果：在 Edge / Chrome 1440px、1920px 桌面分辨率下滚轮与触控板均可顺畅滚动，底部输入框保持固定
 - 预防措施：后续若再更换 UI 组件，修改前需先在 DevTools 中确认可滚动节点层级，必要时直接使用 el-scrollbar 这类约定良好的容器
+## [2025-11-15] 聊天内容贴边与留白不一致
+- 问题描述：桌面大屏下聊天区依旧使用固定像素 padding，导致不同分辨率留下的留白不一致；消息过长时气泡宽度会贴近容器边缘
+- 定位分析：AiChat 视图的 component-container、chat-scrollbar__view 以及 footer-container 均写死 32/40/96px，BubbleList 内部的 content-wrapper 缺少最大宽度与自动换行
+- 修复方案：将上述横向 padding 替换为 clamp(vw) 百分比算法，并为 content-wrapper 设置 fit-content + 最大宽度及 word-break，同时在移动端保持 100% 宽度
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue、ai-chat-web/src/layout/footer/index.vue
+- 验证结果：本地 Edge/Chrome 桌面视图长文本不再贴边，输入区域与消息区左右对齐且随窗口缩放平滑变化
+- 预防措施：UI 再次迭代时需优先选择相对单位（vw/%）控制留白，并在设计评审阶段验证消息内容的最大宽度
+## [2025-11-15] 聊天输入框宽度过短
+- 问题描述：桌面宽屏下聊天输入框没有跟随内容区域放大，造成上下区域不对齐
+- 定位分析：全局 -content-width 仍限制在 960px/68vw，输入区域继承该值导致视觉不居中
+- 修复方案：将 -content-width 扩展到 min(1280px, 88vw)，使聊天内容与输入区域共同使用更宽的容器
+- 涉及文件：ai-chat-web/src/styles/variable.scss
+- 验证结果：1920px 分辨率下输入框与聊天内容等宽
+- 预防措施：后续 UI 调整优先使用变量控制宽度，保持单一来源
+
+## [2025-11-15] 新消息无法自动定位尾部
+- 问题描述：聊天记录包裹在新的 Scrollbar 中后，bubbleListRef.scrollToBottom 不再生效，新消息不会自动滚动到底部
+- 定位分析：BubbleList 的滚动与 Element Plus Scrollbar 解耦，且缺少“回到底部”提示
+- 修复方案：在 AiChat 视图中直接控制 el-scrollbar，通过 messageList watcher 调用 setScrollTop，并新增带旋转光效的回到底部箭头按钮
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：发送/接收消息均会自动定位至尾部，若用户中途滚动，可点击按钮快速返回
+- 预防措施：后续改动滚动容器时需同步更新 scroll 控制逻辑
+## [2025-11-15] 回到底部按钮位置与滚动逻辑异常
+- 问题描述：提示箭头固定在右下角，视觉突兀，并且用户滚动历史时仍会被强制拉到底部
+- 修复方案：将箭头改为居中漂浮，同时引入 shouldStickBottom 控制逻辑，仅在用户靠近底部或流式输出中才自动滚动
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：箭头居中、旋转效果展示正常，手动滚动查看历史时不会被打断
+- 预防措施：以后调整滚动容器时同步校验自动滚动策略
+## [2025-11-15] 底部模糊遮挡最新消息
+- 问题描述：滑动到底部时底部毛玻璃仍会覆盖最新消息
+- 修复方案：根据 showScrollToBottom 状态为滚动容器添加 is-bottom 类，隐藏底部渐变
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：滚动到尾部后模糊立即消失，向上滚动再次出现
+- 预防措施：其他视觉遮罩应与滚动状态绑定，避免遮挡内容

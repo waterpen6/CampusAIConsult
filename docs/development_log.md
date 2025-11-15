@@ -2065,8 +2065,10 @@
 - 文件变更：ai-chat-backend/pom.xml
 - 测试状态：等待使用 JDK21 的 Maven 环境完成 compile 验证。
 ## [2025-11-05] HTTP拦截器异常声明调整
-- 实现内容：将 DashscopeExtraBodyInterceptor 的 eadObjectNode/mergeBody 异常声明改为 IOException，清理多余 import。
-- 技术要点：Jackson eadTree(byte[]) 抛 IOException；上层 intercept 统一 	hrows IOException 覆盖子类异常。
+- 实现内容：将 DashscopeExtraBodyInterceptor 的 
+eadObjectNode/mergeBody 异常声明改为 IOException，清理多余 import。
+- 技术要点：Jackson 
+eadTree(byte[]) 抛 IOException；上层 intercept 统一 	hrows IOException 覆盖子类异常。
 - 文件变更：ai-chat-backend/src/main/java/com/dhl/aichat/http/DashscopeExtraBodyInterceptor.java
 - 测试状态：等待 JDK21 环境下执行 mvn -DskipTests compile。
 ## [2025-11-05] 配置修复
@@ -2260,3 +2262,63 @@
 ### ����״̬
 - �ֶ� F12 ���� PC 1440px/1920px ���ֱ��������Ա����顢�ϴ���Ϣ����ҳ��ʱ��������ʾ������ʽ��Ч��
 
+## [2025-11-15] 聊天边距与气泡宽度优化
+### 实现内容
+- AiChat 视图外层和聊天滚动视图的横向 padding 改为 clamp(vw) 百分比控制，满足屏幕越宽留白越大的要求
+- 聊天气泡新增最大宽度、word-break 以及移动端 100% 宽度保障，避免长段落贴边
+- 聊天输入区域 footer-container 同步采用百分比 padding，保持输入条与内容区对齐
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+### 测试状态
+- 手动检查 1440px 与 1920px 桌面宽度，消息滚动与输入区域对齐正常，长文本不再碰到容器边缘
+
+## [2025-11-15] 聊天容器宽度扩展
+### 实现内容
+- 将 -content-width 调整为 min(1280px, 88vw)，同时保持聊天滚动区与输入区域共享该宽度，增强大屏可读性
+- 检查聊天区域与输入框，确保二者宽度一致并随屏幕等比扩展
+### 文件变更
+- ai-chat-web/src/styles/variable.scss
+### 测试状态
+- 手动在1920px宽度下确认聊天输入框与内容区域等宽，滚动与内容显示正常
+
+## [2025-11-15] 聊天自动滚动与尾部箭头
+### 实现内容
+- AiChat 页面监听 messageList 变化与滚动事件，新消息生成后自动滚动到底部
+- 在聊天区域底部新增带旋转光效的回到底部按钮，可提示流式输出状态并允许用户点击回到尾部
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+### 测试状态
+- 手动发送消息与流式回答，确认在 PC 端自动滚动并可通过按钮立即回到底部
+## [2025-11-15] 聊天尾部指示器与宽度加长
+### 实现内容
+- 调整回到底部箭头在聊天区中间显示，并为流式状态添加旋转光效
+- 通过 shouldStickBottom 控制滚动行为，避免用户滚动至旧消息时被强制跳到底部
+- 将 -content-width 扩展到 min(1600px, 94vw)，同步影响聊天内容与输入框
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/styles/variable.scss
+- docs/api_documentation.md
+### 测试状态
+- 手动在 1920px 屏宽下验证：新消息自动滚动、箭头居中可点击回到底部，输入框宽度同步增大
+## [2025-11-15] 聊天区域阴影统一
+### 实现内容
+- 在聊天滚动容器底部新增与顶部一致的渐变阴影，保证列表上下视觉效果一致
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+### 测试状态
+- 手动检查聊天记录顶部/底部的遮罩过渡，确认视觉一致
+## [2025-11-15] 回到底部箭头毛玻璃效果
+### 实现内容
+- 为聊天区域的向下箭头添加毛玻璃背景、半透明描边与内发光，强化提示按钮的层次感
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+### 测试状态
+- 手动验证按钮 hover/流式状态，透明模糊效果正常
+## [2025-11-15] 底部阴影自动隐藏优化
+### 实现内容
+- 当聊天滚动到最新消息（showScrollToBottom=false）时为 Scrollbar 添加 is-bottom 类，自动渐隐底部模糊遮罩
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+### 测试状态
+- 手动滚动到尾部与离开尾部，底部渐变可正常显隐

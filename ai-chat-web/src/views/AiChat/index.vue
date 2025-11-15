@@ -281,21 +281,22 @@ watch(isStreaming, (val) => {
   .scroll-bottom-entry {
     position: absolute;
     left: 50%;
-    bottom: 110px;
-    width: 60px;
-    height: 60px;
+    bottom: 64px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(15, 15, 24, 0.55);
-    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 20, 35, 0.18);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     color: #fefefe;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     box-shadow:
-      0 8px 24px rgba(0, 0, 0, 0.35),
-      inset 0 0 18px rgba(255, 255, 255, 0.05);
+      0 8px 24px rgba(0, 0, 0, 0.25),
+      inset 0 0 20px rgba(255, 255, 255, 0.08);
     z-index: 5;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     transform: translate(-50%, 0);
@@ -306,7 +307,7 @@ watch(isStreaming, (val) => {
     }
 
     .el-icon {
-      font-size: 22px;
+      font-size: 18px;
     }
 
     .glow-ring {
@@ -459,9 +460,9 @@ watch(isStreaming, (val) => {
 
   .scroll-bottom-entry {
     left: 50%;
-    bottom: 76px;
-    width: 48px;
-    height: 48px;
+    bottom: 40px;
+    width: 40px;
+    height: 40px;
   }
 }
 

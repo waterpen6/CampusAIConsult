@@ -155,7 +155,7 @@ const handleSubmit = async () => {
         <section class="profile-section contact-section">
           <h3>{{ t('user.contactSection') }}</h3>
           <div class="contact-form-wrapper">
-            <el-form label-position="top" class="profile-form">
+            <el-form label-position="left" label-width="80px" class="profile-form">
               <el-form-item :label="t('auth.email')">
                 <el-input v-model="profile.email" maxlength="100" :placeholder="t('user.emailPlaceholder')" />
               </el-form-item>
@@ -306,16 +306,21 @@ const handleSubmit = async () => {
   :deep(.el-form-item) {
     width: 100%;
     margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
 
   :deep(.el-form-item__label) {
-    width: 100%;
-    text-align: center;
+    flex: 0 0 auto;
+    width: auto;
+    text-align: right;
     color: #555555;
-    padding-bottom: 6px;
+    padding: 0 12px 0 0;
   }
 
   :deep(.el-form-item__content) {
+    flex: 1;
     width: 100%;
   }
 

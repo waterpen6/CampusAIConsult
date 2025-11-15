@@ -1776,3 +1776,18 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - 涉及文件：ai-chat-web/src/stores/modules/ai-store.js、ai-chat-web/src/views/AiChat/index.vue、docs/*
 - 验证结果：静态自查 UI，长/短文本均恢复右侧贴齐
 - 预防措施：气泡布局调整须同步审视 store 中的结构化字段，避免单一 CSS 变量覆盖多端场景
+## [2025-11-15] 联系方式标签与输入不同行
+- 问题描述：Profile 页面“邮箱/手机号”标签默认位于输入框上方，导致联系人区域纵向占位大、阅读不顺
+- 定位分析：el-form 使用 `label-position="top"` 且样式将 label 宽度设为 100%，造成文字与输入框上下排列
+- 修复方案：把联系方式表单改成 `label-position="left"` 并用 flex 布局重新定义 label/content 样式，使标签自适应宽度、输入框填满剩余空间
+- 涉及文件：ai-chat-web/src/views/Profile/index.vue、docs/development_log.md
+- 验证结果：静态自查页面，邮箱/手机号标签与输入框均同行显示
+- 预防措施：后续新增表单需确认 label 布局需求，避免复用不合适的全局样式
+## [2025-11-15] 向下箭头过大且离底距太远
+- 问题描述：聊天页的“返回底部”箭头距离底部较远、尺寸偏大且背景不够通透，影响内容阅读
+- 定位分析：原样式固定 bottom 110px 且按钮 60px 圆形，背景使用不透明色，未体现毛玻璃效果
+- 修复方案：把按钮改为 48px（移动 40px），下移至 64px（移动 40px），背景采用低透明度并增加 18px blur，配合更轻的阴影与更小 icon 呈现悬浮玻璃效果
+- 调整：根据视觉反馈进一步降低背景 alpha、提高描边透明度，以确保半透明质感
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue、docs/development_log.md
+- 验证结果：静态检查样式，待浏览器手动确认
+- 预防措施：类似悬浮按钮须同步评估在不同分辨率/缩放下的相对位置与视觉权重

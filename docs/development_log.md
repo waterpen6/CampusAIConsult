@@ -2464,3 +2464,25 @@ eadTree(byte[]) 抛 IOException；上层 intercept 统一 	hrows IOException 覆
 - docs/bug_fix_log.md
 ### 测试状态
 - UI 静态自查，未执行自动化
+## [2025-11-15] 联系方式输入标签同行展示
+### 实现内容
+- Profile 联系方式区的表单切换为 `label-position="left"`，并通过 flex 方式让“邮箱/手机号”标签与输入框保持同一行，避免再出现上下错行
+- 优化 `.profile-form` 的 label 与 content 样式，确保标签自适应宽度且输入框自动填充剩余空间
+### 文件变更
+- ai-chat-web/src/views/Profile/index.vue
+- docs/development_log.md
+- docs/bug_fix_log.md
+### 测试状态
+- 静态检查布局，未运行自动化
+## [2025-11-15] 聊天下拉提示位置与样式优化
+### 实现内容
+- 将 “返回底部” 的向下箭头按钮整体下移至距离底部 64px（移动端 40px），并缩小直径，避免遮挡内容
+- 调整按钮背景为更轻的半透明 + 高斯模糊，并减弱阴影，使其呈现半透明的毛玻璃效果
+- 缩小箭头 icon 尺寸，进一步弱化视觉干扰
+- 追加优化：降低背景 alpha 并提高白色描边与内阴影占比，让半透明毛玻璃质感更加明显
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- docs/development_log.md
+- docs/bug_fix_log.md
+### 测试状态
+- 静态样式检查，未执行浏览器自动化

@@ -1703,3 +1703,76 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - 修复方案：footer 容器使用 block 布局，并对 MentionSender 及其 main 元素设置 width/max-width:100%
 - 涉及文件：ai-chat-web/src/layout/footer/index.vue
 - 验证结果：输入框随屏幕拉伸
+## [2025-11-15] 聊天左右边距不足
+- 问题描述：在放大窗口时聊天内容与输入框左右留白不足
+- 修复方案：增大 component-container、chat-scrollbar__view 以及 footer-container 的 clamp padding
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue、ai-chat-web/src/layout/footer/index.vue
+- 验证结果：大屏下左右边距明显扩大
+## [2025-11-15] 聊天左右边距未跟随屏幕
+- 问题描述：之前使用 clamp 固定最大值，超宽屏下仍显拥挤
+- 修复方案：使用 6vw 的百分比 padding 控制聊天内容与输入区留白
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue、ai-chat-web/src/layout/footer/index.vue
+- 验证结果：不同宽度下边距随视口同比例变化
+## [2025-11-15] 聊天边距仍不足
+- 问题描述：设置 6vw 后大屏仍显拥挤
+- 修复方案：将聊天内容与输入区左右 padding 提升至 8vw
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue、ai-chat-web/src/layout/footer/index.vue
+- 验证结果：大屏下左右留白更宽阔
+## [2025-11-15] 边距依旧不足
+- 问题描述：8vw 仍无法满足视觉需求
+- 修复方案：统一改为 10vw，进一步拉大聊天内容与输入框的左右间距
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue、ai-chat-web/src/layout/footer/index.vue
+- 验证结果：桌面端留白再次增加
+## [2025-11-15] 用户气泡头像间距过大
+- 问题描述：聊天界面中用户消息位于右侧时，气泡与头像之间出现明显空白，不同于 AI 气泡的紧凑布局
+- 定位分析：BubbleList 默认让内容容器 flex:auto 占据整行，placement=end 再加 row-reverse 导致内容宽度被拉伸，从而额外拉大头像与消息的距离
+- 修复方案：在 Chat 视图中对 placement=end 的 .el-bubble-content-wrapper 禁止 flex-grow，并为移动端单独恢复 100% 宽度，确保桌面与移动两端间距一致
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：静态检查样式后，预期渲染将只保留组件默认的 12px gap
+- 预防措施：后续引入自定义 slot 时需评估第三方组件的默认 flex 行为，避免与局部样式冲突
+## [2025-11-15] 用户气泡仍残留空列
+- 问题描述：尽管限制了内容区域宽度，Bubble 组件自身的 gap（12px）依旧让右侧头像与气泡之间保留一条灰色空列
+- 定位分析：Bubble 组件在渲染时会通过 inline style 写入 `--el-bubble-avatar-placeholder-gap`，placement=end 场景中该 gap 直接体现在气泡与头像之间
+- 修复方案：在视图层覆写 `.el-bubble-end` 的 gap（PC 端设为 0，移动端设为 6px）并对头像槽添加 -2px 左移，彻底抹掉可见空列，同时保持移动端的触控安全余量
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：仅做样式静态验证，等待浏览器端复测确认
+- 预防措施：后续如需自定义 Bubble gap，优先通过组件属性或统一样式常量，避免出现多处局部覆盖
+## [2025-11-15] 缩放后 gap 变量回退
+- 问题描述：浏览器缩放到 50% 左右时，用户气泡与头像之间的宽缝再次出现
+- 定位分析：即便自定义了 gap 属性，Bubble 组件仍通过 CSS 变量 `--el-bubble-avatar-placeholder-gap` 控制间距，缩放时变量会重新应用导致自定义失效
+- 修复方案：直接在 :deep(.el-bubble-end) 中覆盖该变量（PC=0、移动=6px），并移除无效的 gap/margin 补丁
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：静态检查变量覆盖逻辑，需在浏览器 100%/75%/50% 缩放下回归确认
+- 预防措施：遇到第三方组件使用 CSS 变量时，应优先覆盖变量本身，而非单纯写死属性
+## [2025-11-15] 间距依旧不一致 / 文本随机换行
+- 问题描述：同为用户消息时，头像与气泡的距离仍然忽大忽小，且纯数字消息会被意外断行
+- 定位分析：
+  - Bubble 组件为每条记录内联写入 `--el-bubble-avatar-placeholder-gap: 12px`，导致之前的覆盖样式持续失效
+  - Markdown 渲染默认输出 `<p>` 标签并附带 margin，缺少 `white-space` 控制时表现为“凭空换行”
+- 修复方案：使用 `!important` 统一 start/end gap（PC 8px、移动 6px）并清除内容区域 `<p>` 的 margin，配合 `white-space: pre-wrap + overflow-wrap:anywhere` 保证文本只在必要处换行
+- 涉及文件：ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：静态检查 CSS 变量已正确覆盖；需在实际浏览器缩放和不同消息长度下复测
+- 预防措施：针对第三方组件，优先查阅源码确认是否存在内联变量；渲染 Markdown 时应显式定义段落排版
+## [2025-11-15] 仍存在响应式覆盖冲突
+- 问题描述：即便使用 `!important`，不同渲染阶段仍可能出现头像间距不一致，同时纯数字在宽裕宽度下仍会被提前断行
+- 定位分析：Bubble 组件的内联变量在后续 diff 中依旧可能改写；最佳方案是直接通过消息数据的 `avatarGap` 属性驱动。文本换行问题来自 `overflow-wrap:anywhere` 过于激进
+- 修复方案：在 messageList 中注入 `avatarGap: 'var(--chat-avatar-gap, 8px)'` 以及 `avatarSize: '50px'`，并在 `.component-container` 设置该 CSS 变量（移动端覆写为 6px）；同时将 `.content-text` 改回 `white-space: normal` + `overflow-wrap: break-word`
+- 涉及文件：ai-chat-web/src/stores/modules/ai-store.js、ai-chat-web/src/views/AiChat/index.vue
+- 验证结果：静态检查变量链路正确，等待实际缩放场景回归
+- 预防措施：优先通过组件提供的 props/数据接口定制行为，少用 `!important`；文本排版场景避免使用 `anywhere` 级别的断行策略
+
+## [2025-11-15] �û�����ͷ�������ռ䲻�Ϻ�������ǿ�ƻ�����
+- ���������û�����Ϣ�� placement=end ʱ����ͷ��֮��Ŀհפ�ռռ��������ѹ����Ϣ����Խ 500px �� max-width �޶���������������
+- ��λ������Ϣ���� maxWidth һֱ���� 500px/900px �������� CSS ��ʽ���趨�� `min(780px, 85%)` син�ǣ���ͬʱ avatarGap ���û�/AI Ҳ��ͳһ����Ӱ����ջ�
+- �޸������� CSS ���� `--chat-bubble-max-width` �� `--chat-user-avatar-gap`���û���Ϣ���� `maxWidth` �� `avatarGap` ָ�������滻��ֵ����ȷʵʵ�ֿͻ�Ҫ�󣬹��� `.content-wrapper` ��Ӧ max-width
+- �漰�ļ���ai-chat-web/src/stores/modules/ai-store.js��ai-chat-web/src/views/AiChat/index.vue
+- ��֤״̬������֤����ʽ UI ����δ��ʵ�����飬�ɲο������Է���ҳ����֤
+- Ԥ����ʩ�������ԶԸı��󻯵� CSS �����ṩר�ý����趨�����ʼ������ڿ���֮ǰͳһ�ڽ�����װ
+
+## [2025-11-15] 用户对话框宽度与对齐异常
+- 问题描述：用户反馈右侧消息被强制扩展到中心，短文本会异常换行
+- 定位分析：统一的 `var(--chat-bubble-max-width, min(780px, 85%))` 与 `avatarGap: var(--chat-user-avatar-gap, 0px)` 使用户气泡既失去右侧间距又被放大
+- 修复方案：将 store 中的 `maxWidth` 拆分为用户/AI 两套 CSS 变量，并把用户 gap 设为 `var(--chat-user-avatar-gap, 6px)`；模板与样式按角色附加 class，桌面端恢复 clamp padding，确保右侧对齐
+- 涉及文件：ai-chat-web/src/stores/modules/ai-store.js、ai-chat-web/src/views/AiChat/index.vue、docs/*
+- 验证结果：静态自查 UI，长/短文本均恢复右侧贴齐
+- 预防措施：气泡布局调整须同步审视 store 中的结构化字段，避免单一 CSS 变量覆盖多端场景

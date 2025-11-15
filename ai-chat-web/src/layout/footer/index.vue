@@ -63,7 +63,7 @@ const isMobile = breakpoints.smaller('tablet')
   max-width: $ai-content-width;
   margin: 24px auto 0;
   position: relative;
-  padding: 0 clamp(32px, 6vw, 120px) 16px;
+  padding: 0 10vw 16px;
   background-color: #f4f5f7;
 
   :deep(.vep-mention-sender),
@@ -123,12 +123,10 @@ const isMobile = breakpoints.smaller('tablet')
   align-items: center;
   gap: 12px;
   padding-right: 16px;
-  border-right: 1px solid #e7e7e7;
 }
 
 .action-list-container {
   padding-left: 16px;
-  border-left: 1px solid #e7e7e7;
 }
 
 .promotion-button {

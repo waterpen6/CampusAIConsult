@@ -15,6 +15,11 @@ const Placement = {
   START: 'start',
 };
 
+const aiBubbleMaxWidth = 'var(--chat-ai-bubble-max-width, min(780px, 85%))';
+const userBubbleMaxWidth = 'var(--chat-user-bubble-max-width, 520px)';
+const defaultAvatarGap = 'var(--chat-avatar-gap, 8px)';
+const userAvatarGap = 'var(--chat-user-avatar-gap, 6px)';
+
 const isNewChatTitle = (title) => {
   const normalized = (title || '').trim();
   if (!normalized) return false;
@@ -49,17 +54,21 @@ export const useAiStore = defineStore('aiStore', () => {
 
   const messageList = computed(() =>
     currentMessages.value
-      ? currentMessages.value.map((message) => ({
-          ...message,
-          placement: message.role === MessageRole.USER ? Placement.END : Placement.START,
-          isMarkdown: true,
-          maxWidth: message.role === MessageRole.USER ? '500px' : '900px',
-          variant: 'filled',
-          avatar:
-            message.role === MessageRole.ASSISTANT
-              ? 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'
-              : 'https://avatars.githubusercontent.com/u/76239030?v=4',
-        }))
+      ? currentMessages.value.map((message) => {
+          const isUserMessage = message.role === MessageRole.USER;
+          return {
+            ...message,
+            placement: isUserMessage ? Placement.END : Placement.START,
+            isMarkdown: true,
+            maxWidth: isUserMessage ? userBubbleMaxWidth : aiBubbleMaxWidth,
+            variant: 'filled',
+            avatarGap: isUserMessage ? userAvatarGap : defaultAvatarGap,
+            avatarSize: '50px',
+            avatar: isUserMessage
+              ? 'https://avatars.githubusercontent.com/u/76239030?v=4'
+              : 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png',
+          };
+        })
       : [],
   );
 

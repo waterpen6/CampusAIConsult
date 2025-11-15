@@ -1031,6 +1031,10 @@ Token无效 → 返回401
 
 ### 2025-11-15 聊天留白与气泡最大宽度
 - AiChat 视图的聊天容器与输入区域横向 padding 改为使用 clamp(vw) 方式控制百分比留白，接口协议未变
+- 用户端（placement=end）的 BubbleList 容器在前端收紧 flex-grow，消除了头像与气泡之间的额外空白，仅影响渲染效果
+- 每条消息额外透出 `avatarGap`（用户：`var(--chat-user-avatar-gap, 6px)`，AI：`var(--chat-avatar-gap, 8px)`）与 `avatarSize: '50px'`，仅用于前端驱动 Bubble 组件的头像占位逻辑，后端无需解析
+- 新增对第三方组件 CSS 变量 `--el-bubble-avatar-placeholder-gap` 的 `!important` 覆盖（桌面 8px / 移动 6px），防止浏览器缩放时变量回落到默认 12px；此为纯样式层调整
+- `maxWidth` 字段拆分为 `var(--chat-user-bubble-max-width, 520px)` (PC)/`100%` (移动) 与 `var(--chat-ai-bubble-max-width, min(780px, 85%))` (PC)/`100%` (移动)，防止用户消息占满整行
 - 聊天气泡新增最大宽度和自动换行逻辑，仅调整渲染样式，消息数据结构保持不变
 - 聊天输入框宽度随内容区域一致，前端布局改动不涉及新的字段或请求参数
 ### 2025-11-15 聊天容器宽度提升

@@ -103,7 +103,13 @@ watch(isStreaming, (val) => {
               </div>
             </template>
             <template #content="{ item }">
-              <div class="content-wrapper">
+              <div
+                class="content-wrapper"
+                :class="{
+                  'is-user': item.role === 'user',
+                  'is-assistant': item.role !== 'user',
+                }"
+              >
                 <div v-if="item.content" class="content-text" v-html="marked(item.content)"></div>
                 <div v-if="item.attachments && item.attachments.length" class="content-attachments">
                   <div
@@ -169,6 +175,10 @@ watch(isStreaming, (val) => {
 
 <style scoped lang="scss">
 .component-container {
+  --chat-avatar-gap: 8px;
+  --chat-user-avatar-gap: 6px;
+  --chat-ai-bubble-max-width: min(780px, 85%);
+  --chat-user-bubble-max-width: 520px;
   min-height: 100%;
   height: 100%;
   padding: 24px clamp(32px, 6vw, 120px) 16px;
@@ -268,7 +278,6 @@ watch(isStreaming, (val) => {
     gap: 16px;
     margin: 0 auto;
   }
-
   .scroll-bottom-entry {
     position: absolute;
     left: 50%;
@@ -335,7 +344,7 @@ watch(isStreaming, (val) => {
     border: 1px solid #ececec;
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
     width: fit-content;
-    max-width: min(780px, 85%);
+    max-width: var(--chat-ai-bubble-max-width, min(780px, 85%));
 
     .content-text {
       font-size: 14px;
@@ -343,6 +352,11 @@ watch(isStreaming, (val) => {
       line-height: 1.7;
       position: relative;
       word-break: break-word;
+    }
+
+    &.is-user {
+      max-width: var(--chat-user-bubble-max-width, 520px);
+      margin-left: auto;
     }
   }
   .footer-wrapper {
@@ -370,6 +384,10 @@ watch(isStreaming, (val) => {
 
 @media (max-width: 768px) {
   .component-container {
+    --chat-avatar-gap: 6px;
+    --chat-user-avatar-gap: 4px;
+    --chat-ai-bubble-max-width: 100%;
+    --chat-user-bubble-max-width: 100%;
     width: 100%;
     padding: 0 16px 24px;
     height: auto;

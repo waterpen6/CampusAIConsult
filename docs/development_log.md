@@ -2347,3 +2347,120 @@ eadTree(byte[]) 抛 IOException；上层 intercept 统一 	hrows IOException 覆
 - ai-chat-web/src/layout/footer/index.vue
 ### 测试状态
 - 手动验证 1920px 下输入框与聊天内容完全等宽
+## [2025-11-15] 聊天左右边距加大
+### 实现内容
+- component-container 与 chat-scrollbar__view 的 padding 调整为更大的 clamp，以在大屏下提供宽裕留白
+- footer-container 同步使用更大左右 padding，保持输入框与内容区域对齐
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+### 测试状态
+- 手动验证缩放窗口后左右边距保持明显差距
+## [2025-11-15] 聊天区边距改用百分比
+### 实现内容
+- component-container、chat-scrollbar__view 与 footer-container 左右 padding 改为统一 6vw，让留白随视口宽度线性变化
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+### 测试状态
+- 手动放大/缩小窗口，边距按百分比同步变化
+## [2025-11-15] 聊天左右边距再次加大
+### 实现内容
+- component-container、chat-scrollbar__view 与 footer-container 统一采用 8vw 左右 padding，进一步加大留白
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+### 测试状态
+- 手动验证不同桌面宽度下边距随视口同步增大
+## [2025-11-15] 聊天区域边距再次放大
+### 实现内容
+- component-container、chat-scrollbar__view 与 footer-container 的左右 padding 提升到 10vw，继续放大留白
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+### 测试状态
+- 手动调节浏览器宽度验证：非移动端显示明显留白
+## [2025-11-15] 用户气泡头像间距收敛
+### 实现内容
+- Chat 视图中针对 placement=end 的气泡容器收紧 flex 行为，并在移动端单独恢复 100% 宽度，消除用户气泡与头像之间的多余空白
+- 补充功能需求与 API 文档，记录该视觉调整的预期
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- docs/functional_requirements.md
+- docs/api_documentation.md
+- docs/bug_fix_log.md
+### 测试状态
+- 静态检查 CSS 规则，待浏览器实际渲染验证
+## [2025-11-15] 用户气泡头像间距彻底对齐
+### 实现内容
+- 直接覆写 `.el-bubble-end` 的 gap（PC 端为 0，移动端 6px），并通过 avatar 容器微调位置，消除残余空列
+- 再次同步功能/API/缺陷类文档，说明新的样式策略与约束
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- docs/functional_requirements.md
+- docs/api_documentation.md
+- docs/bug_fix_log.md
+### 测试状态
+- 尚未运行浏览器回归，仅完成样式静态检查
+## [2025-11-15] 浏览器缩放下 gap 仍回复
+### 实现内容
+- 发现 Bubble 组件使用 CSS 变量 `--el-bubble-avatar-placeholder-gap` 控制 gap，缩放时该变量重新应用导致空列复现
+- 通过 :deep(.el-bubble-end) 覆盖该变量（PC=0、移动=6px），移除额外 margin 处理并更新需求/API/缺陷文档
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- docs/functional_requirements.md
+- docs/api_documentation.md
+- docs/bug_fix_log.md
+### 测试状态
+- 静态检查 CSS，需在浏览器缩放 100%/75%/50% 等场景手动回归
+## [2025-11-15] 气泡间距与文本换行不一致
+### 实现内容
+- 排查 Bubble 组件渲染时会给每条消息内联写入 gap 变量，导致前序样式被反复覆盖；改用 `!important` 覆盖并统一 start/end 的 gap（PC 8px，移动 6px）
+- 为 Markdown 渲染出的 `<p>` 标签清除默认 margin，并在 `.content-text` 中启用 `white-space: pre-wrap` + `overflow-wrap:anywhere`，避免出现“无理由换行”和段落间多余空行
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue
+- docs/functional_requirements.md
+- docs/api_documentation.md
+- docs/bug_fix_log.md
+### 测试状态
+- 待桌面/移动端及 50% 缩放场景手动验证
+## [2025-11-15] 间距控制改为数据驱动
+### 实现内容
+- 不再依赖 `!important`，直接在消息数据中注入 `avatarGap: 'var(--chat-avatar-gap, 8px)'` 与 `avatarSize: '50px'`，结合 `.component-container` 上的 CSS 变量实现响应式控制
+- 恢复 `.content-text` 的 `white-space: normal / overflow-wrap: break-word`，避免纯数字在宽度充足时被提前断行，并继续清除 Markdown `<p>` margin
+### 文件变更
+- ai-chat-web/src/stores/modules/ai-store.js
+- ai-chat-web/src/views/AiChat/index.vue
+- docs/functional_requirements.md
+- docs/api_documentation.md
+- docs/bug_fix_log.md
+### 测试状态
+- 未进行浏览器回归，需在桌面/移动端、多种缩放比例下复测
+
+## [2025-11-15] �û�����ͷ��հף�max-width ��̬����
+### ʵ������
+- �ڴ洢���б������� `maxWidth` ��ֵΪ `var(--chat-bubble-max-width, min(780px, 85%))`����ͨ�� CSS �������� PC (min(880px, 90%)) �� �ƶ� (100%) ���½�����
+- �����û�����Ϣ�� `avatarGap` ��ֵʹ�� `var(--chat-user-avatar-gap, 0px)`����ʹ�� AI ������ֵ���� 8px����ͬʱ���� CSS �����д���Ը�ֵ
+- `.content-wrapper` ��� `max-width` ��������ͬ���� CSS ������������֤�ڵ�ǰ���ڲ�����ȱ���ѹ�б�
+### �ļ����
+- ai-chat-web/src/stores/modules/ai-store.js
+- ai-chat-web/src/views/AiChat/index.vue
+- docs/functional_requirements.md
+- docs/api_documentation.md
+- docs/bug_fix_log.md
+### ����״̬
+- δִ�� UI �Զ��ԣ�������ǰ�˼�û�������
+
+## [2025-11-15] 用户消息换行与位置异常回归
+### 实现内容
+- 重新区分用户/AI 的 Bubble maxWidth，store 层分别绑定 `var(--chat-user-bubble-max-width, 520px)` 与 `var(--chat-ai-bubble-max-width, min(780px, 85%))`
+- 调整 `avatarGap` 逻辑：用户使用 `var(--chat-user-avatar-gap, 6px)`，PC/移动通过 CSS 变量即可统一调节
+- 模板层为内容块追加角色 class，CSS 恢复 clamp padding 并仅针对用户气泡执行 `max-width`/`margin-left` 约束，确保右侧对齐且不再居中
+### 文件变更
+- ai-chat-web/src/stores/modules/ai-store.js
+- ai-chat-web/src/views/AiChat/index.vue
+- docs/functional_requirements.md
+- docs/api_documentation.md
+- docs/bug_fix_log.md
+### 测试状态
+- UI 静态自查，未执行自动化

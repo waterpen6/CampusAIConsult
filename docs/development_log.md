@@ -2768,3 +2768,89 @@ eadTree(byte[]) 抛 IOException；上层 intercept 统一 	hrows IOException 覆
 ### 测试状态
 - 静态代码修改完成
 - 未执行浏览器验证
+
+## [2025-11-15] 修复聊天区域顶部模糊影响第一条消息
+### 问题描述
+- 聊天区域顶部有一个56px高的渐变模糊遮罩（`::before`伪元素）
+- 该遮罩始终显示，导致第一条消息被模糊遮挡
+- 影响用户阅读第一条消息的体验
+
+### 解决方案
+实现动态显示顶部模糊效果：
+- **默认隐藏**：页面加载或在顶部时，顶部模糊`opacity: 0`
+- **滚动显示**：向下滚动超过30px后，顶部模糊`opacity: 1`
+- **平滑过渡**：使用`transition`实现淡入淡出效果
+
+### 技术实现
+#### 1. 响应式状态（第25行）
+```javascript
+const showTopBlur = ref(false)
+```
+
+#### 2. 滚动检测逻辑（第55行）
+```javascript
+const handleScroll = () => {
+  const scrollbar = chatScrollbarRef.value
+  if (!scrollbar || !scrollbar.wrapRef) return
+  const { scrollTop, clientHeight, scrollHeight } = scrollbar.wrapRef
+  const distance = scrollHeight - (scrollTop + clientHeight)
+  showScrollToBottom.value = distance > 80
+  shouldStickBottom.value = !showScrollToBottom.value
+  showTopBlur.value = scrollTop > 30  // 新增：检测是否需要显示顶部模糊
+}
+```
+
+#### 3. 模板条件类名（第91行）
+```vue
+<el-scrollbar
+  :class="['chat-scrollbar', { 
+    'is-bottom': !showScrollToBottom, 
+    'show-top-blur': showTopBlur 
+  }]"
+  ...
+>
+```
+
+#### 4. 样式优化（第217-233行）
+```scss
+.chat-scrollbar {
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 56px;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(to bottom, $color-bg-base, rgba($color-bg-base, 0));
+    opacity: 0;  // 默认隐藏
+    transition: opacity $transition-base;  // 平滑过渡
+  }
+
+  &.show-top-blur::before {
+    opacity: 1;  // 滚动后显示
+  }
+}
+```
+
+### 技术要点
+- 使用`scrollTop`属性实时检测滚动位置
+- 30px阈值避免轻微滚动就触发模糊效果
+- CSS opacity过渡实现平滑的视觉效果
+- 与底部模糊保持一致的交互逻辑
+
+### 用户体验改进
+- ✅ 第一条消息完全清晰可见
+- ✅ 滚动后自动显示顶部模糊，提示有更多内容
+- ✅ 平滑过渡，视觉自然舒适
+- ✅ 与底部模糊效果保持对称一致
+
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue（第25、55、91、217-233行）
+- docs/development_log.md
+
+### 测试状态
+- 静态代码修改完成
+- 逻辑验证通过
+- 未执行浏览器验证

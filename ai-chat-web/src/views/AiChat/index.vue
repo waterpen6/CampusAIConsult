@@ -22,6 +22,7 @@ const isMobile = breakpoints.smaller('tablet')
 const chatScrollbarRef = ref(null)
 const showScrollToBottom = ref(false)
 const shouldStickBottom = ref(true)
+const showTopBlur = ref(false)
 
 const displayUserName = computed(() => userInfo.value?.username || t('setting.userChatName'))
 
@@ -51,6 +52,7 @@ const handleScroll = () => {
   const distance = scrollHeight - (scrollTop + clientHeight)
   showScrollToBottom.value = distance > 80
   shouldStickBottom.value = !showScrollToBottom.value
+  showTopBlur.value = scrollTop > 30
 }
 
 watch(
@@ -86,7 +88,7 @@ watch(isStreaming, (val) => {
       <template v-else>
         <div v-if="messageList.length !== 0" class="chat-scroll-area">
           <el-scrollbar
-            :class="['chat-scrollbar', { 'is-bottom': !showScrollToBottom }]"
+            :class="['chat-scrollbar', { 'is-bottom': !showScrollToBottom, 'show-top-blur': showTopBlur }]"
             view-class="chat-scrollbar__view"
             ref="chatScrollbarRef"
             @scroll="handleScroll"
@@ -222,6 +224,12 @@ watch(isStreaming, (val) => {
       pointer-events: none;
       z-index: 2;
       background: linear-gradient(to bottom, $color-bg-base, rgba($color-bg-base, 0));
+      opacity: 0;
+      transition: opacity $transition-base;
+    }
+
+    &.show-top-blur::before {
+      opacity: 1;
     }
 
     &::after {

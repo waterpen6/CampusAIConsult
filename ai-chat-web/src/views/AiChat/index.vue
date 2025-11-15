@@ -171,8 +171,9 @@ watch(isStreaming, (val) => {
 .component-container {
   min-height: 100%;
   height: 100%;
-  padding: 24px clamp(28px, 5vw, 96px) 16px;
-  width: min($ai-content-width, 100%);
+  padding: 24px clamp(32px, 6vw, 120px) 16px;
+  width: 100%;
+  max-width: $ai-content-width;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -253,7 +254,7 @@ watch(isStreaming, (val) => {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 24px clamp(24px, 4.5vw, 80px) 16px;
+    padding: 24px clamp(28px, 5vw, 96px) 16px;
     box-sizing: border-box;
     gap: 16px;
     margin: 0 auto;

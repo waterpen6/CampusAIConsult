@@ -2322,3 +2322,28 @@ eadTree(byte[]) 抛 IOException；上层 intercept 统一 	hrows IOException 覆
 - ai-chat-web/src/views/AiChat/index.vue
 ### 测试状态
 - 手动滚动到尾部与离开尾部，底部渐变可正常显隐
+## [2025-11-15] 聊天输入区域最大宽度扩展
+### 实现内容
+- 将 -content-width 调整为 clamp(1080px, 96vw, 2200px)，容器随屏幕扩展仍保留左右留白
+- component-container 与 footer-container 改为 width:100% + max-width 限制，并通过 clamp padding 保证边距一致
+### 文件变更
+- ai-chat-web/src/styles/variable.scss
+- ai-chat-web/src/views/AiChat/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+- docs/api_documentation.md
+### 测试状态
+- 手动在 2K/4K 显示器下验证输入框延展效果，边距保持一致
+## [2025-11-15] MentionSender 宽度不随容器拉伸
+### 实现内容
+- 为 mention-sender/vep-mention-sender 根节点统一设置 width:100%，确保和聊天内容一样宽，无论桌面还是移动端
+### 文件变更
+- ai-chat-web/src/layout/footer/index.vue
+### 测试状态
+- 手动验证 2K 分辨率下输入框宽度与聊天区域一致
+## [2025-11-15] 聊天输入框布局重构
+### 实现内容
+- footer 容器改为 block 模式以占满可用宽度，并强制 MentionSender 根节点及 main 节点宽度 100%
+### 文件变更
+- ai-chat-web/src/layout/footer/index.vue
+### 测试状态
+- 手动验证 1920px 下输入框与聊天内容完全等宽

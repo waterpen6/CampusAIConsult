@@ -58,16 +58,24 @@ const isMobile = breakpoints.smaller('tablet')
 
 <style scoped lang="scss">
 .footer-container {
-  display: flex;
-  justify-content: center;
-  width: $ai-content-width;
+  display: block;
+  width: 100%;
+  max-width: $ai-content-width;
   margin: 24px auto 0;
   position: relative;
-  padding: 0 0 16px;
+  padding: 0 clamp(32px, 6vw, 120px) 16px;
   background-color: #f4f5f7;
 
+  :deep(.vep-mention-sender),
+  :deep(.vep-mention-sender__main),
+  :deep(.mention-sender),
+  :deep(.mention-sender__main),
+  :deep(.vep-mention-sender),
+  :deep(.mention-sender),
   :deep(.el-sender) {
     width: 100%;
+    max-width: 100% !important;
+    margin: 0 !important;
     min-width: 0;
     max-width: none;
     background-color: #ffffff !important;

@@ -1686,3 +1686,20 @@ export const compressImage = (file, maxWidth = 1920, quality = 0.8) => {
 - 涉及文件：ai-chat-web/src/views/AiChat/index.vue
 - 验证结果：滚动到尾部后模糊立即消失，向上滚动再次出现
 - 预防措施：其他视觉遮罩应与滚动状态绑定，避免遮挡内容
+## [2025-11-15] 聊天输入框宽度受限
+- 问题描述：高分辨率下输入区域仍保持 1600px 左右的最大宽度，看起来较短
+- 修复方案：改用 clamp(1080px, 96vw, 2200px) 控制内容宽度，并让组件以 width:100% + max-width 呈现
+- 涉及文件：ai-chat-web/src/styles/variable.scss、ai-chat-web/src/views/AiChat/index.vue、ai-chat-web/src/layout/footer/index.vue
+- 验证结果：在 2K 屏幕下输入区与聊天区同步拉伸且保有边距
+- 预防措施：后续布局更新优先复用统一变量并通过 clamp 控制边距
+## [2025-11-15] 聊天输入框宽度异常
+- 问题描述：在高分辨率下 MentionSender 仍保留默认宽度，导致底部输入框比聊天内容窄
+- 修复方案：在 footer 样式中为 .mention-sender/.vep-mention-sender 设置 width:100%，强制继承容器宽度
+- 涉及文件：ai-chat-web/src/layout/footer/index.vue
+- 验证结果：桌面端输入框与聊天内容同宽
+- 预防措施：后续引入第三方组件需检查根节点宽度和约束
+## [2025-11-15] 输入框宽度仍受限
+- 问题描述：即使调整变量，MentionSender 仍保持内部默认宽度
+- 修复方案：footer 容器使用 block 布局，并对 MentionSender 及其 main 元素设置 width/max-width:100%
+- 涉及文件：ai-chat-web/src/layout/footer/index.vue
+- 验证结果：输入框随屏幕拉伸

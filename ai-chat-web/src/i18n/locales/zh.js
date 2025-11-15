@@ -31,6 +31,7 @@ export default {
     password: '密码',
     email: '邮箱',
     phone: '手机号',
+    confirmPassword: '确认密码',
     rememberMe: '记住我',
     forgotPassword: '忘记密码？',
     noAccount: '还没有账号？',

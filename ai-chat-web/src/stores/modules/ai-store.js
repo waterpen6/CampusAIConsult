@@ -65,8 +65,8 @@ export const useAiStore = defineStore('aiStore', () => {
             avatarGap: isUserMessage ? userAvatarGap : defaultAvatarGap,
             avatarSize: '50px',
             avatar: isUserMessage
-              ? 'https://avatars.githubusercontent.com/u/76239030?v=4'
-              : 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png',
+              ? '/src/assets/images/user-avatar.png'
+              : '/src/assets/images/ai-avatar.png',
           };
         })
       : [],

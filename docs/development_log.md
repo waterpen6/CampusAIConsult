@@ -2622,3 +2622,149 @@ eadTree(byte[]) 抛 IOException；上层 intercept 统一 	hrows IOException 覆
 ### 测试状态
 - 静态代码修改完成
 - 未执行浏览器验证
+
+## [2025-11-15] 头像路径本地化与认证页面重构
+### 实现内容
+#### 1. 头像路径本地化
+- 将聊天界面的用户和AI头像从在线URL改为本地图片路径
+- 用户头像：`/src/assets/images/user-avatar.png`
+- AI头像：`/src/assets/images/ai-avatar.png`
+- 便于后续自定义头像图片和离线使用
+
+#### 2. 登录页面完全重构 - 现代非对称设计
+**设计理念**：打破传统居中布局，采用左右分栏的高级设计
+- **左侧（45%）**：品牌展示区
+  - 翡翠绿渐变背景（135度方向）
+  - 大标题"Campus AI"带发光动画效果
+  - 动态网格背景流动效果
+  - 3个浮动圆形装饰，各自独立的float动画
+  - 点状网格图案背景
+- **右侧（55%）**：表单区域
+  - 简洁白色背景，顶部淡绿色径向渐变装饰
+  - 大尺寸输入框（size="large"）
+  - 输入框焦点态：绿色边框 + 外发光效果
+  - 登录按钮：悬停时扩散的白色光晕效果 + 上浮动画
+- **动画系统**：
+  - `grid-flow`：网格流动
+  - `title-glow`：标题发光脉动
+  - `float-1/2/3`：三个装饰圆的浮动轨迹
+  - `grid-move`：网格图案移动
+- **响应式**：移动端切换为上下布局
+
+#### 3. 注册页面完全重构 - 镜像非对称设计
+**设计理念**：与登录页呼应但布局镜像，右侧品牌展示
+- **左侧（55%）**：表单区域
+  - 4个表单项（用户名、邮箱、密码、确认密码）
+  - 与登录页相同的输入框样式和按钮效果
+- **右侧（45%）**：品牌展示区
+  - 翡翠绿渐变背景（225度方向，与登录页不同）
+  - 大标题"Join Us"带脉冲发光动画
+  - 5个六边形装饰元素，旋转+浮动动画
+  - 点状图案背景漂移效果
+  - 细微的横线纹理动画
+- **动画系统**：
+  - `line-move`：横线纹理移动
+  - `pulse-glow`：标题脉冲发光
+  - `hex-float-1/2/3/4/5`：五个六边形的复杂浮动轨迹
+  - `dot-drift`：点状图案漂移
+- **响应式**：移动端切换为下上布局（与登录相反）
+
+### 设计特点
+1. **无图片依赖**：全部使用CSS渐变、几何图形、动画实现视觉效果
+2. **非对称布局**：突破传统居中设计，45%-55%黄金比例分割
+3. **动态视觉**：多层次的动画系统，营造现代科技感
+4. **品牌一致性**：全部使用翡翠绿主题色系
+5. **细节打磨**：
+   - 输入框焦点态外发光
+   - 按钮悬停扩散光晕
+   - 表单验证错误提示字号优化
+   - 按钮loading状态支持
+
+### 技术要点
+- 使用`clip-path: polygon()`绘制六边形
+- 使用`backdrop-filter: blur()`实现毛玻璃效果
+- 使用`-webkit-background-clip: text`实现渐变文字
+- 复杂的多阶段CSS动画（`@keyframes`）
+- CSS变量与SCSS变量结合使用
+- `rgba()`透明度层叠实现深度感
+
+### 文件变更
+- ai-chat-web/src/stores/modules/ai-store.js（第67-69行）
+- ai-chat-web/src/views/login/index.vue（完全重写，512行）
+- ai-chat-web/src/views/register/index.vue（完全重写，582行）
+- docs/development_log.md
+
+### 视觉效果
+- **登录页**：左侧动态绿色品牌区 + 右侧简洁表单
+- **注册页**：左侧简洁表单 + 右侧动态绿色品牌区（镜像布局）
+- **整体**：高级感、科技感、现代感，告别传统居中卡片设计
+
+### 测试状态
+- 静态代码编写完成
+- 保留所有原有功能逻辑（登录验证、注册验证、国际化）
+- 未执行浏览器验证
+
+### 注意事项
+- 需要在`/src/assets/images/`目录下放置`user-avatar.png`和`ai-avatar.png`
+- 动画较多，低性能设备可能需要优化
+
+## [2025-11-15] 修复登录注册页问题
+### 实现内容
+#### 1. 修复登录页标题模糊问题
+- 移除装饰元素的 `backdrop-filter: blur(2px)` 属性
+- 调整浮动圆形背景透明度从 0.1 降至 0.08
+- 确保品牌标题"Campus AI"清晰可见，不被模糊效果影响
+
+#### 2. 添加注册页确认密码国际化翻译
+- 在中文配置文件 `i18n/locales/zh.js` 添加 `auth.confirmPassword: '确认密码'`
+- 在英文配置文件 `i18n/locales/en.js` 添加 `auth.confirmPassword: 'Confirm Password'`
+- 修复注册页面显示 `auth.confirmPassword` 原始key的问题
+
+### 技术要点
+- backdrop-filter 会影响元素后面的内容清晰度
+- 国际化配置需要在对应的命名空间下添加翻译key
+- 中英文配置文件需保持key结构一致
+
+### 文件变更
+- ai-chat-web/src/views/login/index.vue (第199-202行)
+- ai-chat-web/src/i18n/locales/zh.js (第34行)
+- ai-chat-web/src/i18n/locales/en.js (第34行)
+- docs/development_log.md
+
+### 测试状态
+- 静态代码修复完成
+- 登录页品牌标题清晰度提升
+- 注册页确认密码字段正确显示中英文翻译
+
+## [2025-11-15] 登录注册页细节修复
+### 实现内容
+#### 1. 修复登录页标题被模糊遮挡问题
+- 问题：浮动圆形装饰的`backdrop-filter: blur(2px)`导致背后的品牌标题显示模糊
+- 解决方案：移除backdrop-filter属性，保留透明度效果
+- 修改内容：
+  - 将`.floating-shape`的`backdrop-filter: blur(2px)`移除
+  - 保持`background: rgba(255, 255, 255, 0.08)`的透明度
+- 效果：标题清晰显示，浮动装饰依然保持轻盈感
+
+#### 2. 添加注册页二次确认密码国际化翻译
+- 问题：注册页显示原始key `auth.confirmPassword`，未正确翻译
+- 解决方案：在国际化文件中补充翻译项
+- 修改内容：
+  - `i18n/locales/zh.js`：添加`confirmPassword: '确认密码'`（第34行）
+  - `i18n/locales/en.js`：添加`confirmPassword: 'Confirm Password'`（第34行）
+- 效果：注册页输入框placeholder正确显示翻译文本
+
+### 技术要点
+- CSS backdrop-filter性能影响与视觉效果权衡
+- Vue I18n国际化配置的嵌套key管理
+- 保持中英文翻译的一致性和完整性
+
+### 文件变更
+- ai-chat-web/src/views/login/index.vue（第199-202行）
+- ai-chat-web/src/i18n/locales/zh.js（第34行）
+- ai-chat-web/src/i18n/locales/en.js（第34行）
+- docs/development_log.md
+
+### 测试状态
+- 静态代码修改完成
+- 未执行浏览器验证

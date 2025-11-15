@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref } from 'vue'
-import forgetPasswd from './forgetPasswd.vue'
 import { userLoginService, getUserProfile } from '@/api/user'
 import { Lock, User } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores'
@@ -16,10 +15,8 @@ const formModel = ref({
 })
 
 const formRef = ref(null)
-const dialogRef = ref(null)
 const loading = ref(false)
 
-const mobileTitle = computed(() => t('auth.login').toUpperCase())
 const requiredFieldLabel = computed(() => t('auth.username') + ' / ' + t('auth.password'))
 
 const fetchProfile = async () => {
@@ -58,321 +55,457 @@ const onSubmit = async () => {
     loading.value = false
   }
 }
-
-const showDialog = () => {
-  dialogRef.value.open()
-}
 </script>
 
 <template>
-  <div class="login-container">
-    <div class="login-background">
-      <div class="background-overlay"></div>
+  <div class="auth-container">
+    <div class="auth-left">
+      <div class="brand-section">
+        <h1 class="brand-title">Campus AI</h1>
+        <p class="brand-subtitle">{{ t('auth.loginNow') }}</p>
+
+        <div class="decoration-area">
+          <div class="floating-shape shape-1"></div>
+          <div class="floating-shape shape-2"></div>
+          <div class="floating-shape shape-3"></div>
+          <div class="grid-pattern"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="mobile-auth-header">
-      <button type="button" class="nav-icon" aria-label="Menu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-      <div class="mobile-title">
-        <p class="title-text">{{ mobileTitle }}</p>
-        <p class="subtitle">{{ t('auth.loginNow') }}</p>
-      </div>
-      <button type="button" class="nav-icon profile" aria-label="Profile">
-        <el-icon><User /></el-icon>
-      </button>
-    </div>
-
-    <div class="login-card">
-      <div class="card-header">
-        <h1>{{ t('auth.login') }}</h1>
-        <p>{{ t('auth.loginNow') }}</p>
-      </div>
-
-      <el-form ref="formRef" :model="formModel" class="login-form">
-        <!-- 账号和密码 -->
-        <div class="form-group">
-          <el-input
-            v-model="formModel.username"
-            :prefix-icon="User"
-            :placeholder="t('auth.usernamePlaceholder')"
-            class="custom-input"
-          />
+    <div class="auth-right">
+      <div class="form-container">
+        <div class="form-header">
+          <h2>{{ t('auth.login') }}</h2>
+          <p>{{ t('auth.loginNow') }}</p>
         </div>
 
-        <div class="form-group">
-          <el-input
-            v-model="formModel.password"
-            :prefix-icon="Lock"
-            :placeholder="t('auth.passwordPlaceholder')"
-            type="password"
-            show-password
-            class="custom-input"
-          />
-        </div>
+        <el-form ref="formRef" :model="formModel" class="auth-form">
+          <el-form-item>
+            <el-input
+              v-model="formModel.username"
+              :prefix-icon="User"
+              :placeholder="t('auth.usernamePlaceholder')"
+              size="large"
+            />
+          </el-form-item>
 
-        <div class="form-options">
-          <el-checkbox v-model="formModel.keepLoginStatus">
-            {{ t('auth.rememberMe') }}
-          </el-checkbox>
-          <!--          <el-link type="primary" @click="showDialog"> 忘记密码？</el-link>-->
-        </div>
+          <el-form-item>
+            <el-input
+              v-model="formModel.password"
+              :prefix-icon="Lock"
+              :placeholder="t('auth.passwordPlaceholder')"
+              type="password"
+              show-password
+              size="large"
+            />
+          </el-form-item>
 
-        <el-button class="login-button" type="primary" :loading="loading" @click="onSubmit">
-          {{ t('auth.login') }}
-        </el-button>
-        <!-- 注册提示 -->
-        <div class="register-tip">
-          <span>{{ t('auth.noAccount') }}</span>
-          <el-link type="primary" @click="emitter.emit('ROUTE_CHANGE', { path: '/register' })"
-            >{{ t('auth.registerNow') }}</el-link
+          <el-form-item>
+            <el-checkbox v-model="formModel.keepLoginStatus">
+              {{ t('auth.rememberMe') }}
+            </el-checkbox>
+          </el-form-item>
+
+          <el-button
+            class="submit-button"
+            type="primary"
+            size="large"
+            :loading="loading"
+            @click="onSubmit"
           >
-        </div>
-      </el-form>
-    </div>
+            {{ t('auth.login') }}
+          </el-button>
 
-    <forget-passwd ref="dialogRef" />
+          <div class="form-footer">
+            <span>{{ t('auth.noAccount') }}</span>
+            <el-link type="primary" @click="emitter.emit('ROUTE_CHANGE', { path: '/register' })">
+              {{ t('auth.registerNow') }}
+            </el-link>
+          </div>
+        </el-form>
+      </div>
+    </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
-.login-container {
-  position: relative;
-  height: 100vh;
+.auth-container {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  min-height: 100vh;
+  background: $color-bg-base;
   overflow: hidden;
-  flex-direction: column;
-  padding: $spacing-md 0;
+}
 
-  .login-background {
+.auth-left {
+  flex: 0 0 45%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg,
+    rgba($color-primary, 0.95) 0%,
+    rgba($color-primary-hover, 0.9) 50%,
+    rgba($color-primary-deep, 0.85) 100%
+  );
+  overflow: hidden;
+
+  &::before {
+    content: '';
     position: absolute;
-    width: 100%;
-    height: 100%;
-    background: url('@/assets/images/jks.jpg') no-repeat center/cover;
-    filter: blur(1px);
-    transform: scale(1.02);
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: grid-flow 20s linear infinite;
+  }
 
-    .background-overlay {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.4);
+  .brand-section {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: $spacing-xl;
+    color: white;
+
+    .brand-title {
+      font-size: 4rem;
+      font-weight: 700;
+      margin: 0 0 $spacing-md;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, white, rgba(255, 255, 255, 0.8));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: title-glow 3s ease-in-out infinite;
+    }
+
+    .brand-subtitle {
+      font-size: 1.25rem;
+      margin: 0;
+      opacity: 0.9;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
   }
 
-  .login-card {
-    position: relative;
-    width: 90%;
-    max-width: 420px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: $radius-lg;
-    box-shadow: $shadow-lg;
-    padding: 40px;
-    transform: translateY(-10%);
-    transition: all $transition-slow;
+  .decoration-area {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
 
-    .card-header {
-      text-align: center;
-      margin-bottom: 32px;
+    .floating-shape {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
 
-      h1 {
-        font-size: 24px;
-        color: $color-text-primary;
-        margin-bottom: $spacing-sm;
+      &.shape-1 {
+        width: 300px;
+        height: 300px;
+        top: 10%;
+        right: 10%;
+        animation: float-1 20s ease-in-out infinite;
       }
 
-      p {
-        color: $color-text-secondary;
-        font-size: 14px;
+      &.shape-2 {
+        width: 200px;
+        height: 200px;
+        bottom: 20%;
+        left: 15%;
+        animation: float-2 15s ease-in-out infinite;
+      }
+
+      &.shape-3 {
+        width: 150px;
+        height: 150px;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: float-3 18s ease-in-out infinite;
       }
     }
 
-    .login-form {
-      .register-tip {
-        text-align: center;
-        margin-top: $spacing-md;
+    .grid-pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 100px 100px;
+      animation: grid-move 30s linear infinite;
+    }
+  }
+}
+
+.auth-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-xl;
+  background: $color-bg-base;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at top right, rgba($color-primary, 0.03), transparent 50%);
+    pointer-events: none;
+  }
+
+  .form-container {
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    z-index: 1;
+
+    .form-header {
+      margin-bottom: $spacing-xl;
+
+      h2 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: $color-text-primary;
+        margin: 0 0 $spacing-xs;
+        letter-spacing: -0.01em;
+      }
+
+      p {
+        font-size: 0.9375rem;
         color: $color-text-secondary;
-        font-size: 14px;
+        margin: 0;
+      }
+    }
 
-        .el-link {
-          margin-left: $spacing-sm;
+    .auth-form {
+      .el-form-item {
+        margin-bottom: $spacing-lg;
+
+        &:last-of-type {
+          margin-bottom: $spacing-md;
         }
       }
 
-      .form-group {
-        margin-bottom: 22px;
+      :deep(.el-input__wrapper) {
+        padding: $spacing-sm $spacing-md;
+        background: $color-bg-card;
+        border: 1px solid $color-border;
+        border-radius: $radius-md;
+        box-shadow: none;
+        transition: all $transition-base;
 
-        .custom-input {
-          :deep(.el-input__inner) {
-            height: 44px;
-            border-radius: $radius-sm;
-            padding-left: 40px;
-            background: $color-bg-hover;
-            transition: all $transition-base;
+        &:hover {
+          border-color: $color-primary-light;
+        }
 
-            &:focus {
-              background: $color-bg-card;
-              border-color: $color-primary;
-              box-shadow: $shadow-focus;
-            }
-          }
-
-          :deep(.el-input__prefix) {
-            left: 12px;
-            display: flex;
-            align-items: center;
-          }
+        &.is-focus {
+          border-color: $color-primary;
+          box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
         }
       }
 
-      .form-options {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 18px 0;
+      :deep(.el-input__inner) {
+        color: $color-text-primary;
+        font-size: 0.9375rem;
 
-        :deep(.el-checkbox) {
+        &::placeholder {
+          color: $color-text-placeholder;
+        }
+      }
+
+      :deep(.el-checkbox) {
+        .el-checkbox__label {
           color: $color-text-secondary;
+          font-size: 0.875rem;
+        }
+
+        .el-checkbox__inner {
+          border-color: $color-border;
+        }
+
+        &.is-checked .el-checkbox__inner {
+          background-color: $color-primary;
+          border-color: $color-primary;
         }
       }
 
-      .login-button {
+      .submit-button {
         width: 100%;
-        height: 44px;
-        font-size: 16px;
-        letter-spacing: 2px;
+        height: 48px;
+        font-size: 1rem;
+        font-weight: 500;
         background: $color-primary;
         border: none;
+        border-radius: $radius-md;
+        letter-spacing: 0.02em;
         transition: all $transition-base;
+        position: relative;
+        overflow: hidden;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 0;
+          height: 0;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.2);
+          transform: translate(-50%, -50%);
+          transition: width 0.6s, height 0.6s;
+        }
+
+        &:hover::before {
+          width: 300px;
+          height: 300px;
+        }
 
         &:hover {
           background: $color-primary-hover;
           transform: translateY(-2px);
-          box-shadow: $shadow-md;
+          box-shadow: 0 8px 16px rgba($color-primary, 0.3);
         }
 
         &:active {
           transform: translateY(0);
         }
       }
+
+      .form-footer {
+        text-align: center;
+        margin-top: $spacing-lg;
+        font-size: 0.875rem;
+        color: $color-text-secondary;
+
+        .el-link {
+          margin-left: $spacing-xs;
+          font-weight: 500;
+        }
+      }
     }
   }
 }
 
-.mobile-auth-header {
-  width: min(420px, 90%);
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: $spacing-md;
-  z-index: 1;
-
-  .nav-icon {
-    width: 42px;
-    height: 42px;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    background-color: transparent;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: $spacing-xs;
-    transition: all $transition-base;
-
-    &:hover {
-      border-color: $color-primary-light;
-      background: $color-bg-hover;
-    }
-
-    span {
-      display: block;
-      width: 20px;
-      height: 2px;
-      background-color: $color-text-primary;
-    }
-
-    &.profile {
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      gap: 0;
-
-      :deep(.el-icon) {
-        color: $color-text-primary;
-      }
-    }
+@keyframes grid-flow {
+  0% {
+    transform: translate(0, 0);
   }
-
-  .mobile-title {
-    text-align: center;
-    flex: 1;
-
-    .title-text {
-      margin: 0;
-      letter-spacing: 0.2em;
-      font-size: 18px;
-      color: $color-text-primary;
-    }
-
-    .subtitle {
-      margin: $spacing-xs 0 0;
-      font-size: 12px;
-      color: $color-text-secondary;
-    }
+  100% {
+    transform: translate(50px, 50px);
   }
 }
 
-@media (max-width: 480px) {
-  .login-card {
-    padding: $spacing-lg;
-    width: 85%;
+@keyframes title-glow {
+  0%, 100% {
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+  }
+  50% {
+    text-shadow: 0 0 40px rgba(255, 255, 255, 0.8);
+  }
+}
 
-    .card-header {
-      h1 {
-        font-size: 20px;
-      }
+@keyframes float-1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(30px, -30px) scale(1.1);
+  }
+}
 
-      p {
-        font-size: 13px;
-      }
+@keyframes float-2 {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(-20px, 20px) rotate(180deg);
+  }
+}
+
+@keyframes float-3 {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+@keyframes grid-move {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .auth-left {
+    flex: 0 0 40%;
+
+    .brand-section .brand-title {
+      font-size: 3rem;
     }
   }
 }
 
 @media (max-width: 768px) {
-  .login-container {
-    height: auto;
-    min-height: 100vh;
-    padding: $spacing-lg 0 40px;
-    background-color: $color-bg-base;
+  .auth-container {
+    flex-direction: column;
+  }
 
-    .login-background {
-      display: none;
+  .auth-left {
+    flex: 0 0 auto;
+    min-height: 40vh;
+    padding: $spacing-xl;
+
+    .brand-section {
+      padding: $spacing-md;
+
+      .brand-title {
+        font-size: 2.5rem;
+      }
+
+      .brand-subtitle {
+        font-size: 1rem;
+      }
+    }
+
+    .decoration-area .floating-shape {
+      &.shape-1 {
+        width: 200px;
+        height: 200px;
+      }
+
+      &.shape-2 {
+        width: 150px;
+        height: 150px;
+      }
+
+      &.shape-3 {
+        width: 100px;
+        height: 100px;
+      }
     }
   }
 
-  .login-card {
-    width: 90%;
-    max-width: 420px;
-    background: $color-bg-card;
-    border-radius: $radius-md;
-    box-shadow: none;
-    border: 1px solid $color-border;
+  .auth-right {
     padding: $spacing-lg;
-    transform: none;
-  }
 
-  .mobile-auth-header {
-    display: flex;
-  }
+    .form-container {
+      max-width: 100%;
 
-  .login-button {
-    background: $color-primary !important;
-    border: none !important;
+      .form-header h2 {
+        font-size: 1.5rem;
+      }
+    }
   }
 }
 </style>

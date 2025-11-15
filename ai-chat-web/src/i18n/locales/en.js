@@ -31,6 +31,7 @@ export default {
     password: 'Password',
     email: 'Email',
     phone: 'Phone',
+    confirmPassword: 'Confirm Password',
     rememberMe: 'Remember me',
     forgotPassword: 'Forgot password?',
     noAccount: "Don't have an account?",

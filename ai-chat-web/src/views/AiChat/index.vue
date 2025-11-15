@@ -142,7 +142,7 @@ watch(isStreaming, (val) => {
                 <div class="footer-container">
                   <el-button
                     @click="handleCopy(item.content)"
-                    color="#626aef"
+                    :color="$colorPrimary"
                     :icon="DocumentCopy"
                     size="small"
                     circle
@@ -181,14 +181,14 @@ watch(isStreaming, (val) => {
   --chat-user-bubble-max-width: 520px;
   min-height: 100%;
   height: 100%;
-  padding: 24px clamp(32px, 6vw, 120px) 16px;
+  padding: $spacing-md clamp(32px, 6vw, 120px) $spacing-sm;
   width: 100%;
   max-width: $ai-content-width;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  gap: 12px;
+  gap: $radius-md;
 
   .chat-panel {
     flex: 1;
@@ -196,7 +196,7 @@ watch(isStreaming, (val) => {
     flex-direction: column;
     min-height: 0;
     --el-bubble-list-max-height: none;
-    padding-bottom: 16px;
+    padding-bottom: $spacing-sm;
     position: relative;
   }
 
@@ -221,7 +221,7 @@ watch(isStreaming, (val) => {
       height: 56px;
       pointer-events: none;
       z-index: 2;
-      background: linear-gradient(to bottom, #f4f5f7, rgba(244, 245, 247, 0));
+      background: linear-gradient(to bottom, $color-bg-base, rgba($color-bg-base, 0));
     }
 
     &::after {
@@ -233,9 +233,9 @@ watch(isStreaming, (val) => {
       height: 56px;
       pointer-events: none;
       z-index: 2;
-      background: linear-gradient(to top, #f4f5f7, rgba(244, 245, 247, 0));
+      background: linear-gradient(to top, $color-bg-base, rgba($color-bg-base, 0));
       opacity: 1;
-      transition: opacity 0.2s ease;
+      transition: opacity $transition-base;
     }
 
     &.is-bottom::after {
@@ -264,9 +264,9 @@ watch(isStreaming, (val) => {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 24px clamp(28px, 5vw, 96px) 16px;
+    padding: $spacing-md clamp(28px, 5vw, 96px) $spacing-sm;
     box-sizing: border-box;
-    gap: 16px;
+    gap: $spacing-sm;
     margin: 0 auto;
     width: 100%;
   }
@@ -275,7 +275,7 @@ watch(isStreaming, (val) => {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: $spacing-sm;
     margin: 0 auto;
   }
   .scroll-bottom-entry {
@@ -285,25 +285,26 @@ watch(isStreaming, (val) => {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(15, 20, 35, 0.18);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    color: #fefefe;
+    border: 1px solid $color-border;
+    background: $color-bg-card;
+    color: $color-primary;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow:
-      0 8px 24px rgba(0, 0, 0, 0.25),
-      inset 0 0 20px rgba(255, 255, 255, 0.08);
+    box-shadow: $shadow-lg;
     z-index: 5;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: all $transition-base;
     transform: translate(-50%, 0);
 
     &:hover {
       transform: translate(-50%, -4px);
-      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.35);
+      box-shadow: $shadow-lg, $shadow-focus;
+      background: $color-bg-hover;
+    }
+
+    &:active {
+      transform: translate(-50%, -2px);
     }
 
     .el-icon {
@@ -314,21 +315,21 @@ watch(isStreaming, (val) => {
       position: absolute;
       inset: -6px;
       border-radius: 50%;
-      border: 2px solid rgba(98, 106, 239, 0.3);
+      border: 2px solid rgba($color-primary, 0.3);
       opacity: 0;
     }
 
     &.is-streaming .glow-ring {
       opacity: 1;
-      border-color: rgba(98, 106, 239, 0.7);
+      border-color: rgba($color-primary, 0.7);
       animation: spin-glow 1.4s linear infinite;
     }
   }
 
   .welcome-message {
     text-align: center;
-    padding: 40px 24px;
-    color: #666;
+    padding: 40px $spacing-md;
+    color: $color-text-secondary;
     font-size: 16px;
     line-height: 1.8;
   }
@@ -336,20 +337,20 @@ watch(isStreaming, (val) => {
   .btn-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: $radius-md;
   }
   .content-wrapper {
-    padding: 16px;
-    background: #ffffff;
-    border-radius: 16px;
-    border: 1px solid #ececec;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    padding: $spacing-sm;
+    background: transparent;
+    border-radius: $radius-lg;
+    border: none;
+    box-shadow: none;
     width: fit-content;
     max-width: var(--chat-ai-bubble-max-width, min(780px, 85%));
 
     .content-text {
       font-size: 14px;
-      color: #2c3e50;
+      color: $color-text-primary;
       line-height: 1.7;
       position: relative;
       word-break: break-word;
@@ -367,11 +368,12 @@ watch(isStreaming, (val) => {
     .footer-time {
       font-size: 12px;
       margin-top: 3px;
+      color: $color-text-tertiary;
     }
   }
   .footer-container {
     :deep(.el-button + .el-button) {
-      margin-left: 8px;
+      margin-left: $spacing-xs;
     }
   }
 }
@@ -390,7 +392,7 @@ watch(isStreaming, (val) => {
     --chat-ai-bubble-max-width: 100%;
     --chat-user-bubble-max-width: 100%;
     width: 100%;
-    padding: 0 16px 24px;
+    padding: 0 $spacing-sm $spacing-md;
     height: auto;
     min-height: auto;
 
@@ -401,8 +403,8 @@ watch(isStreaming, (val) => {
   }
 
   .content-wrapper {
-    background: #ffffff;
-    border: 1px solid #e0e0e0;
+    background: transparent;
+    border: none;
     border-radius: 10px;
 
     &::before {
@@ -411,7 +413,7 @@ watch(isStreaming, (val) => {
 
     .content-text {
       font-size: 15px;
-      color: #222222;
+      color: $color-text-primary;
     }
   }
 
@@ -421,7 +423,7 @@ watch(isStreaming, (val) => {
   }
 
   .chat-scrollbar__view {
-    padding: 16px 12px 12px;
+    padding: $spacing-sm $radius-md $radius-md;
   }
 
   .content-wrapper {
@@ -432,14 +434,14 @@ watch(isStreaming, (val) => {
   .mobile-session-info {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px 0 18px;
+    gap: $spacing-xs;
+    padding: $radius-md 0 18px;
 
     .session-block {
       display: flex;
       justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid #e5e5e5;
+      padding: $spacing-xs 0;
+      border-bottom: 1px solid $color-divider;
 
       &:last-child {
         border-bottom: none;
@@ -448,12 +450,12 @@ watch(isStreaming, (val) => {
       .label {
         font-size: 12px;
         letter-spacing: 0.1em;
-        color: #6a6a6a;
+        color: $color-text-secondary;
       }
 
       .value {
         font-size: 12px;
-        color: #1a1a1a;
+        color: $color-text-primary;
       }
     }
   }

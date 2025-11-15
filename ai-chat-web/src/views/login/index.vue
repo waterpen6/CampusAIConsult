@@ -146,7 +146,7 @@ const showDialog = () => {
   align-items: center;
   overflow: hidden;
   flex-direction: column;
-  padding: 20px 0;
+  padding: $spacing-md 0;
 
   .login-background {
     position: absolute;
@@ -169,11 +169,11 @@ const showDialog = () => {
     width: 90%;
     max-width: 420px;
     background: rgba(255, 255, 255, 0.95);
-    border-radius: 16px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    border-radius: $radius-lg;
+    box-shadow: $shadow-lg;
     padding: 40px;
     transform: translateY(-10%);
-    transition: all 0.3s ease;
+    transition: all $transition-slow;
 
     .card-header {
       text-align: center;
@@ -181,12 +181,12 @@ const showDialog = () => {
 
       h1 {
         font-size: 24px;
-        color: #303133;
-        margin-bottom: 8px;
+        color: $color-text-primary;
+        margin-bottom: $spacing-sm;
       }
 
       p {
-        color: #909399;
+        color: $color-text-secondary;
         font-size: 14px;
       }
     }
@@ -194,12 +194,12 @@ const showDialog = () => {
     .login-form {
       .register-tip {
         text-align: center;
-        margin-top: 20px;
-        color: #606266;
+        margin-top: $spacing-md;
+        color: $color-text-secondary;
         font-size: 14px;
 
         .el-link {
-          margin-left: 8px;
+          margin-left: $spacing-sm;
         }
       }
 
@@ -209,15 +209,15 @@ const showDialog = () => {
         .custom-input {
           :deep(.el-input__inner) {
             height: 44px;
-            border-radius: 8px;
+            border-radius: $radius-sm;
             padding-left: 40px;
-            background: #f5f7fa;
-            transition: all 0.3s;
+            background: $color-bg-hover;
+            transition: all $transition-base;
 
             &:focus {
-              background: #fff;
-              border-color: #409eff;
-              box-shadow: 0 0 8px rgba(64, 158, 255, 0.2);
+              background: $color-bg-card;
+              border-color: $color-primary;
+              box-shadow: $shadow-focus;
             }
           }
 
@@ -236,7 +236,7 @@ const showDialog = () => {
         margin: 18px 0;
 
         :deep(.el-checkbox) {
-          color: #606266;
+          color: $color-text-secondary;
         }
       }
 
@@ -245,13 +245,14 @@ const showDialog = () => {
         height: 44px;
         font-size: 16px;
         letter-spacing: 2px;
-        background: linear-gradient(45deg, #409eff, #79bbff);
+        background: $color-primary;
         border: none;
-        transition: all 0.3s;
+        transition: all $transition-base;
 
         &:hover {
-          opacity: 0.9;
-          transform: translateY(-1px);
+          background: $color-primary-hover;
+          transform: translateY(-2px);
+          box-shadow: $shadow-md;
         }
 
         &:active {
@@ -267,25 +268,31 @@ const showDialog = () => {
   display: none;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: $spacing-md;
   z-index: 1;
 
   .nav-icon {
     width: 42px;
     height: 42px;
-    border: 1px solid #111;
-    border-radius: 10px;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
     background-color: transparent;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: $spacing-xs;
+    transition: all $transition-base;
+
+    &:hover {
+      border-color: $color-primary-light;
+      background: $color-bg-hover;
+    }
 
     span {
       display: block;
       width: 20px;
       height: 2px;
-      background-color: #111;
+      background-color: $color-text-primary;
     }
 
     &.profile {
@@ -295,7 +302,7 @@ const showDialog = () => {
       gap: 0;
 
       :deep(.el-icon) {
-        color: #111;
+        color: $color-text-primary;
       }
     }
   }
@@ -308,20 +315,20 @@ const showDialog = () => {
       margin: 0;
       letter-spacing: 0.2em;
       font-size: 18px;
-      color: #111;
+      color: $color-text-primary;
     }
 
     .subtitle {
-      margin: 4px 0 0;
+      margin: $spacing-xs 0 0;
       font-size: 12px;
-      color: #7a7a7a;
+      color: $color-text-secondary;
     }
   }
 }
 
 @media (max-width: 480px) {
   .login-card {
-    padding: 24px;
+    padding: $spacing-lg;
     width: 85%;
 
     .card-header {
@@ -340,8 +347,8 @@ const showDialog = () => {
   .login-container {
     height: auto;
     min-height: 100vh;
-    padding: 24px 0 40px;
-    background-color: #f7f7f7;
+    padding: $spacing-lg 0 40px;
+    background-color: $color-bg-base;
 
     .login-background {
       display: none;
@@ -351,11 +358,11 @@ const showDialog = () => {
   .login-card {
     width: 90%;
     max-width: 420px;
-    background: #ffffff;
-    border-radius: 14px;
+    background: $color-bg-card;
+    border-radius: $radius-md;
     box-shadow: none;
-    border: 1px solid #dedede;
-    padding: 24px;
+    border: 1px solid $color-border;
+    padding: $spacing-lg;
     transform: none;
   }
 
@@ -364,8 +371,8 @@ const showDialog = () => {
   }
 
   .login-button {
-    background: #111 !important;
-    border: 1px solid #111 !important;
+    background: $color-primary !important;
+    border: none !important;
   }
 }
 </style>

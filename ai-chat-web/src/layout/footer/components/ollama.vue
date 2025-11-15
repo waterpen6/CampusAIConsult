@@ -36,29 +36,38 @@ onMounted(async () => {
 </template>
 
 <style scoped lang="scss">
-/* 深度思考容器样式 */
 .thinking-container {
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 3px 12px;
-  border: 1px solid silver;
+  border: 1px solid $color-border;
   border-radius: 15px;
   cursor: pointer;
   font-size: 14px;
-  /* 深度思考文字样式 */
+  transition: all $transition-base;
+
+  &:hover {
+    border-color: $color-primary-light;
+    background: $color-bg-hover;
+  }
+
   .thinking-text {
     padding: 5px;
   }
 }
 
-/* 修复样式优先级 */
 .isSelect {
-  color: #626aef !important; // 确保颜色生效
-  border: 1px solid #626aef !important; // 确保边框颜色生效
-  background-color: rgba(98, 106, 239, 0.1); // 添加背景色增强视觉效果
+  color: $color-primary !important;
+  border: 1px solid $color-primary !important;
+  background-color: $color-primary-light;
   border-radius: 15px;
   padding: 3px 12px;
   font-weight: 700;
+
+  &:hover {
+    border-color: $color-primary-hover !important;
+    background-color: rgba(16, 185, 129, 0.15);
+  }
 }
 </style>

@@ -625,13 +625,13 @@ onUnmounted(() => {
       .logo {
         width: 2rem;
         height: 2rem;
-        color: #9333ea;
+        color: $color-primary;
       }
 
       .title {
         font-size: 1.5rem;
         font-weight: bold;
-        background: linear-gradient(120deg, #9333ea 0%, #c026d3 100%);
+        background: linear-gradient(120deg, $color-primary 0%, $color-primary-hover 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
       }
@@ -662,7 +662,7 @@ onUnmounted(() => {
           padding: 0.5rem 0.75rem;
           border: none;
           border-radius: 0.5rem;
-          background: #9333ea;
+          background: $color-primary;
           color: white;
           font-size: 0.875rem;
           cursor: pointer;
@@ -695,11 +695,11 @@ onUnmounted(() => {
           background: rgba(147, 51, 234, 0.1);
 
           .icon {
-            color: #9333ea;
+            color: $color-primary;
           }
 
           .title {
-            color: #9333ea;
+            color: $color-primary;
           }
         }
 
@@ -855,7 +855,7 @@ onUnmounted(() => {
           background: rgba(147, 51, 234, 0.8);
 
           &:hover {
-            background: #9333ea;
+            background: $color-primary;
           }
         }
       }
@@ -943,8 +943,8 @@ onUnmounted(() => {
     text-align: center;
 
     .highlight {
-      color: #9333ea;
-      background: linear-gradient(120deg, #9333ea 0%, #c026d3 100%);
+      color: $color-primary;
+      background: linear-gradient(120deg, $color-primary 0%, $color-primary-hover 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -964,7 +964,7 @@ onUnmounted(() => {
     backdrop-filter: blur(10px);
 
     &.dragging {
-      border-color: #9333ea;
+      border-color: $color-primary;
       background: rgba(147, 51, 234, 0.05);
     }
 
@@ -1019,7 +1019,7 @@ onUnmounted(() => {
       .upload-icon {
         width: 4rem;
         height: 4rem;
-        color: #9333ea;
+        color: $color-primary;
       }
 
       .upload-text {
@@ -1032,7 +1032,7 @@ onUnmounted(() => {
       }
 
       .upload-button {
-        background: #9333ea;
+        background: $color-primary;
         color: white;
         border: none;
         padding: 0.75rem 2rem;
@@ -1049,7 +1049,7 @@ onUnmounted(() => {
         }
 
         &.uploading {
-          background: #9333ea80;
+          background: $color-primary80;
           cursor: not-allowed;
         }
 
@@ -1069,7 +1069,7 @@ onUnmounted(() => {
       background: rgba(40, 40, 40, 0.5);
 
       &.dragging {
-        border-color: #9333ea;
+        border-color: $color-primary;
         background: rgba(147, 51, 234, 0.1);
       }
 

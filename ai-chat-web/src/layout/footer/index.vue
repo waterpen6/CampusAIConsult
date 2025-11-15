@@ -40,7 +40,7 @@ const isMobile = breakpoints.smaller('tablet')
             @click="aiStore.handleSubmit()"
             v-loading="senderLoading"
             class="promotion-button"
-            color="#111111"
+            :color="$colorPrimary"
             circle
           >
             <el-icon><Promotion /></el-icon>
@@ -61,10 +61,10 @@ const isMobile = breakpoints.smaller('tablet')
   display: block;
   width: 100%;
   max-width: $ai-content-width;
-  margin: 24px auto 0;
+  margin: $spacing-md auto 0;
   position: relative;
-  padding: 0 10vw 16px;
-  background-color: #f4f5f7;
+  padding: 0 10vw $spacing-sm;
+  background-color: $color-bg-base;
 
   :deep(.vep-mention-sender),
   :deep(.vep-mention-sender__main),
@@ -78,23 +78,25 @@ const isMobile = breakpoints.smaller('tablet')
     margin: 0 !important;
     min-width: 0;
     max-width: none;
-    background-color: #ffffff !important;
-    border: 1px solid #d9d9d9;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    background-color: $color-bg-card !important;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-md;
     overflow: hidden;
     position: relative;
+    transition: all $transition-base;
   }
 
   :deep(.el-sender)::after {
-    border-color: #d9d9d9 !important;
+    border-color: $color-border !important;
     border-radius: inherit !important;
     background-color: transparent !important;
   }
 
   :deep(.el-sender:focus-within) {
-    background-color: #ffffff !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    background-color: $color-bg-card !important;
+    border-color: $color-primary-light;
+    box-shadow: $shadow-focus, $shadow-lg;
   }
 
   :deep(.el-sender .el-sender-header),
@@ -105,7 +107,7 @@ const isMobile = breakpoints.smaller('tablet')
   :deep(.el-sender .el-sender-updown-wrap .el-sender-prefix),
   :deep(.el-sender .el-sender-action-list),
   :deep(.el-sender .el-sender-action-list-presets) {
-    background-color: #ffffff !important;
+    background-color: $color-bg-card !important;
   }
 
   :deep(.el-sender .el-textarea__inner),
@@ -114,38 +116,50 @@ const isMobile = breakpoints.smaller('tablet')
   :deep(.el-mention__area),
   :deep(.el-mention__textarea),
   :deep(.el-mention__textarea textarea) {
-    background-color: #ffffff !important;
+    background-color: $color-bg-card !important;
+    color: $color-text-primary;
   }
 }
 
 .prefix-container {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-right: 16px;
+  gap: $radius-md;
+  padding-right: $spacing-sm;
 }
 
 .action-list-container {
-  padding-left: 16px;
+  padding-left: $spacing-sm;
 }
 
 .promotion-button {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: 1px solid #111;
-  background-color: #111;
+  border: none;
+  background-color: $color-primary;
+  transition: all $transition-base;
+
+  &:hover {
+    background-color: $color-primary-hover;
+    transform: scale(1.05);
+    box-shadow: $shadow-md;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
 
   .el-icon {
-    color: #ffffff;
+    color: $color-bg-card;
     font-size: 18px;
   }
 }
 
 .mobile-quick-actions {
-  margin-top: 12px;
+  margin-top: $radius-md;
   display: flex;
-  gap: 12px;
+  gap: $radius-md;
 
   > * {
     flex: 1;
@@ -157,22 +171,22 @@ const isMobile = breakpoints.smaller('tablet')
     width: 100%;
     max-width: 100%;
     margin: 0 auto;
-    padding: 0 12px 12px;
-    background-color: #f4f5f7;
+    padding: 0 $radius-md $radius-md;
+    background-color: $color-bg-base;
 
     :deep(.el-sender),
     :deep(.mention-sender),
     :deep(.vep-mention-sender) {
       width: 100%;
-      border-radius: 12px;
-      border: 1px solid #d9d9d9;
-      background-color: #ffffff !important;
+      border-radius: $radius-md;
+      border: 1px solid $color-border;
+      background-color: $color-bg-card !important;
     }
   }
 
   .action-list-container {
     border-left: none;
-    padding-left: 8px;
+    padding-left: $spacing-xs;
   }
 
   .compact-action {

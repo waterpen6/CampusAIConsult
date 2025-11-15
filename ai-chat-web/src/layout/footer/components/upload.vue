@@ -36,7 +36,7 @@ const customRequest = () => {};
     :on-change="handleChange"
     :http-request="customRequest"
   >
-    <el-button round plain color="#626aef">
+    <el-button round plain :color="$colorPrimary">
       <el-icon><Paperclip /></el-icon>
     </el-button>
   </el-upload>

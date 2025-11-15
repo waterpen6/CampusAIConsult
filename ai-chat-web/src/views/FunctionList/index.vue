@@ -6,7 +6,7 @@
         <div class="logo">Heima AI Hub</div>
       </el-col>
       <el-col :span="4" class="text-right">
-        <el-icon :size="24" color="#1890ff">
+        <el-icon :size="24" :color="$colorPrimary">
           <Moon />
         </el-icon>
       </el-col>
@@ -28,7 +28,7 @@
       >
         <el-card class="app-card" shadow="hover">
           <div class="card-icon">
-            <el-icon :size="32" color="#1890ff">
+            <el-icon :size="32" :color="$colorPrimary">
               <component :is="app.icon" />
             </el-icon>
           </div>
@@ -76,48 +76,48 @@ const handleRouteChange = (path) => {
 </script>
 <style lang="scss" scoped>
 .app-container {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  background: $color-bg-base;
   min-height: 100vh;
   padding: 0;
   max-width: 1440px;
   margin: 0 auto;
 
   .nav {
-    padding: 16px 64px;
+    padding: $spacing-md 64px;
     background: rgba(255, 255, 255, 0.95);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    box-shadow: $shadow-md;
     position: sticky;
     top: 0;
     z-index: 1000;
     backdrop-filter: blur(8px);
 
     .logo {
-      color: #1a1a1a;
+      color: $color-text-primary;
       font-size: 28px;
       font-weight: 700;
       letter-spacing: 1px;
-      background: linear-gradient(45deg, #1890ff 30%, #2058ff 100%);
+      background: linear-gradient(45deg, $color-primary 30%, $color-primary-hover 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      transition: all 0.3s ease;
+      transition: all $transition-base;
     }
 
     .el-icon {
       cursor: pointer;
-      padding: 8px;
+      padding: $spacing-sm;
       border-radius: 50%;
-      transition: all 0.3s ease;
+      transition: all $transition-base;
 
       &:hover {
-        background: rgba(24, 144, 255, 0.1);
+        background: $color-primary-light;
         transform: rotate(15deg);
       }
     }
   }
 
   .main-title {
-    color: #1a1a1a;
+    color: $color-text-primary;
     font-size: 40px;
     text-align: center;
     margin: 80px 0 60px;
@@ -129,8 +129,8 @@ const handleRouteChange = (path) => {
       display: block;
       width: 60px;
       height: 3px;
-      background: #1890ff;
-      margin: 16px auto 0;
+      background: $color-primary;
+      margin: $spacing-md auto 0;
       border-radius: 2px;
     }
   }
@@ -141,10 +141,10 @@ const handleRouteChange = (path) => {
 
     .app-card {
       margin-bottom: 30px;
-      border-radius: 16px;
-      border: none;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      background: rgba(255, 255, 255, 0.9);
+      border-radius: $radius-lg;
+      border: 1px solid $color-border;
+      transition: all $transition-slow;
+      background: $color-bg-card;
       backdrop-filter: blur(8px);
       height: 240px;
       display: flex;
@@ -153,54 +153,53 @@ const handleRouteChange = (path) => {
       align-items: center;
       text-align: center;
       cursor: pointer;
+
       &:hover {
         transform: translateY(-8px);
-        box-shadow: 0 12px 24px rgba(24, 144, 255, 0.15);
+        box-shadow: $shadow-lg;
+        border-color: $color-primary-light;
       }
 
       .card-icon {
         width: 56px;
         height: 56px;
-        background: linear-gradient(
-          135deg,
-          rgba(24, 144, 255, 0.1) 0%,
-          rgba(24, 144, 255, 0.2) 100%
-        );
-        margin: 0 auto 20px;
-        border-radius: 14px;
-        transition: all 0.3s ease;
+        background: $color-primary-light;
+        margin: 0 auto $spacing-md;
+        border-radius: $radius-md;
+        transition: all $transition-base;
         display: flex;
         justify-content: center;
         align-items: center;
+
         .el-icon {
-          transition: all 0.3s ease;
+          transition: all $transition-base;
         }
       }
 
       .card-title {
-        color: #1a1a1a;
+        color: $color-text-primary;
         font-size: 20px;
-        margin-bottom: 12px;
+        margin-bottom: $spacing-sm;
         font-weight: 600;
         letter-spacing: 0.5px;
       }
 
       .card-desc {
-        color: #666;
+        color: $color-text-secondary;
         font-size: 14px;
         line-height: 1.6;
-        padding: 0 16px;
+        padding: 0 $spacing-md;
       }
     }
 
     :deep(.el-card__body) {
-      padding: 40px 24px;
+      padding: 40px $spacing-lg;
     }
   }
 
   @media (max-width: 768px) {
     .nav {
-      padding: 12px 24px;
+      padding: $spacing-sm $spacing-lg;
 
       .logo {
         font-size: 22px;
@@ -213,7 +212,7 @@ const handleRouteChange = (path) => {
     }
 
     .card-container {
-      padding: 0 24px;
+      padding: 0 $spacing-lg;
 
       .app-card {
         height: 200px;

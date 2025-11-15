@@ -22,17 +22,28 @@ const { t } = useI18n();
   justify-content: center;
   gap: 6px;
   padding: 10px 12px;
-  border: 1px solid #111111;
+  border: 1px solid $color-border;
   border-radius: 10px;
   cursor: pointer;
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  transition: all $transition-base;
+
+  &:hover {
+    border-color: $color-primary-light;
+    background: $color-bg-hover;
+  }
 }
 
 .isSelect {
-  color: #ffffff;
-  border-color: #111111;
-  background-color: #111111;
+  color: $color-bg-card;
+  border-color: $color-primary;
+  background-color: $color-primary;
+
+  &:hover {
+    background-color: $color-primary-hover;
+    border-color: $color-primary-hover;
+  }
 }
 </style>

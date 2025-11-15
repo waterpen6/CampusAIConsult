@@ -1,20 +1,65 @@
-// 侧边栏宽度
+// ============================================
+// 设计Token系统 - 清新淡雅主题
+// ============================================
+
+// 主色系 (翠绿色 - 生机活力)
+$color-primary: #10b981;
+$color-primary-hover: #059669;
+$color-primary-light: #d1fae5;
+$color-primary-deep: #047857;
+
+// 中性色系 (清新柔和)
+$color-bg-base: #f8fafb;
+$color-bg-card: #ffffff;
+$color-bg-sidebar: #fefffe;
+$color-bg-hover: #f0fdf4;
+$color-border: #e2e8f0;
+$color-divider: #f1f5f9;
+
+// 文字色系
+$color-text-primary: #1e293b;
+$color-text-secondary: #64748b;
+$color-text-tertiary: #94a3b8;
+$color-text-placeholder: #cbd5e1;
+
+// 功能色系
+$color-success: #10b981;
+$color-danger: #ef4444;
+$color-warning: #f59e0b;
+$color-info: #3b82f6;
+
+// 圆角系统
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$radius-full: 9999px;
+
+// 阴影系统 (轻盈柔和)
+$shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+$shadow-md: 0 2px 8px rgba(15, 23, 42, 0.04);
+$shadow-lg: 0 4px 16px rgba(15, 23, 42, 0.06);
+$shadow-focus: 0 0 0 3px rgba(16, 185, 129, 0.1);
+
+// 间距系统 (8px倍数)
+$spacing-xs: 8px;
+$spacing-sm: 16px;
+$spacing-md: 24px;
+$spacing-lg: 32px;
+$spacing-xl: 48px;
+
+// 布局尺寸
 $sidebar-width: 300px;
-// 侧边栏背景颜色
-$sidebar-bg-color: #f9fbff;
-// 顶部标题高度
+$sidebar-bg-color: $color-bg-sidebar;
 $header-height: 60px;
-// top 栏高度
 $top-height: 60px;
-
-// 底部输入框高度
 $footer-height: 60px;
-
-// ai对话内容宽度百分比
 $ai-content-width: clamp(1080px, 96vw, 2200px);
-
-// 输入框宽度
 $input-width: 70%;
+
+// 过渡动画
+$transition-fast: 0.15s ease;
+$transition-base: 0.2s ease;
+$transition-slow: 0.3s ease;
 
 
 

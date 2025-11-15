@@ -40,56 +40,55 @@ const { t } = useI18n();
   min-height: 70vh;
   position: relative;
   overflow: hidden;
-  padding: 24px;
+  padding: $spacing-md;
 
   .prompt-container {
     max-width: 500px;
     padding: 40px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba($color-bg-card, 0.95);
     border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-    backdrop-filter: blur(5px);
+    box-shadow: $shadow-lg;
+    backdrop-filter: blur(8px);
+    border: 1px solid $color-border;
     position: relative;
     z-index: 2;
     transform: translateY(0);
-    transition: transform 0.3s ease;
+    transition: transform $transition-slow;
 
     .icon-box {
-      margin: 0 auto 24px;
-      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      margin: 0 auto $spacing-md;
+      background: $color-primary;
       width: 100px;
       height: 100px;
-      border-radius: 24px;
+      border-radius: $spacing-md;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 20px rgba(106, 17, 203, 0.2);
-      transition: all 0.3s ease;
+      box-shadow: $shadow-md;
+      transition: all $transition-slow;
 
       &:hover {
         transform: scale(1.05) rotate(5deg);
+        background: $color-primary-hover;
       }
 
       .sparkle-icon {
         font-size: 48px;
-        color: white;
+        color: $color-bg-card;
       }
     }
 
     .prompt-title {
       font-size: 28px;
-      color: #2c3e50;
-      margin-bottom: 16px;
+      color: $color-text-primary;
+      margin-bottom: $spacing-sm;
       font-weight: 700;
-      background: linear-gradient(135deg, #2c3e50, #4ca1af);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
     }
 
     .prompt-description {
-      color: #6c757d;
+      color: $color-text-secondary;
       line-height: 1.8;
-      margin-bottom: 32px;
+      margin-bottom: $spacing-lg;
       font-size: 16px;
     }
 
@@ -97,20 +96,22 @@ const { t } = useI18n();
       padding: 14px 36px;
       font-size: 16px;
       font-weight: 500;
-      border-radius: 12px;
-      transition: all 0.3s ease;
-      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      border-radius: $radius-md;
+      transition: all $transition-base;
+      background: $color-primary;
       border: none;
-      box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+      box-shadow: $shadow-md;
+      color: $color-bg-card;
 
       .icon-left {
-        margin-right: 8px;
+        margin-right: $spacing-xs;
         font-size: 18px;
       }
 
       &:hover {
         transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(106, 17, 203, 0.4);
+        background: $color-primary-hover;
+        box-shadow: $shadow-lg;
       }
 
       &:active {
@@ -130,15 +131,15 @@ const { t } = useI18n();
     .floating-circle {
       position: absolute;
       border-radius: 50%;
-      opacity: 0.1;
-      filter: blur(30px);
+      opacity: 0.08;
+      filter: blur(40px);
       animation: float 15s infinite ease-in-out;
     }
 
     .circle-1 {
       width: 300px;
       height: 300px;
-      background: #6a11cb;
+      background: $color-primary;
       top: 20%;
       left: 10%;
       animation-delay: 0s;
@@ -147,7 +148,7 @@ const { t } = useI18n();
     .circle-2 {
       width: 200px;
       height: 200px;
-      background: #2575fc;
+      background: $color-primary-light;
       bottom: 15%;
       right: 10%;
       animation-delay: 2s;
@@ -156,7 +157,7 @@ const { t } = useI18n();
     .circle-3 {
       width: 150px;
       height: 150px;
-      background: #4ca1af;
+      background: $color-primary-hover;
       top: 60%;
       left: 30%;
       animation-delay: 4s;

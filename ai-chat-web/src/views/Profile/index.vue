@@ -175,39 +175,39 @@ const handleSubmit = async () => {
 
 <style scoped lang="scss">
 .profile-page {
-  padding: 24px;
+  padding: $spacing-lg;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  background: #ffffff;
+  gap: $spacing-md;
+  background: $color-bg-card;
   min-height: 100%;
 }
 
 .profile-header {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #d8dce3;
+  gap: $spacing-xs;
+  padding-bottom: $spacing-sm;
+  border-bottom: 1px solid $color-border;
 
   h2 {
     font-size: 22px;
-    color: #1f2937;
+    color: $color-text-primary;
     margin: 0;
   }
 
   p {
     margin: 0;
-    color: #6b7280;
+    color: $color-text-secondary;
     font-size: 14px;
   }
 }
 
 .profile-skeleton {
-  border-radius: 16px;
-  border: 1px solid #e5e7eb;
-  padding: 24px;
-  background: #ffffff;
+  border-radius: $radius-lg;
+  border: 1px solid $color-border;
+  padding: $spacing-lg;
+  background: $color-bg-card;
 }
 
 .profile-content {
@@ -218,17 +218,17 @@ const handleSubmit = async () => {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  border: 1px solid #dcdcdc;
-  border-radius: 18px;
-  background: #ffffff;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-bg-card;
 }
 
 .profile-section {
-  padding: 24px;
+  padding: $spacing-lg;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  border-right: 1px solid #dcdcdc;
+  gap: $spacing-md;
+  border-right: 1px solid $color-border;
 
   &:last-child {
     border-right: none;
@@ -238,7 +238,7 @@ const handleSubmit = async () => {
     margin: 0;
     font-size: 16px;
     letter-spacing: 0.08em;
-    color: #111111;
+    color: $color-text-primary;
   }
 }
 
@@ -253,27 +253,27 @@ const handleSubmit = async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: $spacing-md;
 }
 
 .info-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid #f1f5f9;
+  padding: $spacing-sm 0;
+  border-bottom: 1px solid $color-divider;
 
   &:last-of-type {
     border-bottom: none;
   }
 
   .label {
-    color: #6b7280;
+    color: $color-text-secondary;
     font-size: 14px;
   }
 
   .value {
-    color: #1f2937;
+    color: $color-text-primary;
     font-size: 14px;
   }
 }
@@ -291,13 +291,13 @@ const handleSubmit = async () => {
 }
 
 .status-pill.active {
-  background: #111111;
-  color: #ffffff;
+  background: $color-primary;
+  color: $color-bg-card;
 }
 
 .status-pill.inactive {
-  background: #f5f5f5;
-  color: #6b7280;
+  background: $color-bg-hover;
+  color: $color-text-secondary;
 }
 
 .profile-form {
@@ -308,15 +308,15 @@ const handleSubmit = async () => {
     margin-bottom: 18px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: $spacing-sm;
   }
 
   :deep(.el-form-item__label) {
     flex: 0 0 auto;
     width: auto;
     text-align: right;
-    color: #555555;
-    padding: 0 12px 0 0;
+    color: $color-text-secondary;
+    padding: 0 $spacing-sm 0 0;
   }
 
   :deep(.el-form-item__content) {
@@ -326,24 +326,45 @@ const handleSubmit = async () => {
 
   :deep(.el-input__wrapper) {
     width: 100%;
-    border-radius: 10px;
-    border: 1px solid #111111;
+    border-radius: $radius-md;
+    border: 1px solid $color-border;
     background-color: transparent;
     box-shadow: none;
+    transition: all $transition-base;
+
+    &:hover {
+      border-color: $color-primary-light;
+    }
+
+    &.is-focus {
+      border-color: $color-primary;
+      box-shadow: $shadow-focus;
+    }
   }
 }
 
 .contact-section .save-button {
   align-self: center;
   border-radius: 999px;
-  border: 1px solid #111111;
-  background-color: #111111;
+  border: none;
+  background-color: $color-primary;
   padding: 0 32px;
+  transition: all $transition-base;
+
+  &:hover {
+    background-color: $color-primary-hover;
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 768px) {
   .profile-page {
-    padding: 16px;
+    padding: $spacing-md;
   }
 
   .profile-board {
@@ -355,7 +376,7 @@ const handleSubmit = async () => {
 
   .profile-section {
     border-right: none;
-    border-bottom: 1px solid #dcdcdc;
+    border-bottom: 1px solid $color-border;
 
     &:last-child {
       border-bottom: none;

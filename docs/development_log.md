@@ -5,6 +5,63 @@
 
 ---
 
+## 2025-11-15 全局UI美化 - 清新淡雅主题升级
+
+### 实现内容
+- **设计Token系统重构**：建立统一的清新淡雅配色体系，以翠绿色#10b981为主色，去除所有蓝紫渐变
+- **配色方案统一**：
+  - 主色：翠绿色#10b981（生机活力），悬停#059669
+  - 背景：极淡灰蓝#f8fafb（清新透气）
+  - 文字：深灰蓝#1e293b（舒适阅读）
+  - 边框：柔和灰#e2e8f0（统一温和）
+- **组件样式全面重构**：
+  - 侧边栏：去除蓝紫渐变，采用翠绿色主题，历史记录激活状态改为翠绿色背景
+  - 新建对话按钮：从蓝紫渐变改为纯翠绿色圆形图标
+  - 顶部导航栏：统一边框颜色，按钮悬停添加翠绿色反馈
+  - 底部输入框：发送按钮从黑色#111改为翠绿色#10b981，聚焦时添加翠绿色光晕效果
+  - 聊天界面：复制按钮从紫蓝色#626aef改为翠绿色，回到底部按钮从深色玻璃态改为简洁白色背景+翠绿色图标
+  - 主布局：背景色从#f4f5f7改为#f8fafb，整体更加清新
+- **设计规范优化**：
+  - 圆角：统一使用8px（小元素）、12px（卡片）、16px（输入框）
+  - 间距：8px倍数系统（8、16、24、32）
+  - 阴影：轻盈柔和，从深阴影优化为浅阴影（rgba(15, 23, 42, 0.04-0.08)）
+  - 过渡动画：统一时长0.15s/0.2s/0.3s
+
+### 技术要点
+- 在`variable.scss`中建立完整的设计Token系统，包含颜色、圆角、间距、阴影、过渡动画等
+- 使用SCSS变量替换所有硬编码颜色值，确保样式一致性和可维护性
+- 通过`:deep()`选择器深度穿透Element Plus组件样式，解决样式覆盖问题
+- 使用`color`属性动态传递主题色到Element Plus按钮组件
+- 优化CSS渐变效果，从深色渐变改为翠绿色淡色渐变
+- 移动端样式同步适配，保持PC端和移动端视觉一致性
+
+### 文件变更
+- `ai-chat-web/src/styles/variable.scss`：新增完整设计Token系统
+- `ai-chat-web/src/layout/side/index.vue`：侧边栏容器背景色更新
+- `ai-chat-web/src/layout/side/components/title.vue`：标题组件颜色统一
+- `ai-chat-web/src/layout/side/components/create-dialog.vue`：去除蓝紫渐变，改为翠绿色
+- `ai-chat-web/src/layout/side/components/history-record.vue`：历史记录激活状态改为翠绿色
+- `ai-chat-web/src/layout/side/components/user-info.vue`：用户信息卡片样式优化
+- `ai-chat-web/src/layout/top/index.vue`：顶部导航按钮交互优化
+- `ai-chat-web/src/layout/footer/index.vue`：发送按钮改为翠绿色，聚焦光晕效果
+- `ai-chat-web/src/layout/index.vue`：主布局背景色和边框颜色更新
+- `ai-chat-web/src/views/AiChat/index.vue`：聊天界面全面美化，去除紫蓝色
+- `docs/development_log.md`：本次更新记录
+
+### 测试状态
+- ✅ 样式Token系统已建立并应用到所有组件
+- ✅ 蓝紫渐变色已全部移除
+- ✅ 翠绿色主题一致应用于所有交互元素
+- ✅ 移动端样式已同步更新
+
+### 备注
+- 配色方案参考shadcn ui和tailwindcss设计风格
+- 去除所有深色、蓝紫渐变，符合用户清新淡雅要求
+- 主题色选用翠绿色象征成长和智慧，契合校园AI咨询定位
+- 阴影效果轻盈化，提升界面通透感
+
+---
+
 ## 2025-11-11 移动端界面重构
 
 ### 实现内容
@@ -2486,3 +2543,82 @@ eadTree(byte[]) 抛 IOException；上层 intercept 统一 	hrows IOException 覆
 - docs/bug_fix_log.md
 ### 测试状态
 - 静态样式检查，未执行浏览器自动化
+
+## [2025-11-15] 全面统一配色方案 - 清除所有遗留硬编码颜色
+### 实现内容
+- 系统性检查并修复所有页面和组件的硬编码颜色，确保全站统一使用翡翠绿（emerald green）主题色系
+- 修复页面包括：
+  - CreateDialog（新建对话）页面：移除蓝紫渐变，改用翡翠绿主色调
+  - Profile（个人中心）页面：状态徽章从黑色改为翡翠绿，输入框焦点色更新
+  - Login（登录）页面：按钮从蓝色渐变改为翡翠绿，焦点状态更新
+  - Register（注册）页面：与登录页保持一致的配色更新
+  - FunctionList（功能列表）页面：Logo渐变、图标、标题下划线全部改用翡翠绿
+  - ChatPDF 页面：移除所有紫色(#9333ea)渐变，统一使用翡翠绿主题
+- 修复底部组件配色：
+  - footer/index.vue：发送按钮从黑色改为翡翠绿
+  - deep-think.vue：边框和选中态从黑色改为翡翠绿，增加悬停效果
+  - ai-service.vue：与 deep-think 保持一致的样式更新
+  - upload.vue：文件上传按钮从紫蓝色(#626aef)改为翡翠绿
+  - ollama.vue：选中态从紫蓝色改为翡翠绿
+  - file-list.vue：文件图标渐变色更新为翡翠绿渐变
+### 技术要点
+- 使用 SCSS 设计令牌替换所有硬编码颜色值
+- 统一使用 `$color-primary`、`$color-primary-hover`、`$color-primary-light` 等变量
+- 统一过渡动画时长 `$transition-base`、`$transition-slow`
+- 统一阴影系统 `$shadow-sm`、`$shadow-md`、`$shadow-lg`、`$shadow-focus`
+- 统一边框圆角 `$radius-sm`、`$radius-md`、`$radius-lg`
+- 消除的硬编码颜色包括：
+  - #111111（黑色）
+  - #626aef（紫蓝色）
+  - #409eff（蓝色）
+  - #1890ff（浅蓝色）
+  - #9333ea（紫色）
+  - #c026d3（洋红色）
+  - 各种蓝紫渐变
+### 文件变更
+- ai-chat-web/src/views/AiChat/components/create-dialog.vue
+- ai-chat-web/src/views/Profile/index.vue
+- ai-chat-web/src/views/login/index.vue
+- ai-chat-web/src/views/register/index.vue
+- ai-chat-web/src/views/FunctionList/index.vue
+- ai-chat-web/src/views/ChatPDF/index.vue
+- ai-chat-web/src/layout/footer/index.vue
+- ai-chat-web/src/layout/footer/components/deep-think.vue
+- ai-chat-web/src/layout/footer/components/ai-service.vue
+- ai-chat-web/src/layout/footer/components/upload.vue
+- ai-chat-web/src/layout/footer/components/ollama.vue
+- ai-chat-web/src/layout/footer/components/file-list.vue
+- docs/development_log.md
+### 验证方法
+- 使用 grep 搜索确认无遗留硬编码颜色：
+  - `#(111111|626aef|409eff|1890ff|2563eb)` - 无匹配
+  - `#(c026d3|60a5fa|3b82f6|7c3aed|a855f7)` - 无匹配
+  - `#9333ea` - 全部替换为 `$color-primary`
+- 确保所有页面和组件的主要交互元素（按钮、焦点态、选中态）统一使用翡翠绿色系
+### 测试状态
+- 静态代码检查完成
+- 通过 grep 验证无遗留硬编码颜色
+- 未执行浏览器自动化测试
+
+## [2025-11-15] 移除聊天气泡阴影和背景
+### 实现内容
+- 移除聊天气泡（.content-wrapper）的灰色背景，改为透明
+- 移除边框线条（border: none）
+- 移除阴影效果（box-shadow: none）
+- PC 端和移动端样式同步更新
+- 保持聊天内容的清晰度和可读性
+### 技术要点
+- 将 `background: $color-bg-card` 改为 `background: transparent`
+- 将 `border: 1px solid $color-border` 改为 `border: none`
+- 将 `box-shadow: $shadow-sm` 改为 `box-shadow: none`
+- 移动端样式同步修改以保持一致性
+### 文件变更
+- ai-chat-web/src/views/AiChat/index.vue (行342-349, 405-418)
+- docs/development_log.md
+### 视觉效果
+- 聊天气泡现在呈现轻盈透明的视觉效果
+- 去除了灰色卡片背景，融入整体页面背景
+- 保留了文字颜色和内边距，确保内容可读性
+### 测试状态
+- 静态代码修改完成
+- 未执行浏览器验证

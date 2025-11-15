@@ -12,7 +12,7 @@ const { t } = useI18n();
 
 <style lang="scss" scoped>
 .title-box {
-  padding: 10px;
+  padding: $spacing-sm;
   width: 100%;
   height: $header-height;
   display: flex;
@@ -23,7 +23,8 @@ const { t } = useI18n();
     font-size: 1.1rem;
     font-weight: 600;
     letter-spacing: 0.08em;
-    color: #111111;
+    color: $color-text-primary;
+    transition: color $transition-base;
   }
 }
 </style>

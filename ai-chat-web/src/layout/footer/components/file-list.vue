@@ -24,21 +24,19 @@ const formatFileSize = (bytes) => {
 
 <style scoped lang="scss">
 .file-item {
-  --accent-color: #2563eb;
+  --accent-color: #10b981;
   --error-color: #dc2626;
   --success-color: #16a34a;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.5rem;
-  background: white;
-  border-radius: 16px;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
   margin-bottom: 0.75rem;
-  border: 1px solid #e2e8f0;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.04),
-    0 2px 6px rgba(0, 0, 0, 0.04);
+  border: 1px solid $color-border;
+  transition: all $transition-slow;
+  box-shadow: $shadow-sm;
 
   &:hover {
     transform: translateY(-2px);
@@ -57,7 +55,7 @@ const formatFileSize = (bytes) => {
     .file-type {
       width: 2.5rem;
       height: 2.5rem;
-      background: linear-gradient(135deg, var(--accent-color) 0%, #60a5fa 100%);
+      background: linear-gradient(135deg, var(--accent-color) 0%, #34d399 100%);
       border-radius: 12px;
       display: flex;
       align-items: center;

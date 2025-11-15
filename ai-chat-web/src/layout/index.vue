@@ -86,10 +86,10 @@ watch(
 
 <style lang="scss" scoped>
 .common-layout {
-  background-color: #f4f5f7;
+  background-color: $color-bg-base;
 
   &.is-mobile {
-    background-color: #fdfdfd;
+    background-color: $color-bg-card;
     min-height: 100vh;
   }
 
@@ -102,8 +102,8 @@ watch(
   .el-container {
     .desktop-sidebar {
       width: $sidebar-width;
-      background-color: #ffffff;
-      border-right: 1px solid #ebebeb;
+      background-color: $color-bg-sidebar;
+      border-right: 1px solid $color-border;
       display: flex;
       flex-direction: column;
       height: 100vh;
@@ -121,7 +121,7 @@ watch(
         flex: 1;
         min-height: 0;
         overflow-y: auto;
-        padding: 0 0 16px;
+        padding: 0 0 $spacing-sm;
       }
     }
   }
@@ -132,10 +132,10 @@ watch(
 }
 
 :deep(.el-footer) {
-  padding: 8px 0 24px;
+  padding: $spacing-xs 0 $spacing-md;
   height: auto;
   min-height: auto;
-  background-color: #f4f5f7;
+  background-color: $color-bg-base;
 }
 
 @media (max-width: 768px) {
@@ -146,15 +146,16 @@ watch(
 
     .content-shell {
       min-height: 100vh;
-      background-color: #ffffff;
+      background-color: $color-bg-card;
     }
   }
 
   .mobile-overlay {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: rgba(0, 0, 0, 0.3);
     z-index: 8;
+    transition: opacity $transition-base;
   }
 
   .mobile-side-panel {
@@ -163,16 +164,16 @@ watch(
     left: 0;
     bottom: 0;
     width: min(320px, 80%);
-    background-color: #fefefe;
-    border-right: 1px solid #d7d7d7;
+    background-color: $color-bg-sidebar;
+    border-right: 1px solid $color-border;
     z-index: 9;
     overflow-y: auto;
-    padding: 16px 12px 24px;
+    padding: $spacing-sm $radius-md $spacing-md;
   }
 
   .mobile-side-enter-active,
   .mobile-side-leave-active {
-    transition: transform 0.2s ease;
+    transition: transform $transition-base;
   }
 
   .mobile-side-enter-from,
@@ -185,9 +186,9 @@ watch(
   }
 
   :deep(.el-footer) {
-    padding: 0 16px 20px;
-    background-color: #ffffff;
-    border-top: 1px solid #e6e6e6;
+    padding: 0 $spacing-sm 20px;
+    background-color: $color-bg-card;
+    border-top: 1px solid $color-border;
   }
 }
 </style>

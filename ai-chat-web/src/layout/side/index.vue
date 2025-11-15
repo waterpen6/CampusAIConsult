@@ -28,9 +28,10 @@ import userInfo from './components/user-info.vue'
   max-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 0 12px 12px;
+  padding: 0 $radius-md $radius-md;
   box-sizing: border-box;
   overflow: hidden;
+  background: $color-bg-sidebar;
 }
 
 .create-dialog {
@@ -38,7 +39,7 @@ import userInfo from './components/user-info.vue'
 }
 
 .history-record {
-  margin-top: 16px;
+  margin-top: $spacing-sm;
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -47,17 +48,17 @@ import userInfo from './components/user-info.vue'
 .user-info {
   position: relative;
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: $spacing-sm;
   flex-shrink: 0;
 
   &::before {
     content: '';
     position: absolute;
-    left: -12px;
-    right: -12px;
+    left: -$radius-md;
+    right: -$radius-md;
     top: 0;
-    height: 14px;
-    background: linear-gradient(to top, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0));
+    height: $spacing-md;
+    background: linear-gradient(to top, rgba(16, 185, 129, 0.04), rgba(16, 185, 129, 0));
     pointer-events: none;
   }
 }

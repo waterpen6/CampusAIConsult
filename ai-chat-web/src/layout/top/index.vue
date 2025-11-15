@@ -85,9 +85,10 @@ const helperText = computed(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
-  border-bottom: 1px solid #e5e5e5;
-  background-color: #ffffff;
+  padding: 0 $spacing-sm;
+  border-bottom: 1px solid $color-border;
+  background-color: $color-bg-card;
+  transition: box-shadow $transition-base;
 
   &.is-mobile {
     height: 64px;
@@ -96,9 +97,9 @@ const helperText = computed(() => {
   .icon-button {
     width: 42px;
     height: 42px;
-    border: 1px solid #d0d0d0;
+    border: 1px solid $color-border;
     border-radius: 10px;
-    background-color: #ffffff;
+    background-color: $color-bg-card;
     display: inline-flex;
     flex-direction: column;
     justify-content: center;
@@ -106,16 +107,31 @@ const helperText = computed(() => {
     gap: 4px;
     padding: 0;
     cursor: pointer;
+    transition: all $transition-base;
 
     span {
       display: block;
       width: 18px;
       height: 2px;
-      background-color: #111;
+      background-color: $color-text-primary;
+      transition: background $transition-fast;
+    }
+
+    &:hover {
+      border-color: $color-primary-light;
+      background-color: $color-bg-hover;
+
+      span {
+        background-color: $color-primary;
+      }
     }
 
     &.active {
-      border-color: #111;
+      border-color: $color-primary;
+
+      span {
+        background-color: $color-primary;
+      }
     }
 
     &.profile {
@@ -124,7 +140,12 @@ const helperText = computed(() => {
 
       :deep(.el-icon) {
         font-size: 18px;
-        color: #111;
+        color: $color-text-primary;
+        transition: color $transition-fast;
+      }
+
+      &:hover :deep(.el-icon) {
+        color: $color-primary;
       }
     }
   }
@@ -141,20 +162,20 @@ const helperText = computed(() => {
       font-size: 18px;
       font-weight: 600;
       letter-spacing: 0.05em;
-      color: #111;
+      color: $color-text-primary;
     }
 
     .subtitle {
       margin: 4px 0 0;
       font-size: 12px;
-      color: #6b6b6b;
+      color: $color-text-secondary;
     }
   }
 
   .top-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: $radius-md;
   }
 }
 
@@ -174,7 +195,7 @@ const helperText = computed(() => {
 
     .top-actions {
       position: absolute;
-      right: 16px;
+      right: $spacing-sm;
       top: 50%;
       transform: translateY(-50%);
     }

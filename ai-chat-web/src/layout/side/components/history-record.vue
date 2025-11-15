@@ -67,8 +67,8 @@ watch(
 }
 
 .el-scrollbar {
-  padding: 0 8px;
-  background: linear-gradient(145deg, #f8faff 0%, #f0f4ff 100%);
+  padding: 0 $spacing-xs;
+  background: transparent;
 
   :deep(.el-scrollbar__bar) {
     display: none !important;
@@ -84,77 +84,71 @@ watch(
   }
 
   .scrollbar-group {
-    margin-bottom: 1.5rem;
-    background: rgba(255, 255, 255, 0.9);
-    border-radius: 12px;
-    padding: 12px;
-    box-shadow:
-      0 4px 6px -1px rgba(32, 33, 36, 0.03),
-      0 2px 4px -1px rgba(32, 33, 36, 0.02);
+    margin-bottom: $spacing-md;
+    background: $color-bg-card;
+    border-radius: $radius-md;
+    padding: $radius-md;
+    box-shadow: $shadow-sm;
+    border: 1px solid $color-divider;
 
     &:last-child {
-      margin-bottom: 0.5rem;
+      margin-bottom: $spacing-xs;
     }
 
     h4 {
-      margin: 0 0 12px 4px;
-      color: #2c3e50;
-      font-size: 0.875rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+      margin: 0 0 $radius-md 0;
+      color: $color-text-secondary;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 6px 12px;
-      background: rgba(64, 158, 255, 0.08);
-      border-radius: 8px;
+      gap: $spacing-xs;
+      padding: 6px $radius-md;
+      background: $color-primary-light;
+      border-radius: $radius-sm;
     }
 
     .scrollbar-demo-item {
-      --accent-color: #409eff;
+      --accent-color: #{$color-primary};
       position: relative;
       display: flex;
       align-items: center;
       height: 44px;
-      margin: 8px 0;
-      padding: 0 16px;
-      color: #4a5568;
-      border-radius: 8px;
-      transition:
-        transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-        box-shadow 0.2s ease,
-        background 0.3s ease;
+      margin: $spacing-xs 0;
+      padding: 0 $spacing-sm;
+      color: $color-text-secondary;
+      border-radius: $radius-sm;
+      transition: all $transition-base;
       cursor: pointer;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid rgba(224, 224, 224, 0.4);
-      font:
-        500 0.9375rem/1.3 'Inter',
-        system-ui,
-        sans-serif;
+      background: $color-bg-card;
+      border: 1px solid $color-border;
+      font-size: 0.9375rem;
+      font-weight: 500;
       letter-spacing: 0.01em;
 
       &::before {
         content: '';
         position: absolute;
-        left: -4px;
+        left: -1px;
         top: 50%;
         transform: translateY(-50%);
         width: 3px;
         height: 0;
         background: var(--accent-color);
-        border-radius: 2px;
-        transition: height 0.3s ease;
+        border-radius: 0 2px 2px 0;
+        transition: height $transition-base;
       }
 
       &:hover {
         transform: translateX(6px);
-        background: rgba(236, 242, 255, 0.8);
-        box-shadow:
-          0 2px 8px rgba(64, 158, 255, 0.12),
-          0 4px 12px -2px rgba(64, 158, 255, 0.08);
+        background: $color-bg-hover;
+        border-color: $color-primary-light;
+        box-shadow: $shadow-md;
 
         &::before {
-          height: 60%;
+          height: 70%;
         }
       }
 
@@ -163,16 +157,19 @@ watch(
       }
 
       &.active-dialog {
-        --accent-color: #2d6cdb;
-        background: linear-gradient(145deg, #3b82f6, #2563eb);
+        --accent-color: #{$color-primary-deep};
+        background: $color-primary;
         color: white !important;
-        border-color: transparent;
-        box-shadow:
-          0 2px 12px rgba(59, 130, 246, 0.25),
-          0 4px 16px -2px rgba(59, 130, 246, 0.15);
+        border-color: $color-primary;
+        box-shadow: $shadow-md;
 
         &:hover {
-          background: linear-gradient(145deg, #2563eb, #1d4ed8);
+          background: $color-primary-hover;
+          border-color: $color-primary-hover;
+        }
+
+        &::before {
+          height: 80%;
         }
 
         .icon-more {
@@ -204,27 +201,28 @@ watch(
       background: transparent;
       box-shadow: none;
       border-radius: 0;
-      padding: 0 0 16px;
+      border: none;
+      padding: 0 0 $spacing-sm;
 
       h4 {
         background: transparent;
         padding: 4px 0;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        font-size: 12px;
-        color: #7a7a7a;
-        border-bottom: 1px solid #e2e2e2;
+        font-size: 0.75rem;
+        color: $color-text-tertiary;
+        border-bottom: 1px solid $color-divider;
       }
 
       .scrollbar-demo-item {
-        border: 1px solid #dcdcdc;
-        background: #ffffff;
+        border: 1px solid $color-border;
+        background: $color-bg-card;
         box-shadow: none;
         margin: 10px 0;
         height: 52px;
         border-radius: 10px;
         font-size: 14px;
-        color: #111111;
+        color: $color-text-primary;
 
         &::before {
           display: none;
@@ -233,12 +231,13 @@ watch(
         &:hover,
         &:active {
           transform: none;
-          background: #f9f9f9;
+          background: $color-bg-hover;
         }
 
         &.active-dialog {
-          background: #111111;
-          color: #ffffff;
+          background: $color-primary;
+          color: $color-bg-card;
+          border-color: $color-primary;
         }
       }
     }

@@ -78,6 +78,14 @@ const loading = ref(false)
     <div class="auth-left">
       <div class="form-container">
         <div class="form-header">
+          <div class="header-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 21V19C16 17.9391 15.5786 16.9217 14.8284 16.1716C14.0783 15.4214 13.0609 15 12 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8.5 11C10.7091 11 12.5 9.20914 12.5 7C12.5 4.79086 10.7091 3 8.5 3C6.29086 3 4.5 4.79086 4.5 7C4.5 9.20914 6.29086 11 8.5 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M20 8V14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M23 11H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
           <h2>{{ t('auth.register') }}</h2>
           <p>{{ t('auth.registerNow') }}</p>
         </div>
@@ -130,7 +138,8 @@ const loading = ref(false)
             :loading="loading"
             @click="onSubmit"
           >
-            {{ t('auth.register') }}
+            <span class="button-text">{{ t('auth.register') }}</span>
+            <div class="button-ripple"></div>
           </el-button>
 
           <div class="form-footer">
@@ -143,16 +152,103 @@ const loading = ref(false)
 
     <div class="auth-right">
       <div class="brand-section">
+        <div class="growth-icon-wrapper">
+          <svg class="growth-icon" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="treeGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" style="stop-color:rgba(255,255,255,0.6);stop-opacity:1" />
+                <stop offset="100%" style="stop-color:rgba(255,255,255,0.95);stop-opacity:1" />
+              </linearGradient>
+              <filter id="treeGlow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5">
+              <animate attributeName="r" values="90;93;90" dur="4s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.2;0.35;0.2" dur="4s" repeatCount="indefinite"/>
+            </circle>
+
+            <g filter="url(#treeGlow)" fill="url(#treeGradient)">
+              <rect x="92" y="130" width="16" height="45" rx="2" opacity="0.85">
+                <animate attributeName="height" values="45;48;45" dur="3s" repeatCount="indefinite"/>
+              </rect>
+
+              <ellipse cx="100" cy="100" rx="45" ry="35" opacity="0.7">
+                <animate attributeName="ry" values="35;38;35" dur="3.5s" repeatCount="indefinite"/>
+                <animate attributeName="rx" values="45;42;45" dur="3.5s" repeatCount="indefinite"/>
+              </ellipse>
+
+              <ellipse cx="100" cy="85" rx="38" ry="30" opacity="0.8">
+                <animate attributeName="ry" values="30;33;30" dur="4s" repeatCount="indefinite"/>
+              </ellipse>
+
+              <ellipse cx="100" cy="72" rx="28" ry="22" opacity="0.9">
+                <animate attributeName="ry" values="22;25;22" dur="4.5s" repeatCount="indefinite"/>
+              </ellipse>
+
+              <circle cx="75" cy="95" r="4" opacity="0.9">
+                <animate attributeName="opacity" values="0.9;1;0.9" dur="2s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="125" cy="95" r="4" opacity="0.9">
+                <animate attributeName="opacity" values="0.9;1;0.9" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="100" cy="105" r="4" opacity="0.9">
+                <animate attributeName="opacity" values="0.9;1;0.9" dur="2s" begin="1s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="85" cy="80" r="3" opacity="0.85">
+                <animate attributeName="opacity" values="0.85;1;0.85" dur="2.2s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="115" cy="80" r="3" opacity="0.85">
+                <animate attributeName="opacity" values="0.85;1;0.85" dur="2.2s" begin="0.7s" repeatCount="indefinite"/>
+              </circle>
+            </g>
+
+            <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,8">
+              <animateTransform attributeName="transform" type="rotate" from="360 100 100" to="0 100 100" dur="35s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+        </div>
+
         <h1 class="brand-title">Join Us</h1>
         <p class="brand-subtitle">{{ t('auth.registerNow') }}</p>
 
         <div class="decoration-area">
-          <div class="hexagon hex-1"></div>
-          <div class="hexagon hex-2"></div>
-          <div class="hexagon hex-3"></div>
-          <div class="hexagon hex-4"></div>
-          <div class="hexagon hex-5"></div>
-          <div class="dot-pattern"></div>
+          <div class="particle particle-1"></div>
+          <div class="particle particle-2"></div>
+          <div class="particle particle-3"></div>
+          <div class="particle particle-4"></div>
+          <div class="particle particle-5"></div>
+          <div class="particle particle-6"></div>
+          <div class="particle particle-7"></div>
+          <div class="particle particle-8"></div>
+
+          <div class="glow-orb orb-1"></div>
+          <div class="glow-orb orb-2"></div>
+          <div class="glow-orb orb-3"></div>
+
+          <svg class="flow-lines" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 50 200 Q 150 150, 250 200 T 450 200" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2">
+              <animate attributeName="d"
+                values="M 50 200 Q 150 150, 250 200 T 450 200;
+                        M 50 200 Q 150 250, 250 200 T 450 200;
+                        M 50 200 Q 150 150, 250 200 T 450 200"
+                dur="9s" repeatCount="indefinite"/>
+            </path>
+            <path d="M 50 250 Q 150 200, 250 250 T 450 250" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2">
+              <animate attributeName="d"
+                values="M 50 250 Q 150 200, 250 250 T 450 250;
+                        M 50 250 Q 150 300, 250 250 T 450 250;
+                        M 50 250 Q 150 200, 250 250 T 450 250"
+                dur="11s" repeatCount="indefinite"/>
+            </path>
+          </svg>
+
+          <div class="grid-pattern"></div>
         </div>
       </div>
     </div>
@@ -195,6 +291,20 @@ const loading = ref(false)
 
     .form-header {
       margin-bottom: $spacing-xl;
+      text-align: center;
+
+      .header-icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto $spacing-md;
+        color: $color-primary;
+        animation: icon-pulse 2.2s ease-in-out infinite;
+
+        svg {
+          width: 100%;
+          height: 100%;
+        }
+      }
 
       h2 {
         font-size: 2rem;
@@ -226,11 +336,14 @@ const loading = ref(false)
 
         &:hover {
           border-color: $color-primary-light;
+          box-shadow: 0 0 0 4px rgba($color-primary, 0.05);
         }
 
         &.is-focus {
           border-color: $color-primary;
-          box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+          box-shadow: 0 0 0 4px rgba($color-primary, 0.1),
+                      0 0 20px rgba($color-primary, 0.2);
+          animation: input-glow 1.5s ease-in-out;
         }
       }
 
@@ -261,20 +374,24 @@ const loading = ref(false)
         position: relative;
         overflow: hidden;
 
-        &::before {
-          content: '';
+        .button-text {
+          position: relative;
+          z-index: 2;
+        }
+
+        .button-ripple {
           position: absolute;
           top: 50%;
           left: 50%;
           width: 0;
           height: 0;
           border-radius: 50%;
-          background: rgba(255, 255, 255, 0.2);
+          background: rgba(255, 255, 255, 0.3);
           transform: translate(-50%, -50%);
           transition: width 0.6s, height 0.6s;
         }
 
-        &:hover::before {
+        &:hover .button-ripple {
           width: 300px;
           height: 300px;
         }
@@ -282,7 +399,8 @@ const loading = ref(false)
         &:hover {
           background: $color-primary-hover;
           transform: translateY(-2px);
-          box-shadow: 0 8px 16px rgba($color-primary, 0.3);
+          box-shadow: 0 8px 24px rgba($color-primary, 0.4),
+                      0 0 40px rgba($color-primary, 0.2);
         }
 
         &:active {
@@ -299,6 +417,22 @@ const loading = ref(false)
         .el-link {
           margin-left: $spacing-xs;
           font-weight: 500;
+          position: relative;
+
+          &::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: $color-primary;
+            transition: width $transition-base;
+          }
+
+          &:hover::after {
+            width: 100%;
+          }
         }
       }
     }
@@ -342,16 +476,31 @@ const loading = ref(false)
     padding: $spacing-xl;
     color: white;
 
+    .growth-icon-wrapper {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto $spacing-lg;
+      position: relative;
+      animation: icon-breathe 5s ease-in-out infinite;
+
+      .growth-icon {
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.5));
+      }
+    }
+
     .brand-title {
       font-size: 4rem;
       font-weight: 700;
       margin: 0 0 $spacing-md;
       letter-spacing: 0.05em;
-      background: linear-gradient(to bottom, white, rgba(255, 255, 255, 0.7));
+      background: linear-gradient(to bottom, white, rgba(255, 255, 255, 0.8));
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
       animation: pulse-glow 4s ease-in-out infinite;
+      text-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
     }
 
     .brand-subtitle {
@@ -369,61 +518,73 @@ const loading = ref(false)
     pointer-events: none;
     overflow: hidden;
 
-    .hexagon {
+    .particle {
       position: absolute;
-      width: 100px;
-      height: 100px;
-      background: rgba(255, 255, 255, 0.05);
-      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
 
-      &.hex-1 {
-        width: 180px;
-        height: 180px;
-        top: 5%;
-        right: 8%;
-        animation: hex-float-1 25s ease-in-out infinite;
-      }
-
-      &.hex-2 {
-        width: 120px;
-        height: 120px;
-        bottom: 15%;
-        left: 10%;
-        animation: hex-float-2 20s ease-in-out infinite;
-      }
-
-      &.hex-3 {
-        width: 90px;
-        height: 90px;
-        top: 40%;
-        left: 15%;
-        animation: hex-float-3 18s ease-in-out infinite;
-      }
-
-      &.hex-4 {
-        width: 140px;
-        height: 140px;
-        bottom: 25%;
-        right: 12%;
-        animation: hex-float-4 22s ease-in-out infinite;
-      }
-
-      &.hex-5 {
-        width: 70px;
-        height: 70px;
-        top: 20%;
-        left: 40%;
-        animation: hex-float-5 16s ease-in-out infinite;
+      @for $i from 1 through 8 {
+        &.particle-#{$i} {
+          left: random(100) * 1%;
+          top: random(100) * 1%;
+          animation: particle-float #{9 + random(4)}s ease-in-out infinite;
+          animation-delay: #{$i * 0.6}s;
+        }
       }
     }
 
-    .dot-pattern {
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%);
+      filter: blur(35px);
+
+      &.orb-1 {
+        width: 280px;
+        height: 280px;
+        top: 12%;
+        left: 8%;
+        animation: orb-float-1 22s ease-in-out infinite;
+      }
+
+      &.orb-2 {
+        width: 220px;
+        height: 220px;
+        bottom: 18%;
+        right: 10%;
+        animation: orb-float-2 17s ease-in-out infinite;
+      }
+
+      &.orb-3 {
+        width: 160px;
+        height: 160px;
+        top: 48%;
+        right: 45%;
+        animation: orb-float-3 20s ease-in-out infinite;
+      }
+    }
+
+    .flow-lines {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      opacity: 0.65;
+    }
+
+    .grid-pattern {
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.15) 1px, transparent 1px);
-      background-size: 30px 30px;
-      animation: dot-drift 40s linear infinite;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 80px 80px;
+      animation: grid-move 35s linear infinite;
     }
   }
 }
@@ -442,67 +603,94 @@ const loading = ref(false)
     text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
   }
   50% {
-    text-shadow: 0 0 30px rgba(255, 255, 255, 0.6);
+    text-shadow: 0 0 35px rgba(255, 255, 255, 0.65);
   }
 }
 
-@keyframes hex-float-1 {
+@keyframes icon-breathe {
   0%, 100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  33% {
-    transform: translate(20px, -15px) rotate(120deg);
-  }
-  66% {
-    transform: translate(-15px, 10px) rotate(240deg);
-  }
-}
-
-@keyframes hex-float-2 {
-  0%, 100% {
-    transform: translate(0, 0) rotate(0deg);
+    transform: scale(1);
   }
   50% {
-    transform: translate(-25px, -20px) rotate(180deg);
+    transform: scale(1.06);
   }
 }
 
-@keyframes hex-float-3 {
-  0%, 100% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate(15px, 15px) rotate(120deg) scale(1.2);
-  }
-}
-
-@keyframes hex-float-4 {
-  0%, 100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  25% {
-    transform: translate(10px, -10px) rotate(90deg);
-  }
-  75% {
-    transform: translate(-10px, 10px) rotate(270deg);
-  }
-}
-
-@keyframes hex-float-5 {
-  0%, 100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate(20px, 20px) rotate(180deg);
-  }
-}
-
-@keyframes dot-drift {
+@keyframes particle-float {
   0% {
-    transform: translate(0, 0);
+    opacity: 0;
+    transform: translateY(0) scale(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
   }
   100% {
-    transform: translate(30px, 30px);
+    opacity: 0;
+    transform: translateY(-110px) scale(1);
+  }
+}
+
+@keyframes orb-float-1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(25px, -25px) scale(1.08);
+  }
+  66% {
+    transform: translate(-18px, 18px) scale(0.92);
+  }
+}
+
+@keyframes orb-float-2 {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-35px, -22px);
+  }
+}
+
+@keyframes orb-float-3 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(20px, -20px) scale(1.25);
+  }
+}
+
+@keyframes grid-move {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(80px);
+  }
+}
+
+@keyframes icon-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.85;
+  }
+}
+
+@keyframes input-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba($color-primary, 0.1),
+                0 0 20px rgba($color-primary, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba($color-primary, 0.15),
+                0 0 30px rgba($color-primary, 0.3);
   }
 }
 

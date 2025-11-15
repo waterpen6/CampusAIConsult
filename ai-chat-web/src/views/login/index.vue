@@ -61,13 +61,109 @@ const onSubmit = async () => {
   <div class="auth-container">
     <div class="auth-left">
       <div class="brand-section">
+        <!-- AI 图标 -->
+        <div class="ai-icon-wrapper">
+          <svg class="ai-icon" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="brainGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:rgba(255,255,255,0.9);stop-opacity:1" />
+                <stop offset="100%" style="stop-color:rgba(255,255,255,0.6);stop-opacity:1" />
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- 外圈 -->
+            <circle cx="100" cy="100" r="85" fill="none" stroke="url(#brainGradient)" stroke-width="2" opacity="0.3">
+              <animate attributeName="r" values="85;88;85" dur="3s" repeatCount="indefinite"/>
+            </circle>
+
+            <!-- 中心脑部图标 -->
+            <g filter="url(#glow)" fill="url(#brainGradient)">
+              <!-- 左半脑 -->
+              <path d="M 70 100 Q 65 80, 75 65 Q 85 55, 95 60 Q 100 65, 100 75 Q 95 85, 90 90 Q 85 95, 80 95 Q 75 100, 70 100 Z" opacity="0.9">
+                <animate attributeName="d"
+                  values="M 70 100 Q 65 80, 75 65 Q 85 55, 95 60 Q 100 65, 100 75 Q 95 85, 90 90 Q 85 95, 80 95 Q 75 100, 70 100 Z;
+                          M 70 100 Q 65 78, 75 63 Q 85 53, 95 58 Q 100 63, 100 73 Q 95 83, 90 88 Q 85 93, 80 93 Q 75 100, 70 100 Z;
+                          M 70 100 Q 65 80, 75 65 Q 85 55, 95 60 Q 100 65, 100 75 Q 95 85, 90 90 Q 85 95, 80 95 Q 75 100, 70 100 Z"
+                  dur="4s" repeatCount="indefinite"/>
+              </path>
+
+              <!-- 右半脑 -->
+              <path d="M 130 100 Q 135 80, 125 65 Q 115 55, 105 60 Q 100 65, 100 75 Q 105 85, 110 90 Q 115 95, 120 95 Q 125 100, 130 100 Z" opacity="0.9">
+                <animate attributeName="d"
+                  values="M 130 100 Q 135 80, 125 65 Q 115 55, 105 60 Q 100 65, 100 75 Q 105 85, 110 90 Q 115 95, 120 95 Q 125 100, 130 100 Z;
+                          M 130 100 Q 135 78, 125 63 Q 115 53, 105 58 Q 100 63, 100 73 Q 105 83, 110 88 Q 115 93, 120 93 Q 125 100, 130 100 Z;
+                          M 130 100 Q 135 80, 125 65 Q 115 55, 105 60 Q 100 65, 100 75 Q 105 85, 110 90 Q 115 95, 120 95 Q 125 100, 130 100 Z"
+                  dur="4s" repeatCount="indefinite"/>
+              </path>
+
+              <!-- 神经连接点 -->
+              <circle cx="80" cy="75" r="3">
+                <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="120" cy="75" r="3">
+                <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="100" cy="85" r="3">
+                <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" begin="1s" repeatCount="indefinite"/>
+              </circle>
+
+              <!-- 神经连接线 -->
+              <line x1="80" y1="75" x2="100" y2="85" stroke="url(#brainGradient)" stroke-width="1.5" opacity="0.5"/>
+              <line x1="120" y1="75" x2="100" y2="85" stroke="url(#brainGradient)" stroke-width="1.5" opacity="0.5"/>
+            </g>
+
+            <!-- 外围轨道 -->
+            <circle cx="100" cy="100" r="75" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="5,10">
+              <animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="30s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+        </div>
+
         <h1 class="brand-title">Campus AI</h1>
         <p class="brand-subtitle">{{ t('auth.loginNow') }}</p>
 
         <div class="decoration-area">
-          <div class="floating-shape shape-1"></div>
-          <div class="floating-shape shape-2"></div>
-          <div class="floating-shape shape-3"></div>
+          <!-- 粒子效果 -->
+          <div class="particle particle-1"></div>
+          <div class="particle particle-2"></div>
+          <div class="particle particle-3"></div>
+          <div class="particle particle-4"></div>
+          <div class="particle particle-5"></div>
+          <div class="particle particle-6"></div>
+          <div class="particle particle-7"></div>
+          <div class="particle particle-8"></div>
+
+          <!-- 发光光晕 -->
+          <div class="glow-orb orb-1"></div>
+          <div class="glow-orb orb-2"></div>
+          <div class="glow-orb orb-3"></div>
+
+          <!-- 流动线条 -->
+          <svg class="flow-lines" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 50 200 Q 150 150, 250 200 T 450 200" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2">
+              <animate attributeName="d"
+                values="M 50 200 Q 150 150, 250 200 T 450 200;
+                        M 50 200 Q 150 250, 250 200 T 450 200;
+                        M 50 200 Q 150 150, 250 200 T 450 200"
+                dur="8s" repeatCount="indefinite"/>
+            </path>
+            <path d="M 50 250 Q 150 200, 250 250 T 450 250" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2">
+              <animate attributeName="d"
+                values="M 50 250 Q 150 200, 250 250 T 450 250;
+                        M 50 250 Q 150 300, 250 250 T 450 250;
+                        M 50 250 Q 150 200, 250 250 T 450 250"
+                dur="10s" repeatCount="indefinite"/>
+            </path>
+          </svg>
+
+          <!-- 网格图案 -->
           <div class="grid-pattern"></div>
         </div>
       </div>
@@ -76,6 +172,13 @@ const onSubmit = async () => {
     <div class="auth-right">
       <div class="form-container">
         <div class="form-header">
+          <div class="header-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="currentColor" opacity="0.3"/>
+              <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
           <h2>{{ t('auth.login') }}</h2>
           <p>{{ t('auth.loginNow') }}</p>
         </div>
@@ -114,7 +217,8 @@ const onSubmit = async () => {
             :loading="loading"
             @click="onSubmit"
           >
-            {{ t('auth.login') }}
+            <span class="button-text">{{ t('auth.login') }}</span>
+            <div class="button-ripple"></div>
           </el-button>
 
           <div class="form-footer">
@@ -169,8 +273,22 @@ const onSubmit = async () => {
     padding: $spacing-xl;
     color: white;
 
+    .ai-icon-wrapper {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto $spacing-lg;
+      position: relative;
+      animation: icon-breathe 6s ease-in-out infinite;
+
+      .ai-icon {
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
+      }
+    }
+
     .brand-title {
-      font-size: 4rem;
+      font-size: 3.5rem;
       font-weight: 700;
       margin: 0 0 $spacing-md;
       letter-spacing: -0.02em;
@@ -179,6 +297,7 @@ const onSubmit = async () => {
       background-clip: text;
       -webkit-text-fill-color: transparent;
       animation: title-glow 3s ease-in-out infinite;
+      text-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
     }
 
     .brand-subtitle {
@@ -196,35 +315,64 @@ const onSubmit = async () => {
     pointer-events: none;
     overflow: hidden;
 
-    .floating-shape {
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+
+      @for $i from 1 through 8 {
+        &.particle-#{$i} {
+          left: random(100) * 1%;
+          top: random(100) * 1%;
+          animation: particle-float #{8 + random(4)}s ease-in-out infinite;
+          animation-delay: #{$i * 0.5}s;
+        }
+      }
+    }
+
+    .glow-orb {
       position: absolute;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.4), transparent 70%);
+      filter: blur(30px);
 
-      &.shape-1 {
+      &.orb-1 {
         width: 300px;
         height: 300px;
         top: 10%;
         right: 10%;
-        animation: float-1 20s ease-in-out infinite;
+        animation: orb-float-1 20s ease-in-out infinite;
       }
 
-      &.shape-2 {
+      &.orb-2 {
         width: 200px;
         height: 200px;
         bottom: 20%;
         left: 15%;
-        animation: float-2 15s ease-in-out infinite;
+        animation: orb-float-2 15s ease-in-out infinite;
       }
 
-      &.shape-3 {
+      &.orb-3 {
         width: 150px;
         height: 150px;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        animation: float-3 18s ease-in-out infinite;
+        animation: orb-float-3 18s ease-in-out infinite;
       }
+    }
+
+    .flow-lines {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      opacity: 0.6;
     }
 
     .grid-pattern {
@@ -267,6 +415,20 @@ const onSubmit = async () => {
 
     .form-header {
       margin-bottom: $spacing-xl;
+      text-align: center;
+
+      .header-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto $spacing-md;
+        color: $color-primary;
+        animation: icon-pulse 2s ease-in-out infinite;
+
+        svg {
+          width: 100%;
+          height: 100%;
+        }
+      }
 
       h2 {
         font-size: 2rem;
@@ -302,11 +464,14 @@ const onSubmit = async () => {
 
         &:hover {
           border-color: $color-primary-light;
+          box-shadow: 0 0 0 4px rgba($color-primary, 0.05);
         }
 
         &.is-focus {
           border-color: $color-primary;
-          box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+          box-shadow: 0 0 0 4px rgba($color-primary, 0.1),
+                      0 0 20px rgba($color-primary, 0.2);
+          animation: input-glow 1.5s ease-in-out;
         }
       }
 
@@ -348,20 +513,24 @@ const onSubmit = async () => {
         position: relative;
         overflow: hidden;
 
-        &::before {
-          content: '';
+        .button-text {
+          position: relative;
+          z-index: 2;
+        }
+
+        .button-ripple {
           position: absolute;
           top: 50%;
           left: 50%;
           width: 0;
           height: 0;
           border-radius: 50%;
-          background: rgba(255, 255, 255, 0.2);
+          background: rgba(255, 255, 255, 0.3);
           transform: translate(-50%, -50%);
           transition: width 0.6s, height 0.6s;
         }
 
-        &:hover::before {
+        &:hover .button-ripple {
           width: 300px;
           height: 300px;
         }
@@ -369,7 +538,8 @@ const onSubmit = async () => {
         &:hover {
           background: $color-primary-hover;
           transform: translateY(-2px);
-          box-shadow: 0 8px 16px rgba($color-primary, 0.3);
+          box-shadow: 0 8px 24px rgba($color-primary, 0.4),
+                      0 0 40px rgba($color-primary, 0.2);
         }
 
         &:active {
@@ -386,6 +556,22 @@ const onSubmit = async () => {
         .el-link {
           margin-left: $spacing-xs;
           font-weight: 500;
+          position: relative;
+
+          &::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: $color-primary;
+            transition: width $transition-base;
+          }
+
+          &:hover::after {
+            width: 100%;
+          }
         }
       }
     }
@@ -403,37 +589,77 @@ const onSubmit = async () => {
 
 @keyframes title-glow {
   0%, 100% {
-    text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
   }
   50% {
-    text-shadow: 0 0 40px rgba(255, 255, 255, 0.8);
+    filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.8));
   }
 }
 
-@keyframes float-1 {
+@keyframes icon-breathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes icon-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes particle-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0);
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100px) scale(1);
+  }
+}
+
+@keyframes orb-float-1 {
   0%, 100% {
     transform: translate(0, 0) scale(1);
   }
-  50% {
+  33% {
     transform: translate(30px, -30px) scale(1.1);
   }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
 }
 
-@keyframes float-2 {
+@keyframes orb-float-2 {
   0%, 100% {
-    transform: translate(0, 0) rotate(0deg);
+    transform: translate(0, 0);
   }
   50% {
-    transform: translate(-20px, 20px) rotate(180deg);
+    transform: translate(-40px, -20px);
   }
 }
 
-@keyframes float-3 {
+@keyframes orb-float-3 {
   0%, 100% {
     transform: translate(-50%, -50%) scale(1);
   }
   50% {
-    transform: translate(-50%, -50%) scale(1.2);
+    transform: translate(-50%, -50%) scale(1.3);
   }
 }
 
@@ -446,12 +672,30 @@ const onSubmit = async () => {
   }
 }
 
+@keyframes input-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba($color-primary, 0.1),
+                0 0 20px rgba($color-primary, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba($color-primary, 0.15),
+                0 0 30px rgba($color-primary, 0.3);
+  }
+}
+
 @media (max-width: 1024px) {
   .auth-left {
     flex: 0 0 40%;
 
-    .brand-section .brand-title {
-      font-size: 3rem;
+    .brand-section {
+      .ai-icon-wrapper {
+        width: 140px;
+        height: 140px;
+      }
+
+      .brand-title {
+        font-size: 3rem;
+      }
     }
   }
 }
@@ -463,11 +707,16 @@ const onSubmit = async () => {
 
   .auth-left {
     flex: 0 0 auto;
-    min-height: 40vh;
+    min-height: 45vh;
     padding: $spacing-xl;
 
     .brand-section {
       padding: $spacing-md;
+
+      .ai-icon-wrapper {
+        width: 120px;
+        height: 120px;
+      }
 
       .brand-title {
         font-size: 2.5rem;
@@ -475,23 +724,6 @@ const onSubmit = async () => {
 
       .brand-subtitle {
         font-size: 1rem;
-      }
-    }
-
-    .decoration-area .floating-shape {
-      &.shape-1 {
-        width: 200px;
-        height: 200px;
-      }
-
-      &.shape-2 {
-        width: 150px;
-        height: 150px;
-      }
-
-      &.shape-3 {
-        width: 100px;
-        height: 100px;
       }
     }
   }
@@ -502,8 +734,15 @@ const onSubmit = async () => {
     .form-container {
       max-width: 100%;
 
-      .form-header h2 {
-        font-size: 1.5rem;
+      .form-header {
+        .header-icon {
+          width: 40px;
+          height: 40px;
+        }
+
+        h2 {
+          font-size: 1.5rem;
+        }
       }
     }
   }
